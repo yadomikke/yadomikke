@@ -1,117 +1,58 @@
 {
  "areas": {
-  "hakone": {
-   "hotels": 371,
+  "yufuin": {
+   "hotels": 327,
    "days": {
     "2026-12-12": {
-     "calls_A": 25,
-     "calls_B": 5,
-     "vacant_A": 135,
-     "vacant_B_ours": 135,
+     "calls_A": 22,
+     "calls_B": 1,
+     "vacant_A": 75,
+     "vacant_B_ours": 0,
      "vacant_B_outside": 0,
-     "missing_in_B": 0,
+     "missing_in_B": 75,
      "extra_in_B": 0,
      "price_differs": 0,
-     "missing_examples": []
+     "missing_examples": [
+      "由布院温泉　お宿　有楽",
+      "由布院温泉　カントリーイン麓舎",
+      "由布院温泉　杜の湯　ゆふいん泰葉",
+      "塚原高原　恵里菜　ＫＵＭＡＧＡＩ　ＢＯＫＵＪＯ（貸別荘）",
+      "湯布院　山荘どんぐり",
+      "湯平温泉　清流とほたるの宿　高尾荘"
+     ]
     },
     "2026-12-09": {
-     "calls_A": 25,
-     "calls_B": 7,
-     "vacant_A": 195,
-     "vacant_B_ours": 195,
+     "calls_A": 22,
+     "calls_B": 1,
+     "vacant_A": 128,
+     "vacant_B_ours": 0,
      "vacant_B_outside": 0,
-     "missing_in_B": 0,
+     "missing_in_B": 128,
      "extra_in_B": 0,
      "price_differs": 0,
-     "missing_examples": []
+     "missing_examples": [
+      "由布院温泉　杜の湯　ゆふいん泰葉",
+      "いろはにほへ陶",
+      "湯平温泉　清流とほたるの宿　高尾荘",
+      "湯平温泉　大吉旅館",
+      "湯布院ガーデンホテル　ドッグラン＆リゾート",
+      "由布院温泉　山荘　わらび野"
+     ]
     }
-   }
-  },
-  "atami": {
-   "hotels": 279,
-   "days": {
-    "2026-12-12": {
-     "calls_A": 19,
-     "calls_B": 4,
-     "vacant_A": 119,
-     "vacant_B_ours": 119,
-     "vacant_B_outside": 0,
-     "missing_in_B": 0,
-     "extra_in_B": 0,
-     "price_differs": 0,
-     "missing_examples": []
-    },
-    "2026-12-09": {
-     "calls_A": 19,
-     "calls_B": 6,
-     "vacant_A": 171,
-     "vacant_B_ours": 171,
-     "vacant_B_outside": 0,
-     "missing_in_B": 0,
-     "extra_in_B": 0,
-     "price_differs": 0,
-     "missing_examples": []
+   },
+   "specs": [
+    {
+     "largeClassCode": "japan",
+     "middleClassCode": "oita",
+     "smallClassCode": "yufuin",
+     "detailClassCode": null
     }
-   }
-  },
-  "kusatsu": {
-   "hotels": 157,
-   "days": {
-    "2026-12-12": {
-     "calls_A": 11,
-     "calls_B": 3,
-     "vacant_A": 62,
-     "vacant_B_ours": 62,
-     "vacant_B_outside": 0,
-     "missing_in_B": 0,
-     "extra_in_B": 0,
-     "price_differs": 0,
-     "missing_examples": []
-    },
-    "2026-12-09": {
-     "calls_A": 11,
-     "calls_B": 3,
-     "vacant_A": 68,
-     "vacant_B_ours": 68,
-     "vacant_B_outside": 0,
-     "missing_in_B": 0,
-     "extra_in_B": 0,
-     "price_differs": 0,
-     "missing_examples": []
-    }
-   }
-  },
-  "shimoda": {
-   "hotels": 104,
-   "days": {
-    "2026-12-12": {
-     "calls_A": 7,
-     "calls_B": 2,
-     "vacant_A": 54,
-     "vacant_B_ours": 54,
-     "vacant_B_outside": 5,
-     "missing_in_B": 0,
-     "extra_in_B": 0,
-     "price_differs": 0,
-     "missing_examples": []
-    },
-    "2026-12-09": {
-     "calls_A": 7,
-     "calls_B": 2,
-     "vacant_A": 50,
-     "vacant_B_ours": 50,
-     "vacant_B_outside": 4,
-     "missing_in_B": 0,
-     "extra_in_B": 0,
-     "price_differs": 0,
-     "missing_examples": []
-    }
-   }
+   ]
   }
  },
  "total_calls": {
-  "A": 124,
-  "B": 32
+  "A": 44,
+  "B": 2
  },
- "api_calls": 157
+ "api_calls": 47
 }
