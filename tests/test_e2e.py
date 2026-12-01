@@ -483,11 +483,13 @@ _now = up.now()
 _t = _now.date()
 cfgz = {"areas": {"old": {"days_ahead": 2}, "new": {"days_ahead": 2}}, "search": {"days_ahead": 2, "scene_days_ahead": 0},
         "refresh": {"near_days": 7, "mid_days": 14, "near_hours": 8, "mid_hours": 16, "far_hours": 36}, "holidays": []}
-stz = {"fetched_by": {"old": {_t.isoformat(): (_now - timedelta(hours=9)).isoformat(),
-                              (_t + timedelta(days=1)).isoformat(): (_now - timedelta(hours=1)).isoformat()}}}
+stz = {"fetched_by": {"old": {_t.isoformat(): (_now - timedelta(hours=12)).isoformat(),
+                              (_t + timedelta(days=1)).isoformat(): (_now - timedelta(hours=9)).isoformat()}}}
 order = up.pick_units(cfgz, stz, _t)
-check(order == [("old", _t), ("new", _t), ("new", _t + timedelta(days=1))],
-      "更新の順番: 既存エリアの古くなった日付を先に、新しいエリアは残りの時間で近い日付から取る(まだ新しい日付は取らない)")
+stz2 = {"fetched_by": {"old": {_t.isoformat(): (_now - timedelta(hours=1)).isoformat()}}}
+check(order == [("old", _t), ("new", _t), ("new", _t + timedelta(days=1)), ("old", _t + timedelta(days=1))]
+      and up.pick_units(cfgz, stz2, _t) == [("new", _t), ("old", _t + timedelta(days=1)), ("new", _t + timedelta(days=1))],
+      "更新の順番: とても古くなった日付が先、次にまだ一度も取っていない日付(近い順)、少し古くなっただけの日付はその後(まだ新しい日付は取らない)")
 
 # 更新の間隔: 今日・明日は短く(4時間)、年末年始など通常の範囲の外の日付は長く(72時間)
 cfgr = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -496,7 +498,7 @@ check(up.target_hours(cfgr, 0) == 4 and up.target_hours(cfgr, 1) == 4 and up.tar
       "更新の間隔: 今日・明日は4時間、7日以内は8時間、15日以降は48時間、年末年始など先の日程は72時間")
 wf = (ROOT / ".github" / "workflows" / "update.yml").read_text(encoding="utf-8")
 check('cron: "17 * * * *"' in wf and "[CF-Pages-Skip]" in wf and "steps.plan.outputs.deploy == '1'" in wf and "--budget-minutes 45" in wf
-      and "--invert-grep" in wf and '"$MIN" -ge 50' in wf and "fetch-depth: 50" in wf,
+      and "--invert-grep" in wf and '"$MIN" -ge 110' in wf and 'cron: "47 * * * *"' in wf and "fetch-depth: 50" in wf,
       "自動更新は1時間おき(45分)。サイトの公開とIndexNowは、前回の公開からの経過時間で約2時間ごと(Cloudflareの無料枠に収める)")
 
 # 新しく足したエリアは、宿一覧の定期更新を待たずに、すぐ宿を集める

@@ -2,8 +2,9 @@ name: 空室データの自動更新
 
 on:
   schedule:
-    - cron: "17 * * * *"     # 1時間おき(毎時17分)に空室を取得。サイトの公開は約2時間ごと(下の「公開するか決める」)。
-                             # Cloudflare Pagesの無料枠(月500回の公開)に収まる回数(月約360回)
+    - cron: "17 * * * *"     # 毎時17分と47分に空室を取得(前の回が動いている間は、終わるのを待ってから始まる)。
+    - cron: "47 * * * *"     # GitHubの自動実行は混雑で抜けることがあるため、2回の予約で取得が途切れないようにする。
+                             # サイトの公開は約2時間ごと(下の「公開するか決める」)。Cloudflare Pagesの無料枠(月500回の公開)に収まる回数(月約360回)
   workflow_dispatch:          # 手動で実行したいとき用(Actionsタブの「Run workflow」)
     inputs:
       reprobe:
@@ -35,12 +36,12 @@ jobs:
         id: plan
         run: |
           # GitHubの自動実行は開始が遅れることがあるので、時刻ではなく「前回の公開からの経過時間」で決める。
-          # 1時間おきの回のうち1回おきに公開する形になる(開始時点で50分以上たっていれば公開。前の回の直後に始まった回は見送る)
+          # 開始時点で前回の公開から110分以上たっていれば公開(取得の回が続けて動いても、公開は約2時間ごとに保つ)
           # 数えるのは、この自動更新(github-actions)がページを作って公開した回だけ。プログラムの修正の保存は数えない
           LAST=$(git log -1 --format=%ct --author=github-actions --fixed-strings --invert-grep --grep='[CF-Pages-Skip]' || true)
           MIN=$(( ( $(date +%s) - ${LAST:-0} ) / 60 ))
           echo "前回の公開から ${MIN} 分"
-          if [ "${{ github.event_name }}" != "schedule" ] || [ -z "$LAST" ] || [ "$MIN" -ge 50 ]; then
+          if [ "${{ github.event_name }}" != "schedule" ] || [ -z "$LAST" ] || [ "$MIN" -ge 110 ]; then
             echo "deploy=1" >> "$GITHUB_OUTPUT"; echo "この回はサイトを公開します"
           else
             echo "deploy=0" >> "$GITHUB_OUTPUT"; echo "この回はデータだけ保存します(公開は次の回)"

@@ -502,9 +502,10 @@ def pick_units(cfg, state, today):
             off = (d - today).days
             got = fetched.get(d.isoformat())
             if got is None:
-                # まだ一度も取っていない日付(新しく足したエリアなど)。既存エリアの更新を先に済ませ、
-                # 残った時間で近い日付から順に埋める(既存エリアの「今夜」「明日」の数字を古くしないため)
-                score = 0.99 - off / 1000
+                # まだ一度も取っていない日付。とても古くなった日付(目安の1.3倍以上)の更新を先に済ませ、
+                # そのあとは、少し古くなっただけの日付より先に、近い日付から順に埋める
+                # (以前は最後に回していたため、更新が追いつかない間は、先の日付がいつまでも取れなかった)
+                score = 1.3 - off / 1000
             else:
                 age = (now() - datetime.fromisoformat(got)).total_seconds() / 3600
                 score = age / target_hours(cfg, off, d in extra)
