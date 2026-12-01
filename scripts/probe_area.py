@@ -19,7 +19,7 @@ import rakuten as rk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JST = timezone(timedelta(hours=9))
-AREAS = ["hakone", "atami", "kusatsu", "shimoda"]
+AREAS = [a for a in os.environ.get("PROBE_AREAS", "").split(",") if a] or ["hakone", "atami", "kusatsu", "shimoda"]
 
 
 def days(today):
@@ -78,7 +78,8 @@ def main():
                 det = [det]
             specs = [dict(largeClassCode=a["large"], middleClassCode=a["middle"], smallClassCode=a["small"],
                           detailClassCode=dc) for dc in det]
-        res["areas"][area] = {"hotels": len(ours), "days": {}}
+        res["areas"][area] = {"hotels": len(ours), "days": {}, "specs": specs}
+        print(f"{a['label']}: エリアの指定 {specs}")
         for d in days(datetime.now(JST).date()):
             base = dict(checkinDate=d.isoformat(), checkoutDate=(d + timedelta(days=1)).isoformat(), adultNum=2, roomNum=1)
             # 方式A
@@ -94,6 +95,7 @@ def main():
                 got, n = pages(client, **sp, **base)
                 vb.update(got)
                 nb += n
+                print(f"  指定 {sp.get('detailClassCode', sp.get('smallClassCode', '半径'))}: {n}回で{len(got)}軒(一覧にある宿 {len(set(got) & ours)}軒・例 {sorted(got)[:5]})")
             sa, sb = set(va) & ours, set(vb)
             missing = sorted(sa - sb)          # 方式Aでは空き、方式Bでは出てこない(取りこぼし)
             extra = sorted((sb & ours) - sa)   # 方式Bだけで空き
