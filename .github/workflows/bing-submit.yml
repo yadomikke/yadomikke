@@ -6,7 +6,7 @@ name: Bing へのURL送信(毎日)
 
 on:
   schedule:
-    - cron: "41 18 * * *"   # 毎日 3:41(日本時間)
+    - cron: "41 1 * * *"    # 毎日 10:41(日本時間)。Bing の1日の送信数は日本時間の朝9時(世界標準時の0時)にリセットされるため、そのあとに送る
   workflow_dispatch:
 
 permissions:
