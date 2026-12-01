@@ -44,7 +44,13 @@ class FakeClient:
                                        "reviewAverage": 4.2, "reviewCount": 100 + n}}] for n in (base + 1, base + 2, base + 3)]
             return {"pagingInfo": {"pageCount": 1}, "hotels": hs}
         # 空室検索: 宿1=露天あり空き / 宿2=露天なし空き / 宿3=満室
-        wanted = [int(x) for x in str(p["hotelNo"]).split(",")]
+        if "hotelNo" not in p:
+            # エリア全体での空室検索(空きのある宿だけ返る)。熱海はコードがわざと間違っているので見つからない
+            if p.get("smallClassCode") != "hakone":
+                raise rk.NotFound(404, "not_found", "not found")
+            wanted = [1, 2, 3]
+        else:
+            wanted = [int(x) for x in str(p["hotelNo"]).split(",")]
         out = []
         for n in wanted:
             if n % 10 == 1:
@@ -98,6 +104,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check(stats["obs"] > 0 and stats["since"] == today.isoformat() and stats["price"]["1"]["roten"]["min"][0] == 50001 and "atami/roten" in stats["trans"] and "hakone/roten" in stats["trans"],
           "履歴(観測数・開始日・最安値)が記録される")
     check(state["meta"]["1"]["seen"].get("roten") is True, "露天の部屋が見つかった宿は「露天あり」と記録")
+    ac = state.get("area_check", {})
+    check(ac.get("hakone", {}).get("ok") is True and ac.get("atami", {}).get("ok") is False
+          and ac["hakone"].get("d") == today.isoformat(),
+          "空室はエリア単位でまとめて探す。1日1回は宿ごとの方法と照らし合わせ、違ったエリア(コードの誤りなど)は宿ごとの方法に戻す")
     check(not state["meta"]["2"]["seen"], "露天の無い宿は「露天あり」にならない")
 
     # 2回目: 判定の回数(probe_checks=2)を超えた「露天なし」の宿は、以後の問い合わせ対象から外れる

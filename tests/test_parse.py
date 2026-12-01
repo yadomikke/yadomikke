@@ -92,6 +92,37 @@ check(cells["222"]["f"]["roten"][0] == 66000, "露天の部屋が複数あれば
 check(cells["222"]["f"]["roten"][1] == "https://b/r2", "最安の部屋の予約URLを使う")
 
 
+# エリア単位の空室検索: 宿ごとの方法と照らし合わせてから使う
+class AreaFake:
+    def __init__(self, area_hotels):
+        self.area_hotels, self.requests, self.log = area_hotels, 0, []
+
+    def call(self, api, **p):
+        self.requests += 1
+        self.log.append("hotel" if "hotelNo" in p else "area")
+        nos = [int(x) for x in str(p["hotelNo"]).split(",")] if "hotelNo" in p else self.area_hotels
+        hs = [[{"hotelBasicInfo": {"hotelNo": n, "hotelMinCharge": 10000}}] for n in nos if n in (111, 222, 999)]
+        if not hs:
+            raise rk.NotFound(404, "not_found", "x")
+        return {"pagingInfo": {"pageCount": 1}, "hotels": hs}
+
+
+_ca = {"areas": {"x": {"label": "X", "lat": 35.0, "lng": 139.0, "radius": 2}}}
+_base = dict(checkinDate="2026-12-05", checkoutDate="2026-12-06", adultNum=2, roomNum=1)
+_act = ["111", "222", "333"]
+f1, chk = AreaFake([111, 222, 999, 444]), {}
+v1, how1 = up.find_vacant(f1, _ca, "x", _act, _base, chk)
+v2, how2 = up.find_vacant(f1, _ca, "x", _act, _base, chk)
+check(set(v1) == set(v2) == {"111", "222"} and chk["ok"] is True and "照合" in how1 and how2.startswith("エリア")
+      and f1.log[-1] == "area" and "999" not in v2,
+      "エリアでの空室検索: 1回目は照合し、同じ結果なら2回目からはエリアだけで取る(一覧にない宿は捨てる)")
+f2, chk2 = AreaFake([111]), {}
+up.find_vacant(f2, _ca, "x", _act, _base, chk2)
+v3, how3 = up.find_vacant(f2, _ca, "x", _act, _base, chk2)
+check(chk2["ok"] is False and set(v3) == {"111", "222"} and how3.startswith("宿ごと") and f2.log[-1] == "hotel",
+      "エリアでの検索が宿を取りこぼしたら、その日は宿ごとの方法に戻す")
+
+
 # 楽天から空・壊れた返事が来ても止まらず、問い合わせ直す
 class FakeResp:
     def __init__(self, body):

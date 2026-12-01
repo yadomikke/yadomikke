@@ -237,7 +237,100 @@ def matches(room, feat):
     return any(k in text for k in feat["keywords"])
 
 
-def fetch_date(client, cfg, active, day, light=frozenset()):
+_TREE = {}
+
+
+def area_specs(client, area):
+    """エリア全体を「空きのある宿だけ」で聞くときの指定(地区コードの一覧、または中心と半径)"""
+    if "lat" in area:
+        return [dict(latitude=area["lat"], longitude=area["lng"],
+                     searchRadius=min(float(area.get("radius", 3.0)), 3.0), datumType=1)]
+    det = area.get("detail", "auto")
+    if det == "auto":
+        if "t" not in _TREE:
+            try:
+                _TREE["t"] = client.call("GetAreaClass")
+            except rk.NotFound:
+                _TREE["t"] = None
+        det = (rk.detail_codes_from_tree(_TREE["t"], area["small"]) if _TREE["t"] else None) or [None]
+    elif not isinstance(det, list):
+        det = [det]
+    return [dict(largeClassCode=area["large"], middleClassCode=area["middle"], smallClassCode=area["small"],
+                 detailClassCode=dc) for dc in det]
+
+
+def _vacant_pages(client, **params):
+    """空室検索を最後のページまで呼ぶ。戻り値: {施設番号: 宿}, 呼び出し回数"""
+    out, n, page = {}, 0, 1
+    while True:
+        n += 1
+        try:
+            data = client.call("VacantHotelSearch", searchPattern=0, hits=30, page=page, responseType="small", **params)
+        except rk.NotFound:
+            break
+        out.update(rk.split_hotels(data))
+        if page >= rk.page_count(data):
+            break
+        page += 1
+    return out, n
+
+
+def vacant_by_hotel(client, active, base):
+    """いままでの方法: 宿の番号を15軒ずつ指定して、その日に空きのある宿を聞く"""
+    out, n = {}, 0
+    for batch in chunks(active, 15):
+        got, k = _vacant_pages(client, hotelNo=",".join(batch), **base)
+        out.update(got)
+        n += k
+    return out, n
+
+
+def vacant_by_area(client, area, active, base):
+    """新しい方法: エリア全体を指定して、空きのある宿だけを30軒ずつ聞く(返ってこない宿は満室)。
+    満室の宿の分だけ問い合わせが減る(2026年12月の比較調査で、回数は約4分の1・結果は同じ)。
+    取れなかったときは None"""
+    wanted = set(active)
+    out, n = {}, 0
+    try:
+        for sp in area_specs(client, area):
+            got, k = _vacant_pages(client, **sp, **base)
+            out.update(got)
+            n += k
+    except rk.ApiError as e:
+        log(f"{area.get('label', '')}: エリアでの空室検索ができませんでした({e})。宿ごとの方法で取ります")
+        return None, n
+    return {no: e for no, e in out.items() if no in wanted}, n
+
+
+def find_vacant(client, cfg, area_key, active, base, check):
+    """その日に空きのある宿を探す。check はエリアごとの「新しい方法を使ってよいか」の記録(state["area_check"][エリア])。
+    - その日まだ確かめていない: 両方の方法で取り、結果が完全に同じなら、その日は新しい方法を使う(違えば使わない)
+    - 確かめて同じだった: 新しい方法だけ(回数が少ないときだけ)
+    - 違った: いままでの方法だけ
+    戻り値: {施設番号: 宿}, 使った方法の説明"""
+    area = cfg["areas"][area_key]
+    today = now().date().isoformat()
+    if check.get("d") != today:
+        va, na = vacant_by_area(client, area, active, base)
+        vh, nh = vacant_by_hotel(client, active, base)
+        ok = va is not None and set(va) == set(vh)
+        check.clear()
+        check.update({"d": today, "ok": ok, "area_calls": na, "hotel_calls": nh})
+        if not ok and va is not None:
+            miss = sorted(set(vh) - set(va))[:5]
+            log(f"{area['label']}: エリアでの検索と結果が違いました(エリアで取りこぼし {len(set(vh) - set(va))}軒 例 {miss}・"
+                f"エリアだけ {len(set(va) - set(vh))}軒)。今日は宿ごとの方法で取ります")
+        return vh, f"照合(エリア{na}回・宿ごと{nh}回・{'一致' if ok else '不一致'})"
+    if check.get("ok") and check.get("area_calls", 0) <= check.get("hotel_calls", 0):
+        va, na = vacant_by_area(client, area, active, base)
+        if va is not None:
+            return va, f"エリア{na}回"
+        check["ok"] = False
+    vh, nh = vacant_by_hotel(client, active, base)
+    return vh, f"宿ごと{nh}回"
+
+
+def fetch_date(client, cfg, active, day, light=frozenset(), vacant=None):
     """1日ぶんの空室を取る。戻り値: {施設番号: セル}, {施設番号: 判定メモ}"""
     s = cfg["search"]
     base = dict(
@@ -246,22 +339,9 @@ def fetch_date(client, cfg, active, day, light=frozenset()):
         adultNum=s["adults"], roomNum=1,
     )
 
-    # 手順A: まとめて問い合わせて「その日に空きのある宿」を絞る(15軒ずつ)
-    vacant = {}
-    for batch in chunks(active, 15):
-        page = 1
-        while True:
-            try:
-                data = client.call("VacantHotelSearch", hotelNo=",".join(batch),
-                                   searchPattern=0, hits=30, page=page,
-                                   responseType="small", **base)
-            except rk.NotFound:
-                break
-            for no, e in rk.split_hotels(data).items():
-                vacant[no] = e
-            if page >= rk.page_count(data):
-                break
-            page += 1
+    # 手順A: 「その日に空きのある宿」を絞る(呼び出し側がエリア単位で取っていれば、それを使う)
+    if vacant is None:
+        vacant, _ = vacant_by_hotel(client, active, base)
 
     cells, notes = {}, {}
     for no in active:
@@ -316,31 +396,27 @@ def fetch_date(client, cfg, active, day, light=frozenset()):
     return cells, notes
 
 
-def fetch_adults(client, cfg, active, day, adults):
+def fetch_adults(client, cfg, active, day, adults, area_key=None, check=None):
     """大人の人数を変えて、その日に空きのある宿と最安(1室の合計)だけを取る(手順Aのみ・部屋の細かい確認はしない)。
     戻り値: {施設番号: [1室の合計の最安, その部屋名]}"""
     s = cfg["search"]
     base = dict(checkinDate=day.isoformat(), checkoutDate=(day + timedelta(days=s["nights"])).isoformat(),
                 adultNum=adults, roomNum=1)
     out = {}
-    for batch in chunks(active, 15):
-        page = 1
-        while True:
-            try:
-                data = client.call("VacantHotelSearch", hotelNo=",".join(batch), searchPattern=0, hits=30,
-                                   page=page, responseType="small", **base)
-            except rk.NotFound:
-                break
-            for no, e in rk.split_hotels(data).items():
-                priced = [(room_total(r), r) for r in e["rooms"] if room_total(r)]
-                if priced:
-                    p, r = min(priced, key=lambda x: x[0])
-                    out[no] = [p, r["basic"].get("roomName", "")]
-                else:
-                    out[no] = [None, ""]
-            if page >= rk.page_count(data):
-                break
-            page += 1
+    got = None
+    # その日の照合で、エリアでの検索が宿ごとの方法と同じ結果だったエリアだけ、エリアで取る(照合はここではしない)
+    if area_key and check and check.get("d") == now().date().isoformat() and check.get("ok") \
+            and check.get("area_calls", 0) <= check.get("hotel_calls", 0):
+        got, _ = vacant_by_area(client, cfg["areas"][area_key], active, base)
+    if got is None:
+        got, _ = vacant_by_hotel(client, active, base)
+    for no, e in got.items():
+        priced = [(room_total(r), r) for r in e["rooms"] if room_total(r)]
+        if priced:
+            p, r = min(priced, key=lambda x: x[0])
+            out[no] = [p, r["basic"].get("roomName", "")]
+        else:
+            out[no] = [None, ""]
     return out
 
 
@@ -588,6 +664,7 @@ def main():
         state.setdefault("fetched_by", {})  # fetched_by[エリア][日付] = 取得した日時
         state.setdefault("meta", {})
         state.setdefault("adults", {})      # adults[人数][エリア][日付] = {"t": 取得日時, "v": {施設番号: [1室の最安, 部屋名]}}
+        state.setdefault("area_check", {})  # area_check[エリア] = その日、エリアでの検索が宿ごとの方法と同じ結果だったか
         if args.reprobe:
             state["meta"] = {}
         stats = load_json(data_dir / "stats.json", None) or new_stats(today)
@@ -645,7 +722,7 @@ def main():
             active = [n for n in area_nos[area] if is_active(n)]
             if not active:
                 continue
-            got = fetch_adults(client, cfg, active, day, a)
+            got = fetch_adults(client, cfg, active, day, a, area, state["area_check"].get(area))
             state["adults"].setdefault(str(a), {}).setdefault(area, {})[day.isoformat()] = {
                 "t": now().isoformat(timespec="seconds"), "v": got}
             save_json(data_dir / "state.json", state)
@@ -670,7 +747,13 @@ def main():
             if cfg["areas"][area].get("light"):
                 # 軽い取り方のエリア: 部屋・プランは見ない(宿全体の空きと最安だけ)。更新の負担をおさえるため
                 light = set(active)
-            cells, notes = fetch_date(client, cfg, active, day, light)
+            s_ = cfg["search"]
+            vbase = dict(checkinDate=day.isoformat(), checkoutDate=(day + timedelta(days=s_["nights"])).isoformat(),
+                         adultNum=s_["adults"], roomNum=1)
+            req0 = client.requests
+            vacant, how = find_vacant(client, cfg, area, active, vbase, state["area_check"].setdefault(area, {}))
+            calls_a = client.requests - req0
+            cells, notes = fetch_date(client, cfg, active, day, light, vacant=vacant)
             dk = day.isoformat()
             fetched = state["fetched_by"].setdefault(area, {})
             old = {no: state["cells"].get(no, {}).get(dk) for no in cells}
@@ -695,7 +778,8 @@ def main():
             save_json(data_dir / "stats.json", stats)
             done += 1
             n_ok = sum(1 for c in cells.values() if c["s"] == "v")
-            log(f"{cfg['areas'][area]['label']} {day} 完了: 対象{len(active)}軒中 空きあり{n_ok}軒 (累計API {client.requests}回)")
+            log(f"{cfg['areas'][area]['label']} {day} 完了: 対象{len(active)}軒中 空きあり{n_ok}軒 "
+                f"(空き探し{calls_a}回:{how} / 累計API {client.requests}回)")
 
         prune_changes(state, now(), today)
         # その日のエリアごとのまとめ(月別レポートの材料)。同じ日のうちは、最後の更新の値で上書きする
