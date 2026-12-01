@@ -67,7 +67,7 @@ def main():
         ours = set(names)
         # 方式Bで使う指定(地区コードの一覧、または中心と半径)
         if "lat" in a:
-            specs = [dict(latitude=a["lat"], longitude=a["lng"], searchRadius=min(float(a.get("radius", 3.0)), 3.0))]
+            specs = [dict(latitude=a["lat"], longitude=a["lng"], searchRadius=min(float(a.get("radius", 3.0)), 3.0), datumType=1)]
         else:
             det = a.get("detail", "auto")
             if det == "auto":
