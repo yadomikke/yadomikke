@@ -857,6 +857,7 @@ table.stat tr.sub th,table.stat tr.sub td{font-size:12.5px;color:#4a5058;backgro
 .pcard .pin{display:flex;flex-direction:column;color:var(--ink);text-decoration:none;flex:1}
 .pcard .pbtn{display:block;margin:0 10px 10px;padding:8px 6px;border-radius:8px;background:var(--cta);color:#fff;font-weight:700;font-size:12.5px;text-align:center;text-decoration:none;line-height:1.3}
 .pcard .pbtn:hover{background:var(--cta2)}
+.camp{margin:6px 16px 0;font-size:13px;line-height:1.5}.camp a{display:block;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f2c48d;color:#7a3e00;text-decoration:none}.camp b{white-space:nowrap;color:#bf0000}
 .adnote{margin:0;padding:3px max(16px,env(safe-area-inset-right,0px)) 3px max(16px,env(safe-area-inset-left,0px));font-size:11px;color:var(--sub);text-align:right}
 .afind{margin:2px 0 8px}.afind input{width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border:1px solid #bbb;border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
 .rchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.rchips::-webkit-scrollbar{display:none}
@@ -1233,6 +1234,32 @@ def header_html(cfg, demo, root="../"):
             # ステルスマーケティング規制への対応: ボタンごとの【PR】の代わりに、どのページも最初に1か所だけ広告であることを示す
             '<p class="adnote">当サイトは楽天トラベルのアフィリエイト広告を利用しています</p>'
             )
+    return out + campaign_html(cfg)
+
+
+def campaign_html(cfg, now=None):
+    """楽天の催し(スーパーSALEなど)の案内を、config の期間中だけ、ヘッダーの下に1行出す。
+    ページは約2時間ごとに作り直すため、終わった直後のページでも出ないように、見た人の時計でも消す"""
+    if not LINK:
+        return ""
+    now = now or datetime.now(JST)
+    out = ""
+    for c in cfg.get("campaigns", []):
+        try:
+            st, en = datetime.fromisoformat(c["start"]), datetime.fromisoformat(c["end"])
+        except (KeyError, ValueError):
+            continue
+        if not (st <= now < en):
+            continue
+        u = str(c["url"])
+        if LINK.get("a"):
+            q = urllib.parse.quote(u, safe="")
+            u = f"https://hb.afl.rakuten.co.jp/hgc/{LINK['a']}/?pc={q}&m={q}"
+        out += (f'<p class="camp" data-end="{esc(en.isoformat())}"><a href="{esc(u)}" target="_blank" rel="sponsored nofollow noopener">'
+                f'{esc(c["text"])} <b>{esc(c.get("cta", "会場を見る ›"))}</b></a></p>')
+    if out:
+        out += ("<script>(function(){var x=document.querySelectorAll('.camp[data-end]');for(var i=0;i<x.length;i++)"
+                "{if(Date.now()>=Date.parse(x[i].getAttribute('data-end')))x[i].remove();}})();</script>")
     return out
 
 

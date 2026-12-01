@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(snap and snap["hakone"]["t"] == [3, 2] and snap["atami"]["t"][0] == 3, "毎日のエリアのまとめ(今夜の確認数・空き数)が記録される")
     ym = today.isoformat()[:7]
     fake_days = {f"{ym}-0{i}": {"hakone": {"t": [10, 3], "s": [10, 1], "p_wd": 20000, "p_sat": 30000},
-                                "atami": {"t": [10, 8], "s": [10, 5], "p_wd": 15000, "p_sat": 18000}} for i in (1, 2, 3)}
+                                "atami": {"t": [10, 8], "s": [10, 5], "p_wd": 15000, "p_sat": 18000}} for i in [x for x in (1, 2, 3, 4) if x != today.day][:3]}
     st2["area_daily"] = dict(fake_days, **st2.get("area_daily", {}))
     (tmp / "data" / "stats.json").write_text(json.dumps(st2, ensure_ascii=False), encoding="utf-8")
     r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "build.py"),
@@ -355,6 +355,17 @@ with tempfile.TemporaryDirectory() as tmp:
           and any("駐車場はありますか" in q for q, _ in _bf) and (out / "imakara" / "index.html").exists()
           and "今から泊まれる" in (out / "imakara" / "index.html").read_text(encoding="utf-8"),
           "宿ページの基本情報(住所・アクセス・駐車場・チェックイン・お風呂・口コミ)とそのFAQ。「今から泊まれる宿」のページを作る")
+    _b3.LINK = {"a": "TESTAFF", "ad": 2, "n": 1}
+    _ccfg = {"campaigns": [{"text": "セール", "url": "https://event.travel.rakuten.co.jp/special/supersale/",
+                            "start": "2026-12-01T00:00:00+09:00", "end": "2026-12-11T02:00:00+09:00"}]}
+    _cin = _b3.campaign_html(_ccfg, datetime(2026, 12, 5, 12, 0, tzinfo=_b3.JST))
+    _cout = _b3.campaign_html(_ccfg, datetime(2026, 12, 11, 2, 0, tzinfo=_b3.JST))
+    _b3.LINK = None
+    _cdemo = _b3.campaign_html(_ccfg, datetime(2026, 12, 5, 12, 0, tzinfo=_b3.JST))
+    _b3.LINK = _old_link
+    check('class="camp"' in _cin and "hgc/TESTAFF/?pc=https%3A%2F%2Fevent.travel.rakuten.co.jp" in _cin
+          and 'rel="sponsored nofollow noopener"' in _cin and "data-end=" in _cin and _cout == "" and _cdemo == "",
+          "楽天の催し(スーパーSALE)の案内: 期間中だけ・アフィリエイト経由で出し、期間外と見本では出さない")
     _b3.LINK = {"a": "TESTAFF", "ad": 2, "n": 1}
     _rb = _b3.rk_btn({"no": "1", "name": "宿A"}, _D(2026, 11, 28), "楽天で空室を見る【PR】", "pbtn")
     _b3.LINK = _old_link
