@@ -114,7 +114,9 @@ with tempfile.TemporaryDirectory() as tmp:
     sys.argv += []
     up.main()  # 2回目(まだ新鮮なので「更新不要」で終わる)
     state2 = json.loads((tmp / "data" / "state.json").read_text(encoding="utf-8"))
-    check(state2["meta"]["2"]["checks"] >= 2, "露天なしの宿は判定回数が溜まる(外れる条件を満たす)")
+    check(state2["meta"]["2"]["checks"] == 1 and state2["meta"]["2"].get("probed") == today.isoformat()
+          and state2["meta"]["1"]["checks"] >= 2,
+          "条件がまだ見つかっていない宿の部屋の確認(お試し)は1日1回まで。条件が見つかった宿は、日付ごとに部屋を確認し続ける")
 
     # 「空きが出た宿」の表示を確かめるため、宿1の今日の日付に「満室→空き」の記録を足しておく
     state2.setdefault("changes", []).append({"no": "1", "a": "hakone", "d": today.isoformat(),

@@ -744,6 +744,12 @@ def main():
             if not active:
                 continue
             light = {n for n in active if not is_room_active(n)}   # 部屋単位の確認が不要な宿(宿全体の空きと最安だけ取る)
+            # まだ条件(客室露天など)が見つかっていない宿の「お試しの確認」は、1日1回まで(同じ日のほかの日付は宿全体の空きだけ)。
+            # 確認の回数がそろうまで数日に分かれるが、毎回の部屋の確認が減り、更新待ちの日付を早く埋められる
+            today_s = today.isoformat()
+            force = {str(x) for x in cfg["force_include"]}
+            light |= {n for n in active if not state["meta"].get(n, {}).get("seen") and n not in force
+                      and state["meta"].get(n, {}).get("probed") == today_s}
             if cfg["areas"][area].get("light"):
                 # 軽い取り方のエリア: 部屋・プランは見ない(宿全体の空きと最安だけ)。更新の負担をおさえるため
                 light = set(active)
@@ -771,6 +777,8 @@ def main():
                     fc = {f: fchecks(m, f) + 1 for f in room_feats}
                     m["checks"] += 1
                     m["fchecks"] = fc
+                    if not m.get("seen"):
+                        m["probed"] = today_s
                 for f in note["features"]:
                     m["seen"][f] = True
             fetched[dk] = now().isoformat(timespec="seconds")
