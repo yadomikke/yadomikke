@@ -1,0 +1,46 @@
+name: Bing へのURL送信(毎日)
+
+# 大事なページ・新しいページを、Bing Webmaster Tools の「URLの送信」API で毎日送ります(scripts/bing_submit.py)。
+# APIキーは GitHub Secrets の BING_API_KEY に置きます。楽天APIは使わないので、空室の更新とは別に動きます。
+# 送った記録を data/bing_submit.json に保存するだけで、サイトの公開はしません。
+
+on:
+  schedule:
+    - cron: "41 18 * * *"   # 毎日 3:41(日本時間)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bing-submit
+  cancel-in-progress: false
+
+jobs:
+  bing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bing にURLを送る
+        env:
+          BING_API_KEY: ${{ secrets.BING_API_KEY }}
+        run: python scripts/bing_submit.py
+
+      - name: 送った記録を保存(サイトの公開はしません)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bing_submit.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Bing へのURL送信の記録 [CF-Pages-Skip]"
+            for i in 1 2 3; do
+              git push && break
+              git pull --rebase -X theirs origin main
+            done
+          fi

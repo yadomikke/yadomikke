@@ -123,6 +123,34 @@ check(chk2["ok"] is False and set(v3) == {"111", "222"} and how3.startswith("宿
       "エリアでの検索が宿を取りこぼしたら、その日は宿ごとの方法に戻す")
 
 
+# Bing へのURL送信: 送る順番と、APIキーをログに出さないこと
+import bing_submit as bs  # noqa: E402
+import io  # noqa: E402
+import urllib.error  # noqa: E402
+_B = "https://e.x"
+_urls = [_B + "/", _B + "/hotel/1/", _B + "/hakone-roten/", _B + "/hakone-roten/shumatsu/", _B + "/konya/"]
+_sent = {_B + "/": "2026-11-20", _B + "/konya/": "2026-11-30"}
+_p = bs.pick_urls(_urls, _sent, "2026-12-01", _B, 10)
+check(_p == [_B + "/hakone-roten/", _B + "/hakone-roten/shumatsu/", _B + "/hotel/1/", _B + "/"]
+      and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 2) == _p[:2] and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 0) == [],
+      "Bing: まだ送っていないページを浅い順・宿のページは後回しで送り、大事なページは7日ごとに送り直す。1日の上限まで")
+
+
+def _bad_open(req, timeout=30):
+    raise urllib.error.HTTPError(req.full_url, 400, "bad", {}, io.BytesIO(b'{"Message": "invalid key SECRETKEY123"}'))
+
+
+_orig = bs.urllib.request.urlopen
+bs.urllib.request.urlopen = _bad_open
+try:
+    bs.call("GetUrlSubmissionQuota", "SECRETKEY123", query={"siteUrl": _B})
+    _msg = ""
+except RuntimeError as e:
+    _msg = str(e)
+finally:
+    bs.urllib.request.urlopen = _orig
+check("SECRETKEY123" not in _msg and "<KEY>" in _msg and "400" in _msg, "Bing: エラーの説明にAPIキーが混ざっても、伏せ字にして伝える")
+
 # 楽天から空・壊れた返事が来ても止まらず、問い合わせ直す
 class FakeResp:
     def __init__(self, body):
