@@ -2232,6 +2232,87 @@ def seen_rooms(cfg, state, h, area, n=3):
     return out
 
 
+THIN_NIGHTS = 7      # 空室を取得できた夜がこれ未満の宿ページは、検索に出さない(中身が薄いため。データがたまれば自動で出す)
+AREA_NOS = {}        # エリア -> 施設番号の一覧(宿ページの「エリアの中での取りにくさ」に使う)
+_RANK = {}
+
+
+def hotel_thin(state, no):
+    return len(state.get("cells", {}).get(no, {})) < THIN_NIGHTS
+
+
+def _vac_counts(state, no, dates):
+    """宿全体の空き(大人2名1室)を、取得できた夜だけで数える。(空きの夜, 取得できた夜)"""
+    cs = state.get("cells", {}).get(no, {})
+    got = [cs[d.isoformat()] for d in dates if d.isoformat() in cs]
+    return sum(1 for c in got if c.get("s") == "v"), len(got)
+
+
+def area_rank(state, area, no, dates):
+    """エリアの宿の中で、空きの少なさの順位(取得できた夜が THIN_NIGHTS 以上の宿だけで比べる)。(順位, 軒数) か None"""
+    key = (area, dates[0].isoformat(), len(dates), id(state.get("cells")))
+    if key not in _RANK:
+        rate = {}
+        for n in AREA_NOS.get(area, []):
+            v, f = _vac_counts(state, n, dates)
+            if f >= THIN_NIGHTS:
+                rate[n] = v / f
+        _RANK[key] = rate
+    rate = _RANK[key]
+    if no not in rate or len(rate) < 5:
+        return None
+    return 1 + sum(1 for r in rate.values() if r < rate[no]), len(rate)
+
+
+def hotel_ydata(cfg, h, state, area, dates, holidays, back_inf, today):
+    """宿ページの「やどみっけ調べ」: この宿の空き方(曜日別・エリアでの取りにくさ・満室からの戻り・直近で空いた夜)。
+    戻り値: (HTML, 要約の1文, [(質問, 答え)])"""
+    no, nm = h["no"], h["name"]
+    cs = state.get("cells", {}).get(no, {})
+    groups = {"wd": [0, 0], "fri": [0, 0], "sat": [0, 0]}
+    for d in dates:
+        c = cs.get(d.isoformat())
+        if not c:
+            continue
+        g = groups[day_group(d, holidays)]
+        g[1] += 1
+        g[0] += 1 if c.get("s") == "v" else 0
+    v, f = _vac_counts(state, no, dates)
+    if f < THIN_NIGHTS:
+        return "", "", []
+    rk = area_rank(state, area, no, dates)
+    alabel = cfg["areas"][area]["label"]
+    recent = sorted({c["d"] for c in state.get("changes", []) if c.get("no") == no})
+    labels = {"wd": "平日(日〜木)", "fri": "金曜", "sat": "土曜・祝前日"}
+    rows = [(labels[k], f"{x[1]}夜中 {x[0]}夜" + (f"({x[0] * 100 // x[1]}%)" if x[1] else "")) for k, x in groups.items() if x[1]]
+    rows.insert(0, ("この先の空き", f"取得できた{f}夜中 {v}夜に空き({v * 100 // f}%)"))
+    if rk:
+        rows.append((f"{alabel}での取りにくさ", f"{rk[1]}軒中 {rk[0]}位(1位がいちばん空きが少ない宿)"))
+    if back_inf:
+        rows.append(("満室からの戻りやすさ", f"{back_inf[3]}(満室だった{back_inf[0]}回のうち{back_inf[1]}回、次の確認で空きが出ました)"))
+    if recent:
+        rows.append(("直近3日で満室から空いた夜", "、".join(md(date.fromisoformat(x)) for x in recent[:6]) + (" ほか" if len(recent) > 6 else "")))
+    sat = groups["sat"]
+    summ = (f"やどみっけ調べ({md(today)}時点・{cond_text(cfg)}): {nm}は、この先の取得できた{f}夜のうち{v}夜に空きがあります"
+            + (f"。土曜・祝前日は{sat[1]}夜中{sat[0]}夜" if sat[1] else "")
+            + (f"。{alabel}の{rk[1]}軒の中で、空きの少なさは{rk[0]}位です" if rk else "") + "。")
+    html_ = (f'<section class="card" id="ydata"><h2>やどみっけ調べ: {esc(nm)}の空き方</h2><p class="sub">{esc(summ)}</p>'
+             '<div class="scroll"><table class="stat"><tbody>'
+             + "".join(f"<tr><th>{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in rows)
+             + '</tbody></table></div><p class="legend">やどみっけが楽天トラベルの空室を毎日取得して数えた値です(宿全体の空き・1泊大人2名1室)。'
+             "取得できなかった夜は数えていません。空いた理由(キャンセル・追加の販売)は分かりません。</p></section>")
+    faq = []
+    if sat[1]:
+        faq.append((f"{nm}は土曜日に空いていますか?",
+                    f"やどみっけが取得した{md(today)}時点の空室データでは、この先の土曜・祝前日{sat[1]}夜のうち{sat[0]}夜に空きがありました"
+                    f"(平日は{groups['wd'][1]}夜中{groups['wd'][0]}夜)。リアルタイムではないため、最新の空室は楽天トラベルでご確認ください。"))
+    if rk:
+        faq.append((f"{nm}は予約が取りにくい宿ですか?",
+                    f"{alabel}の宿{rk[1]}軒の中で、この先の空きの少なさは{rk[0]}位でした(1位がいちばん空きが少ない・やどみっけ調べ)。"
+                    + ("満室の日も、キャンセルで空きが出ることがあります。" if back_inf and back_inf[1] else "")))
+    return html_, summ, faq
+
+
 def render_hotel(cfg, page, h, ctx, state, stats, demo):
     """宿ページ(1軒1ページ)。page は、その宿が載っている代表のページ(部屋の条件のページを優先)"""
     site, feat, flabel, alabel = cfg["site"], ctx["feat"], ctx["flabel"], ctx["alabel"]
@@ -2340,6 +2421,9 @@ def render_hotel(cfg, page, h, ctx, state, stats, demo):
         body.append(f'<section class="card" id="basics"><h2>{esc(h["name"])}の基本情報</h2><div class="scroll"><table class="stat"><tbody>'
                     + "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in _bas)
                     + '</tbody></table></div><p class="legend">楽天トラベルの施設情報より(当サイトで自動取得)。最新の情報は宿の公式案内でご確認ください。</p></section>')
+    _yd_html, _yd_sum, _yd_faq = hotel_ydata(cfg, h, state, page["area"], dates, holidays, back_inf, ctx["today"])
+    if _yd_html:
+        body.append(_yd_html)
     _sr = seen_rooms(cfg, state, h, page["area"])
     body.append('<section class="card" id="features"><h2>この宿に当てはまる条件</h2>'
                 + "".join(f'<p class="seenr">当サイトが空室データで確認した「{esc(lab)}」の部屋: {esc("、".join(nm))}'
@@ -2394,7 +2478,31 @@ def render_hotel(cfg, page, h, ctx, state, stats, demo):
     _wk_t = "・".join(_wk_short)
     if _wk_short:
         desc = (f"{h['name']}は今週末 " + "、".join(_wk_short) + f"({cond_text(cfg)})。" + desc)[:300]
-    faq = _wk_faq + hotel_basic_faq(h, hotel_basics(h, DETAIL.get(h["no"]))) + [
+    # 宿名で調べる人の質問に答える: いちばん安い日 / 満室の日に近くで空いている宿
+    _extra_faq = []
+    if ok:
+        _lw = min(ok, key=lambda x: x[1])
+        _extra_faq.append((f"{h['name']}がいちばん安い日は?",
+                           f"やどみっけが取得した空室データ({cond_text(cfg)})では、{day_label(dates[0], holidays)}〜{day_label(dates[-1], holidays)}のうち"
+                           f"空きのある{len(ok)}日で、いちばん安いのは{day_label(_lw[0], holidays)}の{yen_full(_lw[1])}〜です。リアルタイムではありません。"))
+    _sats = [d for d in dates if d.weekday() == 5]
+    if _sats:
+        _sd = _sats[0]
+        _sc = state["cells"].get(h["no"], {}).get(_sd.isoformat())
+        if _sc and _sc.get("s") != "v":
+            _alts = []
+            for o in ctx["rows"]:
+                if o["no"] == h["no"]:
+                    continue
+                oc = state["cells"].get(o["no"], {}).get(_sd.isoformat())
+                if status(oc, feat) == "ok":
+                    _alts.append((oc["f"][feat][0], o["name"]))
+            _alts.sort()
+            if _alts:
+                _extra_faq.append((f"{day_label(_sd, holidays)}に{h['name']}が満室のとき、近くで空いている宿は?",
+                                   f"{day_label(_sd, holidays)}は{h['name']}が満室でした(キャンセルで空くことがあります)。同じ{alabel}の{fl_txt}で空いていたのは、"
+                                   + "、".join(f"{n}({yen_full(p)}〜)" for p, n in _alts[:3]) + f"です({cond_text(cfg)}・取得時点)。"))
+    faq = _wk_faq + _extra_faq + _yd_faq + hotel_basic_faq(h, hotel_basics(h, DETAIL.get(h["no"]))) + [
         (f"{nm_f}は今空いていますか?", s1 + s2),
         (f"{h['name']}にはどんな特徴がありますか?",
          (f"楽天トラベルの情報からの自動判定では、{'、'.join(yes)}に当てはまります。" if yes else "自動判定で当てはまる条件は、まだ見つかっていません。")
@@ -2449,7 +2557,8 @@ def render_hotel(cfg, page, h, ctx, state, stats, demo):
         title = f"{nm_t}|{md(ok[0][0])}から空きあり {yen_full(min(prices))}〜{upd} | {site['name']}"
     else:
         title = f"{nm_t}|空き状況と料金{upd} | {site['name']}"
-    return shell(cfg, demo, "../../", title, desc, canonical, "".join(body), ld)
+    # 空室を取得できた夜が少ない宿は、データがたまるまで検索に出さない(中身の薄いページでサイト全体の評価を下げないため)
+    return shell(cfg, demo, "../../", title, desc, canonical, "".join(body), ld, noindex=hotel_thin(state, h["no"]))
 
 
 # ---- 運営方法 -------------------------------------------
@@ -4577,6 +4686,9 @@ def main():
     digests, ctxs, paths, snaps = [], {}, ["", "about/", "privacy/"], []
     global LIVE, DETAIL
     DETAIL = detail or {}
+    AREA_NOS.clear()
+    AREA_NOS.update({a: [h["no"] for h in lst] for a, lst in hotels.get("areas", {}).items() if isinstance(lst, list)})
+    _RANK.clear()
     LIVE = []
     primary = {}   # 施設番号 -> 宿ページの代表にする (ページ, 宿)。部屋の条件のページが先に並んでいるので、そちらが優先される
     for page in cfg["pages"]:
@@ -4666,7 +4778,8 @@ def main():
         pstats = dict(stats, trans={f: stats.get("trans", {}).get(pre + f, {}) for f in cfg["features"]})
         hctx = ctxs[page["slug"] + "#all"] if page.get("virtual") else ctxs[page["slug"]]
         write_page(out_dir, f"hotel/{no}", render_hotel(cfg, page, h, hctx, pstate, pstats, args.demo))
-        paths.append(f"hotel/{no}/")
+        if not hotel_thin(state, no):
+            paths.append(f"hotel/{no}/")
     print(f"宿ページ: {len(primary)} 枚(1軒1ページ。うち条件ページに載らない口コミの多い宿 {sum(1 for p_, _ in primary.values() if p_.get('virtual'))} 枚)")
     # 古い宿ページのURL(/エリア-条件/hotel/番号/)から、新しいURLへ自動で案内する(Cloudflare Pages の _redirects)
     # まとめたページ(テーマ別・来週末・クリスマス)の古いURLは、親のページへ自動で案内する

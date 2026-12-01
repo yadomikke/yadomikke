@@ -365,6 +365,21 @@ with tempfile.TemporaryDirectory() as tmp:
           and any("駐車場はありますか" in q for q, _ in _bf) and (out / "imakara" / "index.html").exists()
           and "今から泊まれる" in (out / "imakara" / "index.html").read_text(encoding="utf-8"),
           "宿ページの基本情報(住所・アクセス・駐車場・チェックイン・お風呂・口コミ)とそのFAQ。「今から泊まれる宿」のページを作る")
+    # 宿ページの「やどみっけ調べ」(曜日別の空き・エリアでの取りにくさ)と、データの少ない宿ページを検索に出さない
+    _yd_dates = [_D(2026, 12, 1) + timedelta(days=i) for i in range(14)]
+    _yd_cells = {str(n): {d.isoformat(): {"s": "v" if (n == 1 and d.weekday() != 5) or n >= 3 else "f"} for d in _yd_dates} for n in range(1, 8)}
+    _yd_cells["9"] = {_yd_dates[0].isoformat(): {"s": "v"}}
+    _yd_state = {"cells": _yd_cells, "changes": [{"no": "1", "d": "2026-12-04", "at": "x"}]}
+    _b3.AREA_NOS.clear()
+    _b3.AREA_NOS.update({"hakone": [str(n) for n in range(1, 8)] + ["9"]})
+    _b3._RANK.clear()
+    _ycfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    _yh, _ys, _yf = _b3.hotel_ydata(_ycfg, {"no": "1", "name": "宿A"}, _yd_state, "hakone", _yd_dates, set(), None, _yd_dates[0])
+    _yh9, _, _ = _b3.hotel_ydata(_ycfg, {"no": "9", "name": "宿9"}, _yd_state, "hakone", _yd_dates, set(), None, _yd_dates[0])
+    check('id="ydata"' in _yh and "14夜のうち12夜に空き" in _ys and "土曜・祝前日は2夜中0夜" in _ys and "7軒の中で、空きの少なさは2位" in _ys
+          and "12/4" in _yh and any("土曜日に空いていますか" in q for q, _ in _yf) and _yh9 == ""
+          and _b3.hotel_thin(_yd_state, "9") and not _b3.hotel_thin(_yd_state, "1"),
+          "宿ページの「やどみっけ調べ」: 取得できた夜の空き・曜日別・エリアでの取りにくさ・直近で空いた夜。取得が7夜未満の宿は出さず、検索にも出さない")
     _b3.LINK = {"a": "TESTAFF", "ad": 2, "n": 1}
     _ccfg = {"campaigns": [{"text": "セール", "url": "https://event.travel.rakuten.co.jp/special/supersale/",
                             "start": "2026-12-01T00:00:00+09:00", "end": "2026-12-11T02:00:00+09:00"}]}
