@@ -3153,6 +3153,39 @@ def page_scenes(cfg, today):
     return [sc for sc in all_scenes(cfg, today) if sc["slug"] in PAGE_SCENES]
 
 
+DAYLIST_SHOW = 7   # 「日ごとの空き」で、最初から見せる日数(残りは「すべて見る」で開く)
+
+
+def daylist_dates(fetched_map, dates):
+    """「日ごとの空き」に載せる日: 表の期間の日と、年末年始など先の日程のうち、取得済みの日(日付順)"""
+    keep = {d.isoformat() for d in dates}
+    keep |= {k for k in fetched_map if k >= dates[0].isoformat()}
+    return [date.fromisoformat(k) for k in sorted(keep) if k in fetched_map]
+
+
+def daylist_html(title, items, holidays, legend):
+    """日ごとの空きを、1日1行の文章で並べる(AIが「12/28に空いている宿は?」に答えやすいように)。
+    items: [(日付, 確認した宿の数, [(最安, 宿名)] 安い順)]"""
+    lines = []
+    for d, n_chk, ok in items:
+        if not n_chk:
+            continue
+        if ok:
+            low = next((p for p, _ in ok if p), None)
+            names = [n for p, n in ok if p][:3]
+            lines.append(f"{day_label(d, holidays)} 空き{len(ok)}軒" + (f"・最安{yen_full(low)}〜" if low else "")
+                         + (f"・安い順に{'、'.join(names)}" if names else ""))
+        else:
+            lines.append(f"{day_label(d, holidays)} 空きなし(確認{n_chk}軒・すべて満室)")
+    if not lines:
+        return ""
+    head, rest = lines[:DAYLIST_SHOW], lines[DAYLIST_SHOW:]
+    li = lambda xs: "".join(f"<li>{esc(x)}</li>" for x in xs)
+    return (f'<section class="card" id="daylist"><h2>{esc(title)}(取得済みの{len(lines)}日)</h2><ul class="bul">{li(head)}</ul>'
+            + (f"<details><summary>残りの{len(rest)}日を見る</summary><ul class='bul'>{li(rest)}</ul></details>" if rest else "")
+            + f'<p class="legend">{esc(legend)}</p></section>')
+
+
 def render_page(cfg, hotels, state, stats, page, now, demo):
     site = cfg["site"]
     feat = page["feature"]
@@ -3393,6 +3426,19 @@ def render_page(cfg, hotels, state, stats, page, now, demo):
             out.append(chips_html(scene_list, "./"))
         out.append(share_html(canonical, title))
         out.append(g_html)
+        _dl = []
+        for d in daylist_dates(state.get("fetched", {}), dates):
+            _n, _ok = 0, []
+            for h in rows:
+                c = state["cells"].get(h["no"], {}).get(d.isoformat())
+                if c:
+                    _n += 1
+                    if status(c, feat) == "ok":
+                        _ok.append((c["f"][feat][0], h["name"]))
+            _ok.sort(key=lambda x: (x[0] or 9e9, x[1]))
+            _dl.append((d, _n, _ok))
+        out.append(daylist_html(f"{alabel}の{flabel}の宿 日ごとの空き", _dl, holidays,
+                                f"{cond_text(cfg)}・{flabel}の部屋に空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
         out.append(facts_html(cfg, page, len(rows), newest, oldest))
         out.append(stats_block(stats, cfg, feat, flabel, today))
         hl = []
@@ -3935,7 +3981,7 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     # 即答文・FAQの日: 今週末の土曜(なければ今週末の最初の日)
     _qday = next((d for d in wk_ds if d.weekday() == 5), wk_ds[0] if wk_ds else None)
     inner = [hero_banner(thin=True) + f'<div class="hero"><div class="crumb"><a href="../">{esc(site["name"])}</a> › {esc(alabel)}</div>'
-             f"<h1>{esc(alabel)}の宿の空室【今夜・明日・今週末】</h1>"
+             f"<h1>{esc(alabel)}の温泉宿・ホテルの空室【今夜・明日・今週末】</h1>"
              + (f'<p class="qans" id="qans">{esc(area_quick_answer(alabel, hotels, state, area, _qday, holidays, cfg))}</p>'
                 + qlinks_html([(h, "") for p_, h in sorted([(p_, h) for p_, h in area_day_info(hotels, state, area, _qday)[1] if p_ and (h.get("reviews") or 0) >= PICK_MIN_REVIEWS],
                                                        key=lambda x: (-_rv(x[1]), x[0]))[:3]], _qday, holidays) if _qday else "")
@@ -3953,6 +3999,12 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     inner.append(_a3_html)
     inner.append('<section class="card"><h2>日程ごとの空き</h2><div class="scroll"><table class="stat"><thead><tr><th>日程</th><th>確認できた宿</th>'
                  f"<th>空きのある宿</th><th>最安値</th><th>取得</th></tr></thead><tbody>{rows}</tbody></table></div></section>")
+    _adl = []
+    for d in daylist_dates(state.get("fetched_by", {}).get(area, {}), [today + timedelta(days=i) for i in range(area_days(cfg, area))]):
+        _c, _ok, _ = area_day_info(hotels, state, area, d)
+        _adl.append((d, _c, [(p, h["name"]) for p, h in _ok]))
+    inner.append(daylist_html(f"{alabel}の温泉宿・ホテル 日ごとの空き", _adl, holidays,
+                              f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
     if any(pc.values()):
         inner.append(f'<section class="card"><h2>{esc(alabel)}の宿の料金相場(曜日別)</h2><div class="scroll"><table class="stat"><thead><tr><th>宿泊日</th><th>最安値の中央値(多くの宿の範囲)</th><th>件数</th></tr></thead><tbody>'
                      + "".join(f"<tr><th>{esc(lbl)}</th><td>{souba_cell(pc.get(g))}</td><td>{pc[g]['n'] if pc.get(g) else '—'}</td></tr>" for g, lbl in areastat.GROUPS)
@@ -4006,8 +4058,9 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
                for i, h in enumerate(x for x in dict((y["no"], y) for y in ld_items).values() if HOTEL_HREF.get(x["no"]))]}},
           faq_ld(faq)]
     _wpt = per_day_txt(wk_per, "tight") if wk_per else ""
-    title = (f"{alabel}の宿の空室|今週末 {_wpt}【{md(today)}更新】 | {site['name']}" if _wpt else
-             f"{alabel}の宿の空室【今夜・明日・今週末 {md(today)}時点】 | {site['name']}")
+    # 「温泉宿」で探す質問と言葉が合うように、見出しに「温泉宿」を入れる
+    title = (f"{alabel}の温泉宿・ホテルの空室|今週末 {_wpt}【{md(today)}更新】 | {site['name']}" if _wpt else
+             f"{alabel}の温泉宿・ホテルの空室【今夜・明日・今週末 {md(today)}時点】 | {site['name']}")
     # 説明文は「地域・日付・軒数・最安」から(取得日時は後ろ)
     desc = ((f"{alabel}の宿、{wk_lbl}は{_wpd}に空き(楽天トラベル掲載{n_h}軒・{cond_text(cfg)}・条件を問わない数)。"
              + "、".join(x for x in parts if not x.startswith(wk_lbl)) + "。" + (f"({fmt_dt(newest)}時点)" if newest else "")) if _wpd else lead)[:260]

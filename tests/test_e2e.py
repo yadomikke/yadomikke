@@ -233,8 +233,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check("満室から空きが出た宿泊日は1件(1軒)" in ug and "宿1" in ug and "今も空き" in ug, "空きが出た宿(/ugoki/)に、直近の「満室→空き」が載る")
     check("/konya/" in llms and "/ugoki/" in llms, "llms.txt に今夜・空きが出た宿のページが載る")
     ar = (out / "hakone" / "index.html").read_text(encoding="utf-8")
-    check("箱根の宿の空室【今夜・明日・今週末】" in ar and "箱根(楽天トラベル掲載3軒)で空きがある宿は、今夜は" in ar and 'href="../hakone-roten/"' in ar and "/hakone/" in sm,
+    check("箱根の温泉宿・ホテルの空室【今夜・明日・今週末】" in ar and 'id="daylist"' in ar and "箱根(楽天トラベル掲載3軒)で空きがある宿は、今夜は" in ar and 'href="../hakone-roten/"' in ar and "/hakone/" in sm,
           "エリアページ(/hakone/)に、今夜などの空き数と、条件別ページへのリンクがある")
+    check('id="daylist"' in page and "空き1軒・最安¥50,001〜・安い順に宿1" in page and "空き2軒" in ar,
+          "エリア・条件のページに「日ごとの空き」(1日1行: 空き軒数・最安・安い順の宿名)を文章で載せる")
     check('href="../hakone/"' in page and 'href="../hakone/"' in kp and 'href="hakone/"' in home, "条件別ページ・今夜のページ・トップから、エリアページへ行ける")
     sb = (out / "souba" / "index.html").read_text(encoding="utf-8")
     check("温泉地の宿の料金相場" in sb and '"Dataset"' in sb and "/souba/" in sm, "料金相場のページ(/souba/)ができる")
