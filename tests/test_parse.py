@@ -189,4 +189,15 @@ got, n = run_client([b"", b"\xff", b'{"hotels": []}'])
 check(got == {"hotels": []} and n == 3, "空や壊れた返事のあとは、問い合わせ直して正しい返事を使う")
 got, n = run_client([b""] * 4)
 check(isinstance(got, rk.ApiError) and n == 4, "空の返事が続くときは、4回で諦めて楽天側のエラーとして扱う")
+# 最安料金: 部屋ごとの1室合計を優先し、無いときだけ「1名あたりの最安×人数」で見積もる(1名あたりをそのまま2名1室にしない)
+_e = rk.split_hotels(V1)["111"]
+check(up.cheapest(_e["rooms"], _e["basic"], 2) == [30000, "https://a/r1"], "最安は部屋の1室合計(30,000円)を使う")
+check(up.cheapest([], _e["basic"], 2) == [40000, "https://a/plan"], "部屋の料金が無いときは、1名あたり20,000円×2名=40,000円")
+check(up.cheapest([], {}, 2) is None, "料金がまったく無いときは載せない")
+_st = {"cells": {"1": {"2026-12-05": {"s": "v", "any": [2400, "https://x/?f_flg%3DPLAN"]},
+                       "2026-12-06": {"s": "v", "any": [30000, "https://x/reserve"]}}}}
+check(up.fix_per_person_prices(_st, 2) == 1 and _st["cells"]["1"]["2026-12-05"]["any"][0] == 4800
+      and _st["cells"]["1"]["2026-12-06"]["any"][0] == 30000, "以前の1名あたりの最安(プラン一覧リンク)だけを2名分に直す")
+check(up.fix_per_person_prices(_st, 2) == 0 and _st["cells"]["1"]["2026-12-05"]["any"][0] == 4800, "直すのは一度だけ")
+
 print("\nすべて成功")

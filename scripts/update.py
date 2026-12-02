@@ -232,6 +232,36 @@ def room_total(room):
     return rk.to_int((room.get("charge") or {}).get("total"))
 
 
+def cheapest(rooms, basic, adults):
+    """1室(大人adults名)の合計の最安と、そのプランの予約ページ。
+    部屋ごとの合計が無いときだけ、宿の最安料金(hotelMinCharge=大人1名あたり)×人数で見積もる。
+    (以前は1名あたりの料金をそのまま2名1室の料金として載せていて、安く見えすぎていた)"""
+    priced = [(room_total(r), r) for r in rooms if room_total(r)]
+    if priced:
+        p, r = min(priced, key=lambda x: x[0])
+        return [p, r["basic"].get("reserveUrl") or basic.get("planListUrl", "")]
+    per = rk.to_int(basic.get("hotelMinCharge"))
+    if per:
+        return [per * adults, basic.get("planListUrl", "")]
+    return None
+
+
+def fix_per_person_prices(state, adults):
+    """一度だけ: 以前の取り方で「1名あたりの料金」のまま入っている最安(プラン一覧へのリンクのもの)を人数分にする。
+    取り直せば正しい合計に置き換わるが、遠い日付は取り直しまで日がかかるため"""
+    if state.get("price_fix"):
+        return 0
+    n = 0
+    for days in state.get("cells", {}).values():
+        for c in days.values():
+            a = c.get("any")
+            if a and a[0] and "PLAN" in (a[1] or ""):
+                a[0] = a[0] * adults
+                n += 1
+    state["price_fix"] = 1
+    return n
+
+
 def matches(room, feat):
     text = " ".join(str(room["basic"].get(f, "")) for f in feat["fields"])
     return any(k in text for k in feat["keywords"])
@@ -351,10 +381,10 @@ def fetch_date(client, cfg, active, day, light=frozenset(), vacant=None):
 
         if no in light:
             # 宿そのものの条件だけで載せる宿は、部屋の細かい確認(手順B)を省く
-            basic = vacant[no]["basic"]
             cell = {"s": "v"}
-            if rk.to_int(basic.get("hotelMinCharge")):
-                cell["any"] = [rk.to_int(basic["hotelMinCharge"]), basic.get("planListUrl", "")]
+            any_ = cheapest(vacant[no]["rooms"], vacant[no]["basic"], s["adults"])
+            if any_:
+                cell["any"] = any_
             cells[no] = cell
             continue
 
@@ -372,14 +402,10 @@ def fetch_date(client, cfg, active, day, light=frozenset(), vacant=None):
         if not rooms:
             rooms = vacant[no]["rooms"]
 
-        basic = vacant[no]["basic"]
-        priced = [(room_total(r), r) for r in rooms if room_total(r)]
         cell = {"s": "v"}
-        if priced:
-            p, r = min(priced, key=lambda x: x[0])
-            cell["any"] = [p, r["basic"].get("reserveUrl", "")]
-        elif rk.to_int(basic.get("hotelMinCharge")):
-            cell["any"] = [rk.to_int(basic["hotelMinCharge"]), basic.get("planListUrl", "")]
+        any_ = cheapest(rooms + vacant[no]["rooms"], vacant[no]["basic"], s["adults"])
+        if any_:
+            cell["any"] = any_
 
         feats = {}
         for fname, feat in cfg["features"].items():
@@ -670,6 +696,9 @@ def main():
         state.setdefault("meta", {})
         state.setdefault("adults", {})      # adults[人数][エリア][日付] = {"t": 取得日時, "v": {施設番号: [1室の最安, 部屋名]}}
         state.setdefault("area_check", {})  # area_check[エリア] = その日、エリアでの検索が宿ごとの方法と同じ結果だったか
+        fixed = fix_per_person_prices(state, cfg["search"]["adults"])
+        if fixed:
+            print(f"以前の1名あたりの最安を2名分に直した: {fixed}件")
         if args.reprobe:
             state["meta"] = {}
         stats = load_json(data_dir / "stats.json", None) or new_stats(today)
