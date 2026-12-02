@@ -80,8 +80,12 @@ def all_scenes(cfg, today):
         scenes[-1]["span"] = f"泊まる日 {dlabel(ds[0], holidays)}〜{dlabel(ds[-1], holidays)}"
 
     y = today.year if not (today.month == 1 and today.day <= 3) else today.year - 1
-    ds = [d for d in (date(y, 12, 28) + timedelta(days=i) for i in range(7)) if d >= today]
-    add("nenmatsu", "年末年始", ds, "12/28〜1/3にチェックインする場合の空室です。")
+    # 冬休みが始まる12/26から、1/3の夜まで(チェックアウトは1/4まで)。12/26・27を含めないと、クリスマスとの間にすき間ができる
+    ds = [d for d in (date(y, 12, 26) + timedelta(days=i) for i in range(9)) if d >= today]
+    add("nenmatsu", "年末年始", ds, "12/26〜1/3にチェックインする場合の空室です(大晦日・お正月を含む)。")
+    if ds:
+        # 「大晦日」「お正月」で聞く人も多いので、見出しに言い換えを入れる
+        scenes[-1]["label"] = "年末年始(大晦日・お正月)"
 
     y = today.year if today <= date(today.year, 12, 25) else today.year + 1
     ds = [d for d in (date(y, 12, 23), date(y, 12, 24), date(y, 12, 25)) if d >= today]

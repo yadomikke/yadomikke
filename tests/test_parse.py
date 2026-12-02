@@ -131,9 +131,9 @@ _B = "https://e.x"
 _urls = [_B + "/", _B + "/hotel/1/", _B + "/hakone-roten/", _B + "/hakone-roten/shumatsu/", _B + "/konya/"]
 _sent = {_B + "/": "2026-11-20", _B + "/konya/": "2026-11-30"}
 _p = bs.pick_urls(_urls, _sent, "2026-12-01", _B, 10)
-check(_p == [_B + "/hakone-roten/", _B + "/hakone-roten/shumatsu/", _B + "/hotel/1/", _B + "/"]
+check(_p == [_B + "/hakone-roten/shumatsu/", _B + "/hakone-roten/", _B + "/hotel/1/", _B + "/"]
       and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 2) == _p[:2] and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 0) == [],
-      "Bing: まだ送っていないページを浅い順・宿のページは後回しで送り、大事なページは7日ごとに送り直す。1日の上限まで")
+      "Bing: まだ送っていないページを、日付ページ(年末年始・連休・今週末)→浅い順で送り、宿のページは後回し。大事なページは7日ごとに送り直す。1日の上限まで")
 
 
 def _bad_open(req, timeout=30):

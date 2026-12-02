@@ -237,6 +237,10 @@ with tempfile.TemporaryDirectory() as tmp:
           "エリアページ(/hakone/)に、今夜などの空き数と、条件別ページへのリンクがある")
     check('id="daylist"' in page and "空き1軒・最安¥50,001〜・安い順に宿1" in page and "空き2軒" in ar,
           "エリア・条件のページに「日ごとの空き」(1日1行: 空き軒数・最安・安い順の宿名)を文章で載せる")
+    _an = (out / "hakone" / "nenmatsu" / "index.html").read_text(encoding="utf-8")
+    check("箱根で年末年始(大晦日・お正月)に空いている温泉宿・ホテル" in _an and 'id="daylist"' in _an and "/hakone/nenmatsu/" in sm
+          and 'href="nenmatsu/"' in ar and "今夜" in ar.split("</title>")[0] and "大晦日" in _an,
+          "エリア全体(条件を問わない)の日付ページ(/箱根/年末年始/など)を作り、エリアページからつなぐ。エリアページの見出しに今夜の空き数")
     check('href="../hakone/"' in page and 'href="../hakone/"' in kp and 'href="hakone/"' in home, "条件別ページ・今夜のページ・トップから、エリアページへ行ける")
     sb = (out / "souba" / "index.html").read_text(encoding="utf-8")
     check("温泉地の宿の料金相場" in sb and '"Dataset"' in sb and "/souba/" in sm, "料金相場のページ(/souba/)ができる")
@@ -336,7 +340,7 @@ with tempfile.TemporaryDirectory() as tmp:
           "安さのFAQ(エリア)、料金の構造化データに部屋名、宿ページに当サイトが確認した部屋名を出す")
     import build as _bb2
     _H = lambda n, r: {"name": n, "review": r}
-    check(_bb2.budget_txt([(15000, _H("A", 4.1)), (28000, _H("B", 4.6)), (90000, _H("C", 4.9))]).startswith("2万円以内1軒(口コミ最高: A★4.1・¥15,000〜)、3万円以内2軒(口コミ最高: B")
+    check(_bb2.budget_txt([(15000, _H("A", 4.1)), (28000, _H("B", 4.6)), (90000, _H("C", 4.9))]).startswith("1人1万円以下(2名で計2万円)1軒(口コミ最高: A★4.1・¥15,000〜)、1人2万円以下(2名で計4万円)2軒(口コミ最高: B")
           and "空いている日はいつですか?" in _ar,
           "予算別の軒数(2万・3万・5万・10万円以内)と、空いている日の答えをFAQに出す")
     import build as _b3

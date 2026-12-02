@@ -21,6 +21,7 @@ API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
 DATE_HUBS = {"", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
+SCENE_ORDER = ["nenmatsu", "renkyu", "shumatsu", "xmas"]
 LOW = {"about", "privacy", "stats", "report", "souba", "ugoki"}
 
 
@@ -34,7 +35,7 @@ def is_hotel(url, base):
 
 
 def rank(url, base):
-    """先に送るほど小さい: トップ・日程別 → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
+    """先に送るほど小さい: トップ・日程別 → エリア・条件ごとの日付ページ → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
     rel = url[len(base):].strip("/")
     head = rel.split("/")[0] if rel else ""
     if is_hotel(url, base):
@@ -43,6 +44,10 @@ def rank(url, base):
         return (3, depth(url, base))
     if head in DATE_HUBS and depth(url, base) <= 1:
         return (0, 0)
+    # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る(年末年始を最優先)
+    tail = rel.split("/")[-1] if rel else ""
+    if depth(url, base) == 2 and tail in SCENE_ORDER:
+        return (0, 1 + SCENE_ORDER.index(tail))
     return (1 if "-" not in head else 2, depth(url, base))
 
 
