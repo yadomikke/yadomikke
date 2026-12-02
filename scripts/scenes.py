@@ -34,6 +34,46 @@ def holiday_blocks(days, holidays):
     return blocks
 
 
+def _nth_monday(y, m, n):
+    d = date(y, m, 1)
+    d += timedelta(days=(7 - d.weekday()) % 7)
+    return d + timedelta(days=7 * (n - 1))
+
+
+def holiday_name(a, b):
+    """連休(a〜b)に含まれる主な祝日の名前(「成人の日」など)。見つからなければ空"""
+    names = []
+    d = a
+    while d <= b:
+        y, m = d.year, d.month
+        if d == _nth_monday(y, 1, 2):
+            names.append("成人の日")
+        elif (m, d.day) == (2, 11):
+            names.append("建国記念の日")
+        elif (m, d.day) == (2, 23):
+            names.append("天皇誕生日")
+        elif m == 3 and d.day in (20, 21):
+            names.append("春分の日")
+        elif (m, d.day) in ((4, 29), (5, 3), (5, 4), (5, 5)):
+            names.append("ゴールデンウィーク")
+        elif d == _nth_monday(y, 7, 3):
+            names.append("海の日")
+        elif (m, d.day) == (8, 11):
+            names.append("山の日")
+        elif d == _nth_monday(y, 9, 3):
+            names.append("敬老の日")
+        elif d == _nth_monday(y, 10, 2):
+            names.append("スポーツの日")
+        elif (m, d.day) == (11, 3):
+            names.append("文化の日")
+        elif (m, d.day) == (11, 23):
+            names.append("勤労感謝の日")
+        elif (m, d.day) == (1, 1):
+            names.append("お正月")
+        d += timedelta(days=1)
+    return "・".join(dict.fromkeys(names))
+
+
 def _span(ds, holidays):
     if not ds:
         return ""
@@ -66,18 +106,21 @@ def all_scenes(cfg, today):
 
     # 次の連休(土日祝で3日以上続くもの)。前日の夜から、最終日の前日まで
     days = [today + timedelta(days=i) for i in range(horizon + 8)]
-    ds, blk = [], None
-    for a, b in holiday_blocks(days, holidays):
-        if b > today:
+    blocks = [(a, b) for a, b in holiday_blocks(days, holidays) if b > today]
+    for i_, (slug, name) in enumerate((("renkyu", "次の連休"), ("renkyu2", "その次の連休"))):
+        ds, blk = [], None
+        if i_ < len(blocks):
+            a, b = blocks[i_]
             ds = [d for d in [a - timedelta(days=1)] + [a + timedelta(days=i) for i in range((b - a).days)] if d >= today]
             blk = (a, b)
-            break
-    add("renkyu", "次の連休", ds,
-        "土日祝が3日以上続く、直近の連休の空室です(前日の夜から、最終日の前日泊まで)。祝日は設定ファイルの一覧にもとづきます。")
-    if blk and ds:
-        # 人は連休を「休みの日」で数える(例: 11/21〜11/23の3連休)。ここでの日付は泊まる日(前夜〜最終日の前日)なので、両方を書く
-        scenes[-1]["label"] = f"{md(blk[0])}〜{md(blk[1])}の{(blk[1] - blk[0]).days + 1}連休"
-        scenes[-1]["span"] = f"泊まる日 {dlabel(ds[0], holidays)}〜{dlabel(ds[-1], holidays)}"
+        add(slug, name, ds,
+            ("土日祝が3日以上続く、直近の連休" if i_ == 0 else "直近の連休の次の連休(成人の日の3連休など)")
+            + "の空室です(前日の夜から、最終日の前日泊まで)。祝日は設定ファイルの一覧にもとづきます。")
+        if blk and ds:
+            # 人は連休を「休みの日」で数える(例: 11/21〜11/23の3連休)。ここでの日付は泊まる日(前夜〜最終日の前日)なので、両方を書く
+            hn = holiday_name(*blk)
+            scenes[-1]["label"] = f"{md(blk[0])}〜{md(blk[1])}の{(blk[1] - blk[0]).days + 1}連休" + (f"({hn})" if hn else "")
+            scenes[-1]["span"] = f"泊まる日 {dlabel(ds[0], holidays)}〜{dlabel(ds[-1], holidays)}"
 
     y = today.year if not (today.month == 1 and today.day <= 3) else today.year - 1
     # 冬休みが始まる12/26から、1/3の夜まで(チェックアウトは1/4まで)。12/26・27を含めないと、クリスマスとの間にすき間ができる

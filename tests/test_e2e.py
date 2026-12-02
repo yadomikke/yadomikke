@@ -233,12 +233,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check("満室から空きが出た宿泊日は1件(1軒)" in ug and "宿1" in ug and "今も空き" in ug, "空きが出た宿(/ugoki/)に、直近の「満室→空き」が載る")
     check("/konya/" in llms and "/ugoki/" in llms, "llms.txt に今夜・空きが出た宿のページが載る")
     ar = (out / "hakone" / "index.html").read_text(encoding="utf-8")
-    check("箱根の温泉宿・ホテルの空室【今夜・明日・今週末】" in ar and 'id="daylist"' in ar and "箱根(楽天トラベル掲載3軒)で空きがある宿は、今夜は" in ar and 'href="../hakone-roten/"' in ar and "/hakone/" in sm,
+    check("箱根温泉の宿・ホテルの空室【今夜・明日・今週末】" in ar and 'id="daylist"' in ar and "箱根(楽天トラベル掲載3軒)で空きがある宿は、今夜は" in ar and 'href="../hakone-roten/"' in ar and "/hakone/" in sm,
           "エリアページ(/hakone/)に、今夜などの空き数と、条件別ページへのリンクがある")
     check('id="daylist"' in page and "空き1軒・最安¥50,001〜・安い順に宿1" in page and "空き2軒" in ar,
           "エリア・条件のページに「日ごとの空き」(1日1行: 空き軒数・最安・安い順の宿名)を文章で載せる")
     _an = (out / "hakone" / "nenmatsu" / "index.html").read_text(encoding="utf-8")
-    check("箱根で年末年始(大晦日・お正月)に空いている温泉宿・ホテル" in _an and 'id="daylist"' in _an and "/hakone/nenmatsu/" in sm
+    _ak = (out / "hakone" / "konya" / "index.html").read_text(encoding="utf-8")
+    check("箱根温泉で今夜(" in _ak and "月" in _ak.split("</title>")[0] and "/hakone/konya/" in sm and 'href="konya/"' in ar
+          and (out / "hakone" / "renkyu2" / "index.html").exists(),
+          "エリアごとの「今夜」「明日」のページ(見出しに日付)と、「その次の連休」のページを作る。見出しは「〇〇温泉」")
+    check("箱根温泉で年末年始(大晦日・お正月)に空いている宿・ホテル" in _an and 'id="daylist"' in _an and "/hakone/nenmatsu/" in sm
           and 'href="nenmatsu/"' in ar and "今夜" in ar.split("</title>")[0] and "大晦日" in _an,
           "エリア全体(条件を問わない)の日付ページ(/箱根/年末年始/など)を作り、エリアページからつなぐ。エリアページの見出しに今夜の空き数")
     check('href="../hakone/"' in page and 'href="../hakone/"' in kp and 'href="hakone/"' in home, "条件別ページ・今夜のページ・トップから、エリアページへ行ける")
@@ -329,9 +333,9 @@ with tempfile.TemporaryDirectory() as tmp:
           and _bh.in_area({"name": "x", "address": "洲本市"}, "洲本(淡路島)"),
           "トップの空き数は大きな数字のタイル(文章はHTMLに残して折りたたむ・条件を問わない最安は出さない)。写真や人気の宿は、エリア名が宿名・住所にある宿から選ぶ")
     _sc = {x["slug"]: x for x in scenes.all_scenes({"holidays": ["2026-11-23"]}, _D(2026, 11, 18))}
-    check(_sc["renkyu"].get("label") == "11/21〜11/23の3連休" and _sc["renkyu"]["span"].startswith("泊まる日 11/20(金)")
+    check(_sc["renkyu"].get("label") == "11/21〜11/23の3連休(勤労感謝の日)" and _sc["renkyu"]["span"].startswith("泊まる日 11/20(金)")
           and 'class="rdef"' in page and "空いていますか?" in page,
-          "連休は人の数え方(11/21〜11/23の3連休)で書き、泊まる日を添える。一覧の上に区分の説明、その日の質問をFAQに自動で足す")
+          "連休は人の数え方(11/21〜11/23の3連休)と祝日の名前で書き、泊まる日を添える。一覧の上に区分の説明、その日の質問をFAQに自動で足す")
     check('id="qans"' in _ar and 'class="amore rtab"' in _ar and 'tr class="sub"' in _ar and "泊まれる宿はありますか?" in _ar,
           "エリアページにも、冒頭の即答文・今週末の宿の表・日ごとの行・その日のFAQを出す")
     # 安さのFAQは、今週末に料金つきの空きが2軒以上あるときだけ出る(テストのデータは日付によって足りないことがある)
@@ -494,6 +498,9 @@ stz2 = {"fetched_by": {"old": {_t.isoformat(): (_now - timedelta(hours=1)).isofo
 check(order == [("old", _t), ("new", _t), ("new", _t + timedelta(days=1)), ("old", _t + timedelta(days=1))]
       and up.pick_units(cfgz, stz2, _t) == [("new", _t), ("old", _t + timedelta(days=1)), ("new", _t + timedelta(days=1))],
       "更新の順番: とても古くなった日付が先、次にまだ一度も取っていない日付(近い順)、少し古くなっただけの日付はその後(まだ新しい日付は取らない)")
+_cfgl = dict(cfgz, areas={"old": {"days_ahead": 2}, "lite": {"days_ahead": 1, "light": True}})
+check(up.pick_units(_cfgl, stz, _t)[0] == ("lite", _t),
+      "更新の順番: 軽い取り方のエリアで、まだ1日も取れていない日付は最優先(ページに何も出せないため)")
 
 # 更新の間隔: 今日・明日は短く(4時間)、年末年始など通常の範囲の外の日付は長く(72時間)
 cfgr = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))

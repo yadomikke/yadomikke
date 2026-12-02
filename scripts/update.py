@@ -506,6 +506,10 @@ def pick_units(cfg, state, today):
                 # そのあとは、少し古くなっただけの日付より先に、近い日付から順に埋める
                 # (以前は最後に回していたため、更新が追いつかない間は、先の日付がいつまでも取れなかった)
                 score = 1.3 - off / 1000
+                if cfg["areas"][area].get("light"):
+                    # 軽い取り方のエリア(宿全体の空きだけ・問い合わせが少ない)は、まだ1日も取れていないと
+                    # ページに何も出せないので、最優先で埋める
+                    score = 3.0 - off / 1000
             else:
                 age = (now() - datetime.fromisoformat(got)).total_seconds() / 3600
                 score = age / target_hours(cfg, off, d in extra)
