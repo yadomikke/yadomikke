@@ -20,9 +20,9 @@ JST = timezone(timedelta(hours=9))
 API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
-DATE_HUBS = {"", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
+DATE_HUBS = {"", "about", "guide", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
 SCENE_ORDER = ["nenmatsu", "renkyu", "renkyu2", "shumatsu", "konya", "ashita", "xmas"]
-LOW = {"about", "privacy", "stats", "report", "souba", "ugoki"}
+LOW = {"privacy", "stats", "report", "souba", "ugoki"}
 
 
 def depth(url, base):

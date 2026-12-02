@@ -179,6 +179,14 @@ with tempfile.TemporaryDirectory() as tmp:
     check((out / f"{key}.txt").read_text(encoding="utf-8") == key, "IndexNow用の鍵ファイルが作られる")
     sm = (out / "sitemap.xml").read_text(encoding="utf-8")
     check("/hotel/1/" in sm and "/roten/" in sm and "/about/" in sm and "/hakone-roten/nenmatsu/" in sm, "sitemapに全ページが入る")
+    ab = (out / "about" / "index.html").read_text(encoding="utf-8")
+    gd = (out / "guide" / "index.html").read_text(encoding="utf-8")
+    check("とは|温泉宿の空室を日付ごとに一覧できる無料サイト</title>" in ab and "ひと目でわかる" in ab and '"FAQPage"' in ab
+          and '"Organization"' in ab and 'id="method"' in ab and "楽天トラベル 空室検索API" in ab,
+          "「ヤドミッケとは」: 概要・規模の表・よくある質問・運営の情報(構造化データ)があり、取得方法の説明も残る")
+    check("日付から温泉宿の空室を探す方法" in gd and '"HowTo"' in gd and 'href="../konya/"' in gd and 'href="../hakone/"' in gd,
+          "使い方のページ(/guide/)に、手順と日程・温泉地へのリンクがある")
+    check("/guide/" in sm and 'href="../guide/"' in page and 'href="../about/"' in page, "使い方のページはsitemapに入り、全ページの下から行ける")
     # 似たページの整理: テーマ別・来週末・クリスマスのページは作らず、古いURLは親のページへ転送する
     check(not (out / "hakone-roten" / "xmas").exists() and not (out / "hakone-roten" / "raishu").exists()
           and not (out / "hakone-roten" / "high-rated").exists() and not (out / "roten" / "xmas").exists()

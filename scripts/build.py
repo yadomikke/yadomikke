@@ -1264,7 +1264,7 @@ def campaign_html(cfg, now=None):
 
 
 def footer_html(cfg, root="../"):
-    return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">データの取得方法と注意点</a> ・ '
+    return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">ヤドミッケとは</a> ・ <a href="{root}guide/">使い方</a> ・ <a href="{root}about/#method">データの取得方法と注意点</a> ・ '
             f'<a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
             f'© {esc(cfg["site"]["name"])}<br>'
             "<b>【PR】当サイトは広告(アフィリエイト)を含みます。</b><br>"
@@ -2769,7 +2769,8 @@ def llms_txt(cfg, digests, snaps_ok, now, wl=()):
     lines += ["", "## 宿ごとのページ", "", f"- {base}/hotel/(施設番号)/ : 宿ごとの空室カレンダー・料金と、条件(客室露天風呂・大浴場など)の判定結果", ""]
     lines += ["", "## データと方法", "",
               f"- [温泉地の空室データ統計]({base}/stats/): エリア・条件・曜日ごとの空き率と最安値の中央値" + ("(CSVあり)" if snaps_ok else ""),
-              f"- [データの取得方法と注意点]({base}/about/): 取得元・更新頻度・判定方法・限界・広告について", "",
+              f"- [ヤドミッケとは]({base}/about/): サイトの概要(対象の温泉地・宿の数・できること・更新頻度)と、取得元・判定方法・限界・広告について",
+              f"- [日付から温泉宿の空室を探す方法]({base}/guide/): ヤドミッケの使い方", "",
               "## 引用の際のお願い", "",
               "- 数字には取得日時を添えてください(各ページの「いまの空室まとめ」に記載)。",
               "- 出典は「ヤドミッケ(楽天トラベルの空室データをもとに集計)」としてください。", ""]
@@ -3048,7 +3049,55 @@ def hotel_feature_rows(cfg, h, state, area):
     return out
 
 
-def render_about(cfg, ctxs, stats, now, demo):
+ABOUT_TITLE = "ヤドミッケとは"
+
+
+def site_facts(cfg, n_hotels):
+    """サイトの規模(「ヤドミッケとは」・使い方のページで使う)"""
+    s = cfg["search"]
+    return {"areas": len(cfg["areas"]), "hotels": n_hotels, "days": s["days_ahead"],
+            "feats": len(cfg["features"]), "soon": cfg.get("refresh", {}).get("soon_hours", 4)}
+
+
+def about_faq(cfg, fx):
+    name = cfg["site"]["name"]
+    hotels = f"約{fx['hotels']:,}軒の" if fx["hotels"] else ""
+    return [
+        (f"{name}とは?",
+         f"{name}(yadomikke.com)は、温泉地の宿・ホテルの空室を、日付ごとに一覧できる無料のサイトです。"
+         f"全国{fx['areas']}の温泉地・{hotels}宿について、楽天トラベルの空室データを自動で集め、"
+         f"「今夜」「今週末」「年末年始」などの日付ごとに、空いている宿の数と最安値をまとめています。"),
+        (f"{name}では何ができますか?",
+         "日付を決めてから、空いている温泉宿を探せます。日付ごとの空き軒数と最安値の一覧、"
+         f"客室露天風呂・ペット可・大浴場など{fx['feats']}種類の条件での絞り込み、1人あたりの予算での絞り込み、"
+         "大人3名以上での空き、宿ごとの空室カレンダーを見られます。"),
+        ("どんなときに使うと便利ですか?",
+         "「今夜泊まれる温泉宿を探したい」「年末年始や連休に空いている宿を知りたい」「行きたい温泉地の中で、空いている日を比べたい」ときに便利です。"
+         "予約サイトで日付を1日ずつ変えて調べなくても、日付ごとの空きをまとめて見られます。"),
+        ("空室の情報はどれくらい新しいですか?",
+         f"自動で更新しています。今日・明日の日程は約{fx['soon']}時間ごと、それ以降も日程が近いほど頻繁に取り直します。"
+         f"今日から約{fx['days']}日先までと、年末年始・連休などの日程を取得しています。各ページに取得日時を表示しています。"),
+        ("予約はどこでしますか?料金はかかりますか?",
+         f"{name}の利用は無料で、会員登録も不要です。予約・支払い・キャンセルは、すべて楽天トラベルの予約ページで行います。"
+         f"{name}は楽天トラベルの公式サイトではありません。"),
+        ("ほかの空室検索サイトとの違いは?",
+         "温泉地にしぼって、日付ごとの空き軒数・最安値を一覧にしている点と、空室の取得日時・判定方法をすべて公開している点です。"
+         "「満室」と「まだ取得していない」を区別して表示し、数字は楽天トラベルのAPIから機械的に取得した値だけを使っています。"),
+    ]
+
+
+def org_ld(cfg):
+    site = cfg["site"]
+    base = site["url"].rstrip("/")
+    org = {"@context": "https://schema.org", "@type": "Organization", "name": site["name"], "alternateName": "yadomikke",
+           "url": base + "/", "description": "温泉地の宿・ホテルの空室を日付ごとに一覧できる無料サイト"}
+    same = [u for u in site.get("same_as", []) if str(u).startswith("https://")]
+    if same:
+        org["sameAs"] = same
+    return org
+
+
+def render_about(cfg, ctxs, stats, now, demo, n_hotels=0):
     site = cfg["site"]
     base = site["url"].rstrip("/")
     canonical = base + "/about/"
@@ -3056,9 +3105,27 @@ def render_about(cfg, ctxs, stats, now, demo):
     feats = [f for f in cfg["features"] if any(p["feature"] == f for p in cfg["pages"])] or list(cfg["features"])
     flabel = "」「".join(cfg["features"][f]["label"] for f in feats)
     r = cfg["refresh"]
+    fx = site_facts(cfg, n_hotels)
+    faq = about_faq(cfg, fx)
+    same = [u for u in site.get("same_as", []) if str(u).startswith("https://")]
+    sns = "".join(f'<a href="{esc(u)}" target="_blank" rel="noopener me">{"X(旧Twitter)" if "x.com" in u else "Instagram" if "instagram" in u else esc(u)}</a> '
+                  for u in same)
     parts = [
-        '<div class="hero"><h1>データの取得方法と注意点</h1>'
-        f'<p class="lead">{esc(site["name"])}が、どのデータを・どう集め・どう判定しているかの説明です。</p></div><div class="prose">',
+        f'<div class="hero"><h1>{esc(site["name"])}とは</h1>'
+        f'<p class="lead">{esc(faq[0][1])}</p></div><div class="prose">',
+        "<h2>ひと目でわかるヤドミッケ</h2><table><tbody>"
+        f"<tr><th>対象</th><td>全国{fx['areas']}の温泉地" + (f"・約{fx['hotels']:,}軒の宿・ホテル" if fx["hotels"] else "") + "</td></tr>"
+        f"<tr><th>わかること</th><td>日付ごとの空いている宿の数・最安値、宿ごとの空室カレンダー</td></tr>"
+        f"<tr><th>絞り込み</th><td>客室露天風呂・ペット可・大浴場など{fx['feats']}種類の条件、1人あたりの予算、大人3名以上</td></tr>"
+        f"<tr><th>日程</th><td>今夜・明日・今週末・連休・年末年始など。今日から約{fx['days']}日先まで</td></tr>"
+        f"<tr><th>更新</th><td>自動(今日・明日は約{fx['soon']}時間ごと)。各ページに取得日時を表示</td></tr>"
+        "<tr><th>データ元</th><td>楽天トラベルの空室検索API</td></tr>"
+        "<tr><th>利用料金</th><td>無料・会員登録不要(予約は楽天トラベルで)</td></tr>"
+        + (f"<tr><th>公式SNS</th><td>{sns}</td></tr>" if sns else "") + "</tbody></table>"
+        '<p>使い方は<a href="../guide/">日付から温泉宿の空室を探す方法</a>をご覧ください。</p>',
+        faq_html(faq, f"{site['name']}についてよくある質問"),
+        '<h2 id="method">データの取得方法と注意点</h2>'
+        f'<p>ここからは、{esc(site["name"])}が、どのデータを・どう集め・どう判定しているかの説明です。</p>',
         "<h2>このサイトについて</h2>"
         "<p>宿の空室を日付ごとにまとめ、楽天トラベルの予約ページへご案内するサイトです。楽天トラベルの公式サイトではありません。"
         "予約・決済・キャンセルは、すべて楽天トラベル上で行われます。</p>",
@@ -3112,12 +3179,66 @@ def render_about(cfg, ctxs, stats, now, demo):
                      + ("<p>掲載内容の誤りや、掲載の停止のご希望は、上記までご連絡ください。</p>" if op.get("contact") else ""))
     parts.append("</div>")
     parts.append(f'<p style="margin:16px 0"><a href="../">トップへ戻る</a></p>')
-    desc = f"{site['name']}が使うデータ(楽天トラベルAPI)・更新頻度・判定方法・限界・広告についての説明です。"
-    ld = [breadcrumb_ld([(site["name"], base + "/"), ("データの取得方法と注意点", canonical)]),
-          {"@context": "https://schema.org", "@type": "AboutPage", "name": "データの取得方法と注意点", "url": canonical, "inLanguage": "ja",
-           "dateModified": now.isoformat(timespec="seconds"),
-           "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base + "/"}}]
-    return shell(cfg, demo, "../", f"データの取得方法と注意点 | {site['name']}", desc, canonical, "".join(parts), ld)
+    desc = (f"{site['name']}は、全国{fx['areas']}の温泉地の宿・ホテルの空室を日付ごとに一覧できる無料サイトです。"
+            "今夜・今週末・年末年始の空き軒数と最安値、条件・予算での絞り込み。データの取得方法・更新頻度・判定方法も説明します。")
+    ld = [breadcrumb_ld([(site["name"], base + "/"), (f"{site['name']}とは", canonical)]),
+          {"@context": "https://schema.org", "@type": "AboutPage", "name": f"{site['name']}とは", "url": canonical, "inLanguage": "ja",
+           "dateModified": now.isoformat(timespec="seconds"), "about": {"@type": "Organization", "name": site["name"], "url": base + "/"},
+           "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base + "/"}},
+          org_ld(cfg), faq_ld(faq)]
+    return shell(cfg, demo, "../", f"{site['name']}とは|温泉宿の空室を日付ごとに一覧できる無料サイト",
+                 desc, canonical, "".join(parts), ld)
+
+
+def render_guide(cfg, now, demo, n_hotels=0):
+    """使い方: 日付から温泉宿の空室を探す方法(比較・使い方の質問で、何ができるサイトかが伝わるように)"""
+    site = cfg["site"]
+    base = site["url"].rstrip("/")
+    canonical = base + "/guide/"
+    fx = site_facts(cfg, n_hotels)
+    name = site["name"]
+    ex_area = next((a for a in ("hakone", "atami", "kusatsu") if a in cfg["areas"]), next(iter(cfg["areas"])))
+    ex_label = onsen_name(cfg, ex_area)
+    ex_feat = next((p for p in cfg["pages"] if p["area"] == ex_area), None)
+    steps = [
+        ("日程を決める",
+         "泊まりたい日を決めます。決まっていないときは、今夜・明日・今週末・連休・年末年始のまとめページから、空いている日を探せます。",
+         [("今夜空いている宿", "../konya/"), ("今週末", "../shumatsu/"), ("次の連休", "../renkyu/"), ("年末年始", "../nenmatsu/")]),
+        ("温泉地を選ぶ",
+         f"全国{fx['areas']}の温泉地から選びます。温泉地のページでは、今夜・明日・今週末などの空き軒数と、日ごとの空き(空いている宿の数・最安値)が一覧で見られます。",
+         [(f"{ex_label}の空室", f"../{ex_area}/"), (f"{ex_label}の年末年始", f"../{ex_area}/nenmatsu/")]),
+        ("条件や予算でしぼる",
+         f"客室露天風呂・ペット可・大浴場など{fx['feats']}種類の条件や、1人あたりの予算(1万・2万・3万・5万円以下)でしぼれます。"
+         "大人3名以上で泊まる場合の空きも見られます。",
+         ([(f"{ex_label}の{cfg['features'][ex_feat['feature']]['label']}", f"../{ex_feat['slug']}/")] if ex_feat else [])),
+        ("宿の空室カレンダーで日付を比べる",
+         "気になる宿のページでは、日付ごとの空き・最安値をカレンダーで見られます。空いている日と、安い日を比べられます。", []),
+        ("楽天トラベルで予約する",
+         f"ボタンを押すと、楽天トラベルの予約ページが開きます。空室と料金は取得時点の情報なので、最新の状況は楽天トラベルで確認してから予約してください。{name}の利用は無料です。", []),
+    ]
+    body = "".join(
+        f'<h2>{i}. {esc(h)}</h2><p>{esc(p)}</p>'
+        + (('<p class="chips">' + " ".join(f'<a href="{esc(u)}">{esc(lb)} ›</a>' for lb, u in links) + "</p>") if links else "")
+        for i, (h, p, links) in enumerate(steps, 1))
+    faq = [
+        ("日付から温泉宿の空室を探すには?",
+         f"{name}で日程(今夜・今週末・年末年始など)のページを開くと、全国{fx['areas']}の温泉地それぞれの空いている宿の数と最安値が一覧で見られます。"
+         "温泉地を選ぶと、その日に空いている宿の一覧に進めます。"),
+        ("予約サイトで1日ずつ調べるのと何が違いますか?",
+         "予約サイトでは日付を変えるたびに検索し直す必要がありますが、ヤドミッケでは日ごとの空き軒数と最安値がまとめて見られるので、空いている日をすぐに見つけられます。"),
+        ("空いている日がわからないときは?",
+         "温泉地のページの「日ごとの空き」で、空いている宿が多い日・安い日を比べられます。宿ごとのページでは、その宿の空室カレンダーが見られます。"),
+    ]
+    inner = (f'<div class="hero"><h1>日付から温泉宿の空室を探す方法</h1>'
+             f'<p class="lead">{esc(name)}を使って、泊まりたい日に空いている温泉宿を探す手順です。'
+             f'全国{fx["areas"]}の温泉地の空室を、日付ごとにまとめて見られます(無料・登録不要)。</p></div>'
+             f'<div class="prose">{body}</div>' + faq_html(faq)
+             + f'<p style="margin:16px 0"><a href="../about/">{esc(name)}とは</a> ・ <a href="../">トップへ戻る</a></p>')
+    howto = {"@context": "https://schema.org", "@type": "HowTo", "name": "日付から温泉宿の空室を探す方法", "inLanguage": "ja",
+             "step": [{"@type": "HowToStep", "position": i, "name": h, "text": p} for i, (h, p, _) in enumerate(steps, 1)]}
+    ld = [breadcrumb_ld([(name, base + "/"), ("日付から温泉宿の空室を探す方法", canonical)]), howto, faq_ld(faq)]
+    desc = f"{name}で、泊まりたい日に空いている温泉宿を探す手順。全国{fx['areas']}の温泉地の空き軒数と最安値を日付ごとに一覧、条件・予算でしぼって楽天トラベルで予約。"
+    return shell(cfg, demo, "../", f"日付から温泉宿の空室を探す方法|今夜・週末・年末年始 | {name}", desc, canonical, inner, ld)
 
 
 def render_privacy(cfg, now, demo):
@@ -4694,7 +4815,8 @@ def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_to
     soon_h = cfg.get("refresh", {}).get("soon_hours", 4)
     trust = ('<div class="trust"><span>楽天トラベルの空室データ</span>'
              f'<span>今日・明日は約{soon_h}時間ごとに更新</span>'
-             f'<span>{len(cfg["areas"])}温泉地' + (f'・約{n_hotels:,}軒' if n_hotels else "") + '</span></div>')
+             f'<span>{len(cfg["areas"])}温泉地' + (f'・約{n_hotels:,}軒' if n_hotels else "") + '</span>'
+             '<span><a href="about/">ヤドミッケとは</a>・<a href="guide/">使い方</a></span></div>')
     inner = [hero_banner(), '<div class="hero"><h1>宿の空室を、日付からさがす</h1>'
              '<p class="lead">条件(なくてもOK)とエリアを選ぶと、その空室表へ進めます。</p>' + trust + '</div>', answer[0]]
     feats = [(k, f) for k, f in cfg["features"].items() if any(d[0]["feature"] == k for d in digests)]
@@ -4762,12 +4884,7 @@ def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_to
                  "for(var i=0;i<b.length;i++){b[i].addEventListener('click',function(e){e.preventDefault();show(this.getAttribute('data-f'));});}"
                  "document.getElementById('finder').classList.add('js');show('all');})();</script>")
     inner.append(picks)
-    same = [u for u in site.get("same_as", []) if str(u).startswith("https://")]
-    org = {"@type": "Organization", "name": site["name"], "url": canonical}
-    if same:
-        org["sameAs"] = same
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": site["name"], "url": canonical, "inLanguage": "ja"},
-          dict(org, **{"@context": "https://schema.org"})]
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": site["name"], "url": canonical, "inLanguage": "ja"}, org_ld(cfg)]
     title = f"{site['name']} | 宿の空室をまとめてチェック"
     desc = answer[1] or "楽天トラベルの空室を日付ごとにまとめた、非公式の空室チェックサイト。取得日時と判定方法を公開しています。"
     return shell(cfg, demo, "./", title, desc, canonical, "".join(inner), ld)
@@ -4866,7 +4983,7 @@ def main():
     base = cfg["site"]["url"].rstrip("/")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    digests, ctxs, paths, snaps = [], {}, ["", "about/", "privacy/"], []
+    digests, ctxs, paths, snaps = [], {}, ["", "about/", "guide/", "privacy/"], []
     global LIVE, DETAIL
     DETAIL = detail or {}
     AREA_NOS.clear()
@@ -5033,7 +5150,9 @@ def main():
     (out_dir / "stats" / "latest.csv").write_text(stats_csv(ok_snaps, (newest_all or now).isoformat(timespec="minutes")), encoding="utf-8")
     paths.append("stats/")
     (out_dir / "llms.txt").write_text(llms_txt(cfg, digests, bool(ok_snaps), now, wl), encoding="utf-8")
-    write_page(out_dir, "about", render_about(cfg, ctxs, stats, now, args.demo))
+    _nh = round(len({h["no"] for a in cfg["areas"] for h in hotels.get("areas", {}).get(a, [])}), -2)
+    write_page(out_dir, "about", render_about(cfg, ctxs, stats, now, args.demo, _nh))
+    write_page(out_dir, "guide", render_guide(cfg, now, args.demo, _nh))
     write_page(out_dir, "privacy", render_privacy(cfg, now, args.demo))
     # 存在しないURLに、トップページを200で返さず、正しく404を返すためのページ(Cloudflare Pagesは 404.html があれば使う)
     site0 = cfg["site"]
