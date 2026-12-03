@@ -4,6 +4,7 @@
  - 送る順番: まだ送っていないページ(浅いページ → エリア×条件 → 宿のページ) → 7日以上送っていない大事なページ
  - 1日に送れる数(クォータ)は Bing に聞いて、その数まで送る
  - 送った記録は data/bing_submit.json。失敗してもサイトの更新には影響しません
+ - あわせて、Bing の登録ページ数・巡回数・エラー・表示回数を毎日 data/bing_stats.json に記録する(進み具合の確認用)
 """
 import json
 import os
@@ -89,6 +90,68 @@ def call(method, key, body=None, query=None):
         raise RuntimeError(str(e).replace(key, "<KEY>")) from None
 
 
+def bing_date(s):
+    """Bing の日付("/Date(1764633600000-0800)/" など)を YYYY-MM-DD(日本時間)にする。読めなければ None"""
+    m = re.search(r"/Date\((-?\d+)", str(s or ""))
+    if not m:
+        return None
+    return datetime.fromtimestamp(int(m.group(1)) / 1000, JST).date().isoformat()
+
+
+CRAWL_KEYS = {"InIndex": "index", "CrawledPages": "crawled", "CrawlErrors": "errors", "InLinks": "inlinks",
+              "Code4xx": "c4xx", "Code5xx": "c5xx", "BlockedByRobotsTxt": "robots_blocked"}
+
+
+def merge_stats(stats, crawl, traffic, today):
+    """Bing の巡回の集計(日ごと)と、検索での表示・クリック(日ごと)を、記録 stats["days"][日付] にまとめる"""
+    days = stats.setdefault("days", {})
+    for row in crawl or []:
+        d = bing_date(row.get("Date"))
+        if d:
+            e = days.setdefault(d, {})
+            for k, name in CRAWL_KEYS.items():
+                if row.get(k) is not None:
+                    e[name] = row[k]
+    for row in traffic or []:
+        d = bing_date(row.get("Date"))
+        if d:
+            e = days.setdefault(d, {})
+            e["impressions"], e["clicks"] = row.get("Impressions"), row.get("Clicks")
+    stats["days"] = dict(sorted(days.items())[-400:])
+    stats["checked"] = today
+    return stats
+
+
+def stats_line(stats):
+    """いちばん新しい登録ページ数と、7日前との差の一文"""
+    rows = [(d, e) for d, e in stats.get("days", {}).items() if e.get("index") is not None]
+    if not rows:
+        return "Bing: 登録ページ数はまだ記録がありません"
+    d, e = rows[-1]
+    old = next((x for dd, x in reversed(rows) if dd <= (date.fromisoformat(d) - timedelta(days=7)).isoformat()), None)
+    diff = f"(7日前から{e['index'] - old['index']:+,})" if old else ""
+    return (f"Bing: {d} 時点の登録ページ {e['index']:,} 件{diff}・巡回 {e.get('crawled', 0):,} 件・"
+            f"巡回エラー {e.get('errors', 0):,} 件")
+
+
+def record_stats(key, base, path):
+    stats = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    crawl = traffic = None
+    try:
+        crawl = call("GetCrawlStats", key, query={"siteUrl": base}).get("d")
+    except Exception as e:
+        print(f"Bing: 巡回の集計を取れませんでした({e})")
+    try:
+        traffic = call("GetRankAndTrafficStats", key, query={"siteUrl": base}).get("d")
+    except Exception as e:
+        print(f"Bing: 表示回数を取れませんでした({e})")
+    if crawl is None and traffic is None:
+        return
+    merge_stats(stats, crawl, traffic, datetime.now(JST).date().isoformat())
+    path.write_text(json.dumps(stats, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(stats_line(stats))
+
+
 def main():
     key = os.environ.get("BING_API_KEY", "").strip()
     if not key:
@@ -96,6 +159,7 @@ def main():
         return 0
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     base = cfg["site"]["url"].rstrip("/")
+    record_stats(key, base, ROOT / "data" / "bing_stats.json")   # 先に記録(送信が失敗しても記録は残す)
     sm = ROOT / "public" / "sitemap.xml"
     if not sm.exists():
         print("Bing: sitemap.xml がないため、送りません")

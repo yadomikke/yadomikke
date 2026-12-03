@@ -200,4 +200,15 @@ check(up.fix_per_person_prices(_st, 2) == 1 and _st["cells"]["1"]["2026-12-05"][
       and _st["cells"]["1"]["2026-12-06"]["any"][0] == 30000, "以前の1名あたりの最安(プラン一覧リンク)だけを2名分に直す")
 check(up.fix_per_person_prices(_st, 2) == 0 and _st["cells"]["1"]["2026-12-05"]["any"][0] == 4800, "直すのは一度だけ")
 
+# Bing の登録状況の記録(登録ページ数・巡回・表示回数を日ごとにまとめる)
+check(bs.bing_date("/Date(1796169600000-0800)/") == "2026-12-02" and bs.bing_date("x") is None, "Bing: 日付の書式を日本時間の日付に直す")
+_st = bs.merge_stats({}, [{"Date": "/Date(1795564800000)/", "InIndex": 70, "CrawledPages": 50, "CrawlErrors": 1},
+                          {"Date": "/Date(1796169600000)/", "InIndex": 77, "CrawledPages": 120, "CrawlErrors": 2}],
+                     [{"Date": "/Date(1796169600000)/", "Impressions": 30, "Clicks": 2}], "2026-12-03")
+check(_st["days"]["2026-12-02"] == {"index": 77, "crawled": 120, "errors": 2, "impressions": 30, "clicks": 2}
+      and _st["checked"] == "2026-12-03", "Bing: 登録ページ数・巡回・エラー・表示回数を日ごとに記録する")
+check(bs.stats_line(_st) == "Bing: 2026-12-02 時点の登録ページ 77 件(7日前から+7)・巡回 120 件・巡回エラー 2 件",
+      "Bing: 最新の登録ページ数と、7日前との差を表示する")
+check(bs.stats_line({}) .startswith("Bing: 登録ページ数はまだ"), "Bing: 記録がないときも止まらない")
+
 print("\nすべて成功")
