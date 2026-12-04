@@ -4162,8 +4162,6 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
         _adl.append((d, _c, [(p, h["name"]) for p, h in _ok]))
     inner.append(daylist_html(f"{area_noun(cfg, area)} 日ごとの空き", _adl, holidays,
                               f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
-    if COLS:
-        inner.append('<p class="clinks">空室データでわかること: ' + " ・ ".join(f'<a href="../{COLUMN_DIR}/{esc(s)}/">{esc(t_)} ›</a>' for s, t_ in COLS) + "</p>")
     if any(pc.values()):
         inner.append(f'<section class="card"><h2>{esc(alabel)}の宿の料金相場(曜日別)</h2><div class="scroll"><table class="stat"><thead><tr><th>宿泊日</th><th>最安値の中央値(多くの宿の範囲)</th><th>件数</th></tr></thead><tbody>'
                      + "".join(f"<tr><th>{esc(lbl)}</th><td>{souba_cell(pc.get(g))}</td><td>{pc[g]['n'] if pc.get(g) else '—'}</td></tr>" for g, lbl in areastat.GROUPS)
@@ -4227,6 +4225,8 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     # 説明文は「地域・日付・軒数・最安」から(取得日時は後ろ)
     desc = ((f"{alabel}の宿、{wk_lbl}は{_wpd}に空き(楽天トラベル掲載{n_h}軒・{cond_text(cfg)}・条件を問わない数)。"
              + "、".join(x for x in parts if not x.startswith(wk_lbl)) + "。" + (f"({fmt_dt(newest)}時点)" if newest else "")) if _wpd else lead)[:260]
+    if COLS:   # 記事へのリンクは、ページのいちばん下に置く(空室を探す人の邪魔にならないように)
+        inner.append('<p class="clinks">空室データでわかること: ' + " ・ ".join(f'<a href="../{COLUMN_DIR}/{esc(s)}/">{esc(t_)} ›</a>' for s, t_ in COLS) + "</p>")
     return shell(cfg, demo, "../", title, desc, canonical, "".join(inner), ld)
 
 
@@ -5109,7 +5109,7 @@ def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_to
              f'<span>{len(cfg["areas"])}温泉地' + (f'・約{n_hotels:,}軒' if n_hotels else "") + '</span>'
              '<span><a href="about/">ヤドミッケとは</a>・<a href="guide/">使い方</a></span></div>')
     inner = [hero_banner(), '<div class="hero"><h1>宿の空室を、日付からさがす</h1>'
-             '<p class="lead">条件(なくてもOK)とエリアを選ぶと、その空室表へ進めます。</p>' + trust + '</div>', answer[0], cols_html]
+             '<p class="lead">条件(なくてもOK)とエリアを選ぶと、その空室表へ進めます。</p>' + trust + '</div>', answer[0]]
     feats = [(k, f) for k, f in cfg["features"].items() if any(d[0]["feature"] == k for d in digests)]
     # ①条件 → ②エリア の一方向。エリアの一覧は1つだけで、選んだ条件に合わせて中身(リンク先・空き数)を切り替える
     # (ブラウザの機能が使えないときは、条件ごとの一覧が順に並ぶ)
@@ -5175,6 +5175,7 @@ def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_to
                  "for(var i=0;i<b.length;i++){b[i].addEventListener('click',function(e){e.preventDefault();show(this.getAttribute('data-f'));});}"
                  "document.getElementById('finder').classList.add('js');show('all');})();</script>")
     inner.append(picks)
+    inner.append(cols_html)   # 記事のカードは、ページのいちばん下に置く(空室を探す人の邪魔にならないように)
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": site["name"], "url": canonical, "inLanguage": "ja"}, org_ld(cfg)]
     title = f"{site['name']} | 宿の空室をまとめてチェック"
     desc = answer[1] or "楽天トラベルの空室を日付ごとにまとめた、非公式の空室チェックサイト。取得日時と判定方法を公開しています。"
