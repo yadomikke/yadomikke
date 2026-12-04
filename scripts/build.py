@@ -786,6 +786,12 @@ td.full a,td.full span{color:#7d848c;font-weight:500;font-size:14px}
 td.nd span{color:#aab0b7;font-weight:400}
 .legend{font-size:13px;color:var(--sub);margin:10px 2px;line-height:1.8}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 16px 10px;margin:22px 0}
+.cbars{margin:8px 0}.cbar{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.cbar .cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbar .ct{background:#eef1f4;border-radius:6px;height:14px;overflow:hidden}
+.cbar .ct i{display:block;height:100%;background:var(--cta);border-radius:6px}.cbar .cv{font-weight:700;white-space:nowrap;font-size:13px}
+.ccard{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;text-decoration:none;color:inherit;background:#fff}
+.ccard b{display:block;color:#1f3a5f;font-size:16px;margin-bottom:4px}.ccard span{display:block;font-size:13px;color:#5b6168;line-height:1.6}
+.ccards .ccard{margin:8px 0}.ccta{text-align:center;margin:20px 0}.concl h2{margin-top:4px}
 .card h2{font-size:18px;margin:10px 0 4px;color:var(--navy)}
 details.q{padding:8px 0;border-bottom:1px dashed var(--line)}details.q:last-child{border:0}
 details.q summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;padding:6px 0}
@@ -1264,7 +1270,7 @@ def campaign_html(cfg, now=None):
 
 
 def footer_html(cfg, root="../"):
-    return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">ヤドミッケとは</a> ・ <a href="{root}guide/">使い方</a> ・ <a href="{root}about/#method">データの取得方法と注意点</a> ・ '
+    return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">ヤドミッケとは</a> ・ <a href="{root}guide/">使い方</a> ・ <a href="{root}column/">空室データでわかること</a> ・ <a href="{root}about/#method">データの取得方法と注意点</a> ・ '
             f'<a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
             f'© {esc(cfg["site"]["name"])}<br>'
             "<b>【PR】当サイトは広告(アフィリエイト)を含みます。</b><br>"
@@ -2770,7 +2776,8 @@ def llms_txt(cfg, digests, snaps_ok, now, wl=()):
     lines += ["", "## データと方法", "",
               f"- [温泉地の空室データ統計]({base}/stats/): エリア・条件・曜日ごとの空き率と最安値の中央値" + ("(CSVあり)" if snaps_ok else ""),
               f"- [ヤドミッケとは]({base}/about/): サイトの概要(対象の温泉地・宿の数・できること・更新頻度)と、取得元・判定方法・限界・広告について",
-              f"- [日付から温泉宿の空室を探す方法]({base}/guide/): ヤドミッケの使い方", "",
+              f"- [日付から温泉宿の空室を探す方法]({base}/guide/): ヤドミッケの使い方",
+              f"- [空室データでわかること]({base}/column/): 年末年始はいつ埋まるか・平日と週末の料金差・直前でも取れるかを、空室データで調べた記事(自動更新)", "",
               "## 引用の際のお願い", "",
               "- 数字には取得日時を添えてください(各ページの「いまの空室まとめ」に記載)。",
               "- 出典は「ヤドミッケ(楽天トラベルの空室データをもとに集計)」としてください。", ""]
@@ -4155,6 +4162,8 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
         _adl.append((d, _c, [(p, h["name"]) for p, h in _ok]))
     inner.append(daylist_html(f"{area_noun(cfg, area)} 日ごとの空き", _adl, holidays,
                               f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
+    if COLS:
+        inner.append('<p class="clinks">空室データでわかること: ' + " ・ ".join(f'<a href="../{COLUMN_DIR}/{esc(s)}/">{esc(t_)} ›</a>' for s, t_ in COLS) + "</p>")
     if any(pc.values()):
         inner.append(f'<section class="card"><h2>{esc(alabel)}の宿の料金相場(曜日別)</h2><div class="scroll"><table class="stat"><thead><tr><th>宿泊日</th><th>最安値の中央値(多くの宿の範囲)</th><th>件数</th></tr></thead><tbody>'
                      + "".join(f"<tr><th>{esc(lbl)}</th><td>{souba_cell(pc.get(g))}</td><td>{pc[g]['n'] if pc.get(g) else '—'}</td></tr>" for g, lbl in areastat.GROUPS)
@@ -4802,7 +4811,289 @@ def picks_html(picks, holidays, title):
             '<p class="sub">口コミの多い宿のうち、評価(口コミ件数も加味)の高い順に各エリア1軒まで。料金は取得時点の楽天トラベルの掲載額(1泊・大人2名・1室の最安)です。写真・宿名を押すとその日を選んだ宿のページ、ボタンを押すと楽天トラベルのその日のプラン一覧が開きます。</p></section>')
 
 
-def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_today=None, n_hotels=0, aimg=None, picks=""):
+# ---- 空室データでわかること(/column/): 名前を知らない人が調べる疑問に、当サイトの観測データで答える記事 ----
+#   数字は毎回のビルドで、空室データ(state)と観測の記録(stats)から計算し直す(手で書いた数字は置かない)
+
+COLUMN_DIR = "column"
+
+
+def place_name(cfg, area):
+    """記事で使う温泉地の名前(「箱根温泉」。温泉地名を付けないエリアは「軽井沢」)"""
+    return onsen_name(cfg, area) or cfg["areas"][area]["label"]
+COLS = []   # 今回作る記事の (slug, 短い題名)。main() が決める(エリアのページから記事へつなぐため)
+
+
+def fill_rates(stats, areas=None):
+    """宿泊日までの日数の区分ごとに、空いていた宿が1日のうちに埋まる割合(全エリア合計・%)。観測が少ない区分は None"""
+    out = []
+    for lo, hi, lbl in FILL_BUCKETS:
+        n = f = g = 0
+        for area, fl in stats.get("fill_lead", {}).items():
+            if areas and area not in areas:
+                continue
+            for lead_s, v in fl.items():
+                if lo <= int(lead_s) <= hi:
+                    n, f, g = n + v[0], f + v[1], g + (v[2] if len(v) > 2 else 0)
+        out.append((lbl, f / (g / 24) * 100 if n >= FILL_MIN and g > 0 else None))
+    return out
+
+
+COL_TABLE_SHOW = 15   # 記事の表で最初から見せる行数(残りは「すべて見る」で開く)
+
+
+def col_table(head, trs, legend=""):
+    """記事の表。長い表は、最初の行だけ見せて残りを折りたたむ(スマホで長くなりすぎないように)"""
+    th = "<thead><tr>" + "".join(f"<th>{esc(h)}</th>" for h in head) + "</tr></thead>"
+    out = f'<div class="scroll"><table class="stat">{th}<tbody>{"".join(trs[:COL_TABLE_SHOW])}</tbody></table></div>'
+    if len(trs) > COL_TABLE_SHOW:
+        out += (f'<details class="amore"><summary>すべて見る(残り{len(trs) - COL_TABLE_SHOW}温泉地)</summary>'
+                f'<div class="scroll"><table class="stat">{th}<tbody>{"".join(trs[COL_TABLE_SHOW:])}</tbody></table></div></details>')
+    return out + (f"<p class='legend'>{legend}</p>" if legend else "")
+
+
+def bars_html(rows, unit="軒"):
+    """横棒グラフ(行: (ラベル, 値, 補足))。値の最大を100%にする"""
+    top = max([v for _, v, _ in rows if v] or [1])
+    return ('<div class="cbars">' + "".join(
+        f'<div class="cbar"><span class="cl">{esc(lb)}</span><span class="ct"><i style="width:{max(2, round(100 * (v or 0) / top))}%"></i></span>'
+        f'<span class="cv">{v:,}{unit}{(" " + esc(sub)) if sub else ""}</span></div>' for lb, v, sub in rows) + "</div>")
+
+
+def col_nenmatsu(cfg, hotels, state, stats, today, holidays):
+    sc = next((s for s in all_scenes(cfg, today) if s["slug"] == "nenmatsu"), None)
+    if not sc or not sc["dates"]:
+        return None
+    ds = [d for d in sc["dates"] if d >= today]
+    per_day = []
+    for d in ds:
+        chk = vac = 0
+        for a in cfg["areas"]:
+            av = area_vacancy(hotels, state, a, [d])
+            chk, vac = chk + len(av["checked"]), vac + len(av["vacant"])
+        if chk:
+            per_day.append((d, vac, chk))
+    top_chk = max([c for *_, c in per_day] or [0])
+    per_day = [x for x in per_day if x[2] >= top_chk * 0.8]   # 取得がまだ進んでいない日は、比べると誤解されるので載せない
+    if len(per_day) < 3:
+        return None
+    least = min(per_day, key=lambda x: x[1] / x[2])
+    most = max(per_day, key=lambda x: x[1] / x[2])
+    key_d = next((x for x in per_day if (x[0].month, x[0].day) == (12, 31)), least)
+    lead = (key_d[0] - today).days
+    rows = []
+    for a in cfg["areas"]:
+        av = area_vacancy(hotels, state, a, [key_d[0]])
+        if len(av["checked"]) < 5:
+            continue
+        rows.append((a, len(av["vacant"]), len(av["checked"]), av["low"], keep_pct(fill_hazard(stats, a), lead)))
+    if not rows:
+        return None
+    rows.sort(key=lambda x: x[1] / x[2])
+    keeps = sorted(k for *_, k in rows if k is not None)
+    keep_med = keeps[len(keeps) // 2] if keeps else None
+    fr = fill_rates(stats)
+    fr_txt = "、".join(f"{lb}は約{r:.1f}%" for lb, r in fr if r is not None)
+    kd = day_label(key_d[0], holidays)
+    concl = [f"{kd}に空きのある温泉宿は、全国{len(cfg['areas'])}温泉地で{key_d[1]:,}軒(確認できた{key_d[2]:,}軒の{key_d[1] / key_d[2] * 100:.0f}%)です。",
+             f"年末年始({md(ds[0])}〜{md(ds[-1])})で空きが一番少ないのは{day_label(least[0], holidays)}({least[1] / least[2] * 100:.0f}%)、"
+             f"一番多いのは{day_label(most[0], holidays)}({most[1] / most[2] * 100:.0f}%)です。",
+             f"空きが少ないのは{place_name(cfg, rows[0][0])}({rows[0][1]}/{rows[0][2]}軒)・{place_name(cfg, rows[1][0])}({rows[1][1]}/{rows[1][2]}軒)など。"
+             if len(rows) > 1 else ""]
+    if keep_med is not None:
+        concl.append(f"いま空いている宿が{md(key_d[0])}まで空いたまま残る見込みは、温泉地の中央値で約{keep_med}%です(当サイトの観測から計算)。")
+    trs = [f'<tr><th><a href="../../{esc(a)}/nenmatsu/">{esc(place_name(cfg, a))}</a></th><td>{v}/{c}軒</td><td>{esc(yen_full(lo)) if lo else "—"}</td>'
+           f'<td>{(str(k) + "%") if k is not None else "—"}</td></tr>' for a, v, c, lo, k in rows]
+    body = (f'<section class="card"><h2>年末年始の日ごとの空き(全国{len(cfg["areas"])}温泉地)</h2>'
+            + bars_html([(day_label(d, holidays), v, f"/ {c:,}軒中") for d, v, c in per_day])
+            + "<p class='legend'>空きを確認できた宿のうち、その日に空きのある宿の数(条件を問わない・" + esc(cond_text(cfg)) + ")。</p></section>"
+            f'<section class="card"><h2>温泉地ごとの{esc(kd)}の空き(空きが少ない順)</h2>'
+            + col_table(["温泉地", "空き/確認", "最安値", f"{md(key_d[0])}まで残る見込み"], trs,
+                        "温泉地名を押すと、その温泉地の年末年始の空室へ進めます。「残る見込み」は、いま空いている宿が宿泊日まで空いたまま残る割合の目安です。"
+                        "当サイトが観測した「宿泊日までの日数ごとの埋まりやすさ」から計算した推定で、保証するものではありません。観測が足りない温泉地は「—」です。")
+            + "</section>")
+    if fr_txt:
+        body += ("<section class='card'><h2>宿泊日の何日前に埋まりやすいか</h2>"
+                 f"<p>空いていた宿が1日のうちに満室になる割合は、{esc(fr_txt)}でした(全温泉地の合計・当サイトの観測)。"
+                 "宿泊日が近づくほど、1日に埋まる割合が大きくなります。</p>"
+                 '<p><a href="../../ugoki/">満室から空きに戻った宿・埋まりやすさの詳しいデータ ›</a></p></section>')
+    tips = ("<section class='card'><h2>予約のコツ(データから)</h2><ul>"
+            f"<li>大晦日・元日をはずして{md(most[0])}前後にずらすと、選べる宿が増えます。</li>"
+            "<li>人気の温泉地ほど早く埋まります。泊まりたい温泉地が決まっていれば、早めに空きを確認するのがおすすめです。</li>"
+            "<li>満室の宿でも、キャンセルで空きが戻ることがあります。各ページの取得日時を見て、こまめに確認してください。</li></ul></section>")
+    faq = [("年末年始の温泉宿はいつまでに予約すれば間に合いますか?", " ".join(c for c in concl if c) + (f" 宿泊日の何日前に埋まりやすいかは、{fr_txt}でした。" if fr_txt else "")),
+           ("年末年始で空いている日はいつですか?", concl[1]),
+           ("大晦日に空いている温泉宿はありますか?", concl[0] + (" " + concl[2] if concl[2] else ""))]
+    return {"slug": "nenmatsu-itsu", "title": "年末年始の温泉宿は、いつ埋まる?", "short": "年末年始の温泉宿は、いつ埋まる?",
+            "concl": [c for c in concl if c], "body": body + tips, "faq": faq,
+            "cta": ("年末年始に空いている温泉宿を見る", "../../nenmatsu/"),
+            "desc": f"年末年始(大晦日・お正月)の温泉宿の空きを、全国{len(cfg['areas'])}温泉地の空室データで調査。日ごとの空き、温泉地ごとの{md(key_d[0])}の空き、何日前に埋まりやすいか。"}
+
+
+HEIJITSU_MIN_HOTELS = 5   # 平日と土曜の両方の料金がある宿が、この軒数未満の温泉地は比べない
+
+
+def same_hotel_prices(cfg, hotels, state, area, today, holidays, skip=frozenset()):
+    """同じ宿どうしで比べた (平日の料金の中央値, 土曜・祝前日の料金の中央値, 宿の数)。
+    宿の顔ぶれの違い(土曜は安い宿から埋まる など)に左右されないように、平日と土曜の両方の料金がある宿だけを使う。
+    宿全体の最安料金からの見積もり(日付で変わらない)と、年末年始など特別な日程(skip)は除く"""
+    wds, sats = [], []
+    for no in areastat.area_nos(hotels, area):
+        cs = state.get("cells", {}).get(no, {})
+        g = {"wd": [], "sat": []}
+        for off in range(areastat.PRICE_DAYS):
+            d = today + timedelta(days=off)
+            c = cs.get(d.isoformat())
+            if d in skip or not c or c.get("s") != "v" or not (c.get("any") or [None])[0] or "PLAN" in str(c["any"][1] if len(c["any"]) > 1 else ""):
+                continue
+            k = areastat.day_group(d, holidays)
+            if k in g:
+                g[k].append(int(c["any"][0]))
+        if g["wd"] and g["sat"]:
+            wds.append(statistics.median(g["wd"]))
+            sats.append(statistics.median(g["sat"]))
+    if len(wds) < HEIJITSU_MIN_HOTELS:
+        return None
+    return int(statistics.median(wds)), int(statistics.median(sats)), len(wds)
+
+
+def col_heijitsu(cfg, hotels, state, stats, today, holidays):
+    nen = next((s for s in all_scenes(cfg, today) if s["slug"] == "nenmatsu"), None)
+    skip = frozenset(nen["dates"]) if nen else frozenset()
+    ok = []
+    for a in cfg["areas"]:
+        r = same_hotel_prices(cfg, hotels, state, a, today, holidays, skip)
+        if r:
+            ok.append((a, r[0], r[1], r[2]))
+    if len(ok) < 5:
+        return None
+    ok.sort(key=lambda x: x[2] / x[1], reverse=True)
+    ratios = sorted(s / w for _, w, s, _ in ok)
+    med = ratios[len(ratios) // 2]
+    big, small = ok[0], ok[-1]
+    concl = [f"土曜・祝前日の温泉宿の料金は、平日(日〜木)より温泉地の中央値で約{round((med - 1) * 100)}%高くなっています({cond_text(cfg)}・最安値の中央値)。",
+             f"差が一番大きいのは{place_name(cfg, big[0])}(平日{yen_full(big[1])} → 土曜{yen_full(big[2])}・{round((big[2] / big[1] - 1) * 100):+d}%)です。",
+             f"差が一番小さいのは{place_name(cfg, small[0])}(平日{yen_full(small[1])} → 土曜{yen_full(small[2])}・{round((small[2] / small[1] - 1) * 100):+d}%)です。"]
+    trs = [f'<tr><th><a href="../../{esc(a)}/">{esc(place_name(cfg, a))}</a></th><td>{esc(yen_full(w))}</td><td>{esc(yen_full(s))}</td><td>{round((s / w - 1) * 100):+d}%</td>'
+           f'<td>{n}軒</td></tr>' for a, w, s, n in ok]
+    body = (f'<section class="card"><h2>平日と土曜の差が大きい温泉地</h2>'
+            + bars_html([(place_name(cfg, a), round((s / w - 1) * 100), "") for a, w, s, _ in ok[:8]], unit="%")
+            + "</section>"
+            f'<section class="card"><h2>温泉地ごとの平日・土曜の料金(差が大きい順)</h2>'
+            + col_table(["温泉地", "平日(日〜木)", "土曜・祝前日", "差", "比べた宿"], trs)
+            + f"<p class='legend'>今後{areastat.PRICE_DAYS}日の宿泊日(年末年始を除く)について、平日と土曜・祝前日の両方に空きがあった<b>同じ宿どうし</b>で、"
+            f"最安値({esc(cond_text(cfg))})の中央値を比べています。宿の顔ぶれの違いで差が出ないようにするためです。"
+            '<a href="../../souba/">金曜も含めた料金の相場 ›</a></p></section>'
+            "<section class='card'><h2>安く泊まるコツ(データから)</h2><ul>"
+            "<li>日曜〜木曜の泊まりにすると、同じ温泉地でも料金が下がります。</li>"
+            f"<li>土曜にしか行けないときは、平日との差が小さい温泉地({esc(place_name(cfg, small[0]))}など)を選ぶ手もあります。</li>"
+            "<li>連休・年末年始は、土曜と同じかそれ以上に高くなります。</li></ul></section>")
+    faq = [("温泉宿は平日と週末でいくら違いますか?", " ".join(concl)),
+           ("土曜でも料金が上がりにくい温泉地はどこですか?", concl[2])]
+    return {"slug": "heijitsu-shumatsu", "title": "温泉宿の料金は、平日と週末でいくら違う?", "short": "平日と週末で料金はいくら違う?",
+            "concl": concl, "body": body, "faq": faq, "cta": ("今週末に空いている温泉宿を見る", "../../shumatsu/"),
+            "desc": f"温泉宿の料金を、平日(日〜木)と土曜・祝前日で比較。全国{len(ok)}温泉地の空室データから、差が大きい温泉地・小さい温泉地を調査。"}
+
+
+def col_chokuzen(cfg, hotels, state, stats, today, holidays):
+    tm = today + timedelta(days=1)
+    per = []
+    for a in cfg["areas"]:
+        t, m = area_vacancy(hotels, state, a, [today]), area_vacancy(hotels, state, a, [tm])
+        per.append((a, len(t["vacant"]), len(t["checked"]), t["low"], len(m["vacant"]), len(m["checked"])))
+    tv, tc = sum(x[1] for x in per), sum(x[2] for x in per)
+    mv, mc = sum(x[4] for x in per), sum(x[5] for x in per)
+    if not tc:
+        return None
+    hm = stats.get("hotel_moves", {}).values()
+    full_n, back_n = sum(m[0] for m in hm), sum(m[1] for m in hm)
+    fr = fill_rates(stats)
+    rate0 = fr[0][1]
+    per.sort(key=lambda x: x[1], reverse=True)
+    concl = [f"今夜({md(today)})空きのある温泉宿は、全国{len(cfg['areas'])}温泉地で{tv:,}軒(確認できた{tc:,}軒の{tv / tc * 100:.0f}%)です。",
+             (f"明日({md(tm)})は{mv:,}軒(確認できた{mc:,}軒の{mv / mc * 100:.0f}%)です。" if mc else ""),
+             (f"満室だった宿が、次の確認で空きに戻った割合は{back_n / full_n * 100:.1f}%でした(キャンセルなど・当サイトの観測)。" if full_n >= 1000 else "")]
+    if rate0 is not None:
+        concl.append(f"当日・前日は、空いていた宿の約{rate0:.0f}%が1日のうちに満室になります(当サイトの観測)。直前は、見つけたら早めの予約がおすすめです。")
+    concl = [c for c in concl if c]
+    trs = [f'<tr><th><a href="../../{esc(a)}/konya/">{esc(place_name(cfg, a))}</a></th><td>{v}/{c}軒</td><td>{esc(yen_full(lo)) if lo else "—"}</td><td>{mv_}/{mc_}軒</td></tr>'
+           for a, v, c, lo, mv_, mc_ in per if c]
+    body = (f'<section class="card"><h2>今夜空いている宿が多い温泉地</h2>'
+            + bars_html([(place_name(cfg, a), v, f"/ {c}軒中") for a, v, c, *_ in per[:8] if c]) + "</section>"
+            f'<section class="card"><h2>温泉地ごとの今夜・明日の空き</h2>'
+            + col_table(["温泉地", "今夜", "今夜の最安", "明日"], trs)
+            + f"<p class='legend'>温泉地名を押すと、その温泉地の今夜の空室へ進めます。空きを確認できた宿のうち、空きのある宿の数({esc(cond_text(cfg))}・条件を問わない)。今日・明日の日程は約{cfg.get('refresh', {}).get('soon_hours', 4)}時間ごとに取り直しています。</p></section>"
+            "<section class='card'><h2>直前に探すときのコツ</h2><ul>"
+            "<li>平日の夜は、直前でも空いている宿が多くあります。土曜・連休の直前は少なくなります。</li>"
+            "<li>満室の宿でも、キャンセルで空きが出ることがあります。気になる宿は、時間をおいてもう一度確認してください。</li>"
+            '<li><a href="../../ugoki/">きのうから空きが出た宿</a>も参考になります。</li></ul></section>')
+    faq = [("直前・当日でも温泉宿は取れますか?", " ".join(concl)),
+           ("今夜泊まれる温泉宿が多いのはどこですか?",
+            "、".join(f"{place_name(cfg, a)}({v}軒)" for a, v, c, *_ in per[:5] if c) + f"です({md(today)}時点)。")]
+    return {"slug": "chokuzen", "title": "直前・当日でも温泉宿は取れる?", "short": "直前・当日でも温泉宿は取れる?",
+            "concl": concl, "body": body, "faq": faq, "cta": ("今夜空いている温泉宿を見る", "../../konya/"),
+            "desc": f"今夜・明日に空いている温泉宿を、全国{len(cfg['areas'])}温泉地の空室データで調査。直前でも取れるか、満室から空きに戻る割合、空きが多い温泉地。"}
+
+
+COLUMN_MAKERS = (col_nenmatsu, col_heijitsu, col_chokuzen)
+
+
+def build_columns(cfg, hotels, state, stats, today):
+    holidays = set(cfg.get("holidays", []))
+    return [c for c in (f(cfg, hotels, state, stats, today, holidays) for f in COLUMN_MAKERS) if c]
+
+
+def column_cards(cols, root):
+    if not cols:
+        return ""
+    return ('<section class="card ccards"><h2>空室データでわかること</h2>'
+            + "".join(f'<a class="ccard" href="{root}{COLUMN_DIR}/{esc(c["slug"])}/"><b>{esc(c["title"])}</b><span>{esc(c["concl"][0])}</span></a>' for c in cols)
+            + f'<p class="more"><a href="{root}{COLUMN_DIR}/">記事の一覧 ›</a></p></section>')
+
+
+def render_column(cfg, col, cols, asof, now, demo):
+    site = cfg["site"]
+    base = site["url"].rstrip("/")
+    canonical = f"{base}/{COLUMN_DIR}/{col['slug']}/"
+    when = fmt_dt(asof) if asof else ""
+    others = [c for c in cols if c["slug"] != col["slug"]]
+    inner = [f'<div class="hero"><div class="crumb"><a href="../../">{esc(site["name"])}</a> › <a href="../">空室データでわかること</a></div>'
+             f'<h1>{esc(col["title"])}</h1><p class="lead">{esc(when + " 時点・" if when else "")}{esc(site["name"])}の空室データ(楽天トラベル)から集計。データの更新に合わせて自動で書き換わります。</p></div>',
+             '<section class="answer concl"><h2>結論</h2><ul class="ab">' + "".join(f"<li>{esc(c)}</li>" for c in col["concl"]) + "</ul></section>",
+             col["body"],
+             f'<p class="ccta"><a class="cta" href="{esc(col["cta"][1])}">{esc(col["cta"][0])} ›</a></p>',
+             faq_html(col["faq"])]
+    if others:
+        inner.append('<section class="card ccards"><h2>ほかの記事</h2>' + "".join(
+            f'<a class="ccard" href="../{esc(c["slug"])}/"><b>{esc(c["title"])}</b><span>{esc(c["concl"][0])}</span></a>' for c in others) + "</section>")
+    inner.append(f'<p style="margin:16px 0"><a href="../../about/">{esc(site["name"])}とは</a> ・ <a href="../../">トップへ戻る</a></p>')
+    art = {"@context": "https://schema.org", "@type": "Article", "headline": col["title"], "url": canonical, "inLanguage": "ja",
+           "description": col["desc"], "dateModified": (asof or now).isoformat(timespec="seconds"),
+           "author": {"@type": "Organization", "name": site["name"], "url": base + "/"},
+           "publisher": {"@type": "Organization", "name": site["name"], "url": base + "/"},
+           "isBasedOn": "https://travel.rakuten.co.jp/"}
+    ld = [breadcrumb_ld([(site["name"], base + "/"), ("空室データでわかること", f"{base}/{COLUMN_DIR}/"), (col["title"], canonical)]), art, faq_ld(col["faq"])]
+    title = f"{col['title']}【{md(now.date())}更新・空室データで調査】 | {site['name']}"
+    return shell(cfg, demo, "../../", title, col["desc"], canonical, "".join(inner), ld)
+
+
+def render_column_index(cfg, cols, now, demo):
+    site = cfg["site"]
+    base = site["url"].rstrip("/")
+    canonical = f"{base}/{COLUMN_DIR}/"
+    inner = (f'<div class="hero"><div class="crumb"><a href="../">{esc(site["name"])}</a> › 空室データでわかること</div>'
+             "<h1>空室データでわかること</h1>"
+             f'<p class="lead">{esc(site["name"])}が集めている温泉宿の空室データ(楽天トラベル)から、「いつ埋まる?」「いくら違う?」などの疑問に答えます。数字は自動で更新します。</p></div>'
+             + "".join(f'<a class="ccard" href="{esc(c["slug"])}/"><b>{esc(c["title"])}</b><span>{esc(c["concl"][0])}</span></a>' for c in cols)
+             + '<p style="margin:16px 0"><a href="../">トップへ戻る</a></p>')
+    ld = [breadcrumb_ld([(site["name"], base + "/"), ("空室データでわかること", canonical)]),
+          {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+              {"@type": "ListItem", "position": i + 1, "name": c["title"], "url": f"{canonical}{c['slug']}/"} for i, c in enumerate(cols)]}]
+    return shell(cfg, demo, "../", f"空室データでわかること|温泉宿の予約時期・料金・直前予約 | {site['name']}",
+                 "温泉宿の空室データから、年末年始はいつ埋まるか、平日と週末の料金差、直前でも取れるかなどを調べた記事の一覧。",
+                 canonical, inner, ld)
+
+
+def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_today=None, n_hotels=0, aimg=None, picks="", cols_html=""):
     site = cfg["site"]
     base = site["url"].rstrip("/")
     canonical = base + "/"
@@ -4818,7 +5109,7 @@ def render_home(cfg, digests, now, demo, scene_list=(), answer=("", ""), area_to
              f'<span>{len(cfg["areas"])}温泉地' + (f'・約{n_hotels:,}軒' if n_hotels else "") + '</span>'
              '<span><a href="about/">ヤドミッケとは</a>・<a href="guide/">使い方</a></span></div>')
     inner = [hero_banner(), '<div class="hero"><h1>宿の空室を、日付からさがす</h1>'
-             '<p class="lead">条件(なくてもOK)とエリアを選ぶと、その空室表へ進めます。</p>' + trust + '</div>', answer[0]]
+             '<p class="lead">条件(なくてもOK)とエリアを選ぶと、その空室表へ進めます。</p>' + trust + '</div>', answer[0], cols_html]
     feats = [(k, f) for k, f in cfg["features"].items() if any(d[0]["feature"] == k for d in digests)]
     # ①条件 → ②エリア の一方向。エリアの一覧は1つだけで、選んだ条件に合わせて中身(リンク先・空き数)を切り替える
     # (ブラウザの機能が使えないときは、条件ごとの一覧が順に並ぶ)
@@ -5119,6 +5410,8 @@ def main():
     write_page(out_dir, "imakara", render_imakara(cfg, hotels, state, now, args.demo))
     paths.append("imakara/")
     paths.append("ugoki/")
+    _cols = build_columns(cfg, hotels, state, stats, now.date())
+    COLS[:] = [(c["slug"], c["short"]) for c in _cols]
     for area in cfg["areas"]:
         write_page(out_dir, area, render_area(cfg, hotels, state, area, wl, when_sums, now, args.demo))
         paths.append(f"{area}/")
@@ -5153,6 +5446,12 @@ def main():
     _nh = round(len({h["no"] for a in cfg["areas"] for h in hotels.get("areas", {}).get(a, [])}), -2)
     write_page(out_dir, "about", render_about(cfg, ctxs, stats, now, args.demo, _nh))
     write_page(out_dir, "guide", render_guide(cfg, now, args.demo, _nh))
+    for _c in _cols:
+        write_page(out_dir, f"{COLUMN_DIR}/{_c['slug']}", render_column(cfg, _c, _cols, newest_all, now, args.demo))
+        paths.append(f"{COLUMN_DIR}/{_c['slug']}/")
+    if _cols:
+        write_page(out_dir, COLUMN_DIR, render_column_index(cfg, _cols, now, args.demo))
+        paths.append(f"{COLUMN_DIR}/")
     write_page(out_dir, "privacy", render_privacy(cfg, now, args.demo))
     # 存在しないURLに、トップページを200で返さず、正しく404を返すためのページ(Cloudflare Pagesは 404.html があれば使う)
     site0 = cfg["site"]
@@ -5188,7 +5487,7 @@ def main():
     (out_dir / "index.html").write_text(render_home(cfg, digests, now, args.demo, page_scenes(cfg, now.date()), home_answer(cfg, when_sums, wl, _hol, _wkd),
                                                            {a: len(area_vacancy(hotels, state, a, [now.date()])["vacant"]) for a in cfg["areas"]},
                                                            round(len({h["no"] for a in cfg["areas"] for h in hotels.get("areas", {}).get(a, [])}), -2),
-                                                           home_area_images(cfg, hotels), home_pick_html), encoding="utf-8")
+                                                           home_area_images(cfg, hotels), home_pick_html, column_cards(_cols, "")), encoding="utf-8")
 
     og = ROOT / "assets" / "ogp.png"
     if og.exists():

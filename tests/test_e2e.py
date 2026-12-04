@@ -187,6 +187,17 @@ with tempfile.TemporaryDirectory() as tmp:
     check("日付から温泉宿の空室を探す方法" in gd and '"HowTo"' in gd and 'href="../konya/"' in gd and 'href="../hakone/"' in gd,
           "使い方のページ(/guide/)に、手順と日程・温泉地へのリンクがある")
     check("/guide/" in sm and 'href="../guide/"' in page and 'href="../about/"' in page, "使い方のページはsitemapに入り、全ページの下から行ける")
+    cidx = out / "column" / "index.html"
+    if cidx.exists():
+        cols_ = [x.name for x in (out / "column").iterdir() if x.is_dir()]
+        cp = (out / "column" / cols_[0] / "index.html").read_text(encoding="utf-8") if cols_ else ""
+        check(cols_ and '<section class="answer concl">' in cp and '"Article"' in cp and '"FAQPage"' in cp and 'class="cta"' in cp
+              and "/column/" in sm and 'href="column/' in (out / "index.html").read_text(encoding="utf-8") and 'href="../column/"' in page,
+              "空室データの記事(/column/): 結論・データ・空室ページへのボタン・FAQがあり、トップ・全ページの下・sitemapからつながる")
+    import build as _bc
+    check(_bc.col_table(["a"], [f"<tr><td>{i}</td></tr>" for i in range(20)]).count("<tr><td>") == 20
+          and "残り5温泉地" in _bc.col_table(["a"], [f"<tr><td>{i}</td></tr>" for i in range(20)]),
+          "記事の長い表は、15行だけ見せて残りを折りたたむ")
     # 似たページの整理: テーマ別・来週末・クリスマスのページは作らず、古いURLは親のページへ転送する
     check(not (out / "hakone-roten" / "xmas").exists() and not (out / "hakone-roten" / "raishu").exists()
           and not (out / "hakone-roten" / "high-rated").exists() and not (out / "roten" / "xmas").exists()
