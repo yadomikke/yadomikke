@@ -863,7 +863,7 @@ table.stat tr.sub th,table.stat tr.sub td{font-size:12.5px;color:#4a5058;backgro
 .pcard .pin{display:flex;flex-direction:column;color:var(--ink);text-decoration:none;flex:1}
 .pcard .pbtn{display:block;margin:0 10px 10px;padding:8px 6px;border-radius:8px;background:var(--cta);color:#fff;font-weight:700;font-size:12.5px;text-align:center;text-decoration:none;line-height:1.3}
 .pcard .pbtn:hover{background:var(--cta2)}
-.camp{margin:6px 16px 0;font-size:13px;line-height:1.5}.camp a{display:block;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f2c48d;color:#7a3e00;text-decoration:none}.camp b{white-space:nowrap;color:#bf0000}
+.rkmore{margin:14px 0;padding:10px 12px;border-radius:10px;background:#f7f5ef;border:1px solid #e3dccb;font-size:13px;line-height:1.8}.rkmore a{font-weight:700}.camp{margin:6px 16px 0;font-size:13px;line-height:1.5}.camp a{display:block;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f2c48d;color:#7a3e00;text-decoration:none}.camp b{white-space:nowrap;color:#bf0000}
 .adnote{margin:0;padding:3px max(16px,env(safe-area-inset-right,0px)) 3px max(16px,env(safe-area-inset-left,0px));font-size:11px;color:var(--sub);text-align:right}
 .afind{margin:2px 0 8px}.afind input{width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border:1px solid #bbb;border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
 .rchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.rchips::-webkit-scrollbar{display:none}
@@ -4072,6 +4072,32 @@ def area_noun(cfg, area):
     return f"{on}の宿・ホテル" if on else f"{cfg['areas'][area]['label']}の温泉宿・ホテル"
 
 
+RK_AREA_URL = "https://travel.rakuten.co.jp/yado/{middle}/{small}.html"
+
+
+def rk_more_html(cfg, area, full_days=()):
+    """宿を選ばなかった人・満室の日に当たった人のための、楽天トラベルへの案内(1ページ1か所)。
+    ・楽天トラベルの温泉地の一覧(楽天のエリアコードがある温泉地だけ。半径で集めている温泉地は出さない)
+    ・今使える楽天トラベルのクーポン(config の rakuten_links.coupon)
+    どちらもアフィリエイト経由。満室の日があれば、その日を書いて案内する"""
+    if not LINK or not LINK.get("a"):
+        return ""
+    a = cfg["areas"][area]
+    wrap = lambda t: "https://hb.afl.rakuten.co.jp/hgc/{}/?pc={q}&m={q}".format(LINK["a"], q=urllib.parse.quote(t, safe=""))
+    links = []
+    if a.get("middle") and a.get("small"):
+        u = wrap(RK_AREA_URL.format(middle=a["middle"], small=a["small"]))
+        links.append(f'<a href="{esc(u)}" target="_blank" rel="sponsored nofollow noopener">楽天トラベルで{esc(a["label"])}の宿をすべて見る ↗</a>')
+    cu = (cfg.get("rakuten_links") or {}).get("coupon")
+    if cu:
+        links.append(f'<a href="{esc(wrap(cu))}" target="_blank" rel="sponsored nofollow noopener">今使える楽天トラベルのクーポン ↗</a>')
+    if not links:
+        return ""
+    lead = (f"{'・'.join(full_days)}は、確認できた宿がすべて満室でした。楽天トラベルでは、近くの宿や別の部屋に空きがあることがあります。"
+            if full_days else "ここに気に入る宿がなければ、楽天トラベルでも探せます。")
+    return f'<p class="rkmore">{esc(lead)}<br>' + " ・ ".join(links) + "</p>"
+
+
 def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     site = cfg["site"]
     base = site["url"].rstrip("/")
@@ -4146,6 +4172,12 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     inner.append(area_pick_html(cfg, hotels, state, area, today, holidays, feats))
     # 宿の一覧(写真つき)を先に。全体の数字(まとめ・日程ごとの表)はその後(AIはページ全体を読むので位置は下でよい)
     inner += picks_html
+    _full = []
+    for _fd_ in [today + timedelta(days=i) for i in range(2)] + list(wk_ds):
+        _c, _ok, _ = area_day_info(hotels, state, area, _fd_)
+        if _c and not _ok and day_label(_fd_, holidays) not in _full:
+            _full.append(day_label(_fd_, holidays))
+    inner.append(rk_more_html(cfg, area, _full))
     inner.append(answer_html(fmt_dt(newest) if newest else "", lead, bullets,
                          [f"楽天トラベルの空室検索APIから{freq_text(cfg)}に取得した値で、リアルタイムではありません。予約前に楽天トラベルでご確認ください。",
                           "「確認できた宿」は、当サイトがその日程の空室を確認した宿の数です。"],
@@ -4295,6 +4327,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
                      + "</ol></section>")
     if per:
         inner.append(area_table_html(hotels, state, area, [d for d, *_ in per], holidays, f"{sc['name']}({span})", per_day=20))
+    inner.append(rk_more_html(cfg, area, [special_label(d, holidays) for d, n, ok, _ in per if n and not ok][:5]))
     feats = [p for p in LIVE if p["area"] == area and not p.get("auto")]
     if feats:
         inner.append(f'<nav class="chips" aria-label="条件で絞り込む"><b>{esc(sc["name"])}を条件で絞り込む</b>'

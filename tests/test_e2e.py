@@ -198,6 +198,18 @@ with tempfile.TemporaryDirectory() as tmp:
     check(_bc.col_table(["a"], [f"<tr><td>{i}</td></tr>" for i in range(20)]).count("<tr><td>") == 20
           and "残り5温泉地" in _bc.col_table(["a"], [f"<tr><td>{i}</td></tr>" for i in range(20)]),
           "記事の長い表は、15行だけ見せて残りを折りたたむ")
+    _old_link = _bc.LINK
+    _bc.LINK = {"a": "TESTAFF", "ad": 2, "n": 1}
+    _cf = {"areas": {"x": {"label": "箱根", "middle": "kanagawa", "small": "hakone"}, "y": {"label": "石和"}},
+           "rakuten_links": {"coupon": "https://travel.rakuten.co.jp/coupon/"}}
+    _r1, _r2 = _bc.rk_more_html(_cf, "x", ["12/31(木)"]), _bc.rk_more_html(_cf, "y")
+    _bc.LINK = None
+    _r3 = _bc.rk_more_html(_cf, "x")
+    _bc.LINK = _old_link
+    check("12/31(木)は、確認できた宿がすべて満室" in _r1 and "箱根の宿をすべて見る" in _r1 and "クーポン" in _r1
+          and _r1.count('href="https://hb.afl.rakuten.co.jp/hgc/TESTAFF/') == 2 and 'href="https://travel' not in _r1
+          and "すべて見る" not in _r2 and "クーポン" in _r2 and _r3 == "",
+          "楽天への案内(温泉地の一覧・クーポン)はアフィリエイト経由で、満室の日はその日を書く。エリアコードの無い温泉地は一覧を出さない")
     # 似たページの整理: テーマ別・来週末・クリスマスのページは作らず、古いURLは親のページへ転送する
     check(not (out / "hakone-roten" / "xmas").exists() and not (out / "hakone-roten" / "raishu").exists()
           and not (out / "hakone-roten" / "high-rated").exists() and not (out / "roten" / "xmas").exists()
