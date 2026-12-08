@@ -41,6 +41,10 @@ LINK = None          # 日付つきプラン一覧リンクの材料 {"a": ア�
 # 日付別ページを作る日程(「来週末」「クリスマス」は、似たページが増えすぎるので作らない。データの取得は続ける)
 PAGE_SCENES = ("shumatsu", "renkyu", "renkyu2", "nenmatsu")
 DROPPED_SCENES = ("raishu", "xmas")
+# ただし「来週末」は、エリア全体のページだけ作る。ChatGPT が「来週末、箱根で泊まれる温泉宿は?」を
+# 「12月19日(土)」に言い換えて探していたため(条件ごとのページは作らないので、増えるのは温泉地の数だけ)。
+# URLは /箱根/raishumatsu/ にする(古い /:slug/raishu/ を親へ転送するルールと、ぶつからないように)
+AREA_ONLY_SCENES = {"raishu": "raishumatsu"}
 POPULAR_MIN_REVIEWS = 20   # 条件ページに載らない宿でも、口コミがこの件数以上なら宿ページを作る(update.py も空室を取り続ける)
 ZEN = "zentai"             # 上の宿の「宿全体の空き」を表す、画面に出ない条件
 TABLE_MAX = 25       # カレンダー表に最初から載せる宿の数(残りは「もっと見る」でブラウザ側が表示。ページを軽くするため)
@@ -1389,7 +1393,7 @@ def per_day_txt(per, price=None):
     if not (2 <= len(per) <= 3) or not all(f for _, f, _, _ in per):
         return ""
     def one(d, n, l):
-        t = f"{md(d)}({WD[d.weekday()]}){n}軒"
+        t = (jp_day(d) if price == "tight" else f"{md(d)}({WD[d.weekday()]})") + f"{n}軒"
         if price and n and l:
             t += f"({yen_full(l)}〜)" if price == "paren" else f"{yen_full(l)}〜"
         return t
@@ -3282,6 +3286,22 @@ def page_scenes(cfg, today):
     return [sc for sc in all_scenes(cfg, today) if sc["slug"] in PAGE_SCENES]
 
 
+def area_scenes(cfg, today):
+    """エリア全体の日付ページの日程(今夜・明日・今週末・来週末・連休・年末年始)"""
+    out = day_scenes(today)
+    for sc in all_scenes(cfg, today):
+        if sc["slug"] in PAGE_SCENES:
+            out.append(sc)
+        elif sc["slug"] in AREA_ONLY_SCENES:
+            out.append(dict(sc, slug=AREA_ONLY_SCENES[sc["slug"]]))
+    return out
+
+
+def jp_day(d):
+    """「12月19日(土)」の形(AIが「来週末」を言い換えたときの書き方に合わせる)"""
+    return f"{d.month}月{d.day}日({WD[d.weekday()]})"
+
+
 def day_scenes(today):
     """エリアごとの「今夜」「明日」のページ用(日付を見出しに入れる: 「今夜(12/2(水))」)"""
     out = []
@@ -4203,7 +4223,7 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
         inner.append('<nav class="chips" aria-label="条件で絞り込む"><b>条件で絞り込む</b>'
                      + "".join(f'<a href="../{esc(p["slug"])}/">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
     inner.append('<nav class="chips" aria-label="日程で見る"><b>日程で見る</b>'
-                 + "".join(f'<a href="{esc(x["slug"])}/">{esc(alabel)}の{esc(x["name"])}</a>' for x in day_scenes(today) + page_scenes(cfg, today)) + "</nav>")
+                 + "".join(f'<a href="{esc(x["slug"])}/">{esc(alabel)}の{esc(x["name"])}</a>' for x in area_scenes(cfg, today)) + "</nav>")
     faq = [(f"{alabel}で今夜泊まれる宿はありますか?", lead)]
     for _bd in sorted(wk_ds, key=lambda x: x.weekday() != 5):
         _c, _ok, _ft = area_day_info(hotels, state, area, _bd)
@@ -4282,6 +4302,9 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     ds = sc["dates"]
     scn = sc.get("label", sc["name"])
     span = span_txt(ds, holidays) if ds else ""
+    # 今週末・来週末は、見出しに土曜の日付を「12月19日(土)」の形で入れる(AIが「来週末」を日付に言い換えて探すため)
+    _sat = [d for d in ds if d.weekday() == 5] if sc["slug"] in ("shumatsu", "raishumatsu") else []
+    scn_t = f"{scn}({jp_day(_sat[0])})" if _sat else scn
     _on = onsen_name(cfg, area)
     _aon, _anoun = (_on, "宿・ホテル") if _on else (alabel, "温泉宿・ホテル")
     per, union, every, newest, low = [], {}, None, None, None
@@ -4354,7 +4377,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
            "inLanguage": "ja", "description": lead, "dateModified": (newest or now).isoformat(timespec="seconds"),
            "about": {"@type": "Place", "name": alabel}},
           faq_ld(faq)]
-    title = (f"{_aon}で{scn}に空いている{_anoun}|{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
+    title = (f"{_aon}で{scn_t}に空いている{_anoun}|{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
              + f"【{span}・{md(today)}更新】 | {site['name']}") if per else f"{alabel}の{scn}の空室【{span}】 | {site['name']}"
     desc = lead[:260]
     return shell(cfg, demo, "../../", title, desc, canonical, "".join(inner), ld, noindex=not per), bool(per)
@@ -5450,7 +5473,7 @@ def main():
         write_page(out_dir, area, render_area(cfg, hotels, state, area, wl, when_sums, now, args.demo))
         paths.append(f"{area}/")
         # エリア全体(条件を問わない)の日付ページ。取得済みの日がない日程は、検索に出さない
-        _asl = day_scenes(now.date()) + page_scenes(cfg, now.date())
+        _asl = area_scenes(cfg, now.date())
         for _sc in _asl:
             _html, _ok = render_area_scene(cfg, hotels, state, area, _sc, _asl, now, args.demo)
             write_page(out_dir, f"{area}/{_sc['slug']}", _html)

@@ -3,6 +3,7 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -215,8 +216,15 @@ with tempfile.TemporaryDirectory() as tmp:
           and not (out / "hakone-roten" / "high-rated").exists() and not (out / "roten" / "xmas").exists()
           and "/hakone-roten/xmas/" not in sm and "/hakone-roten/high-rated/" not in sm,
           "似たページ(テーマ別・来週末・クリスマス)は作らず、sitemapにも載せない")
-    check("/:slug/xmas/ /:slug/ 301" in rd and "/:slug/high-rated/ /:slug/ 301" in rd and "/:slug/raishu/ /:slug/ 301" in rd,
-          "まとめたページの古いURLは、親のページへ自動で転送する")
+    check("/:slug/xmas/ /:slug/ 301" in rd and "/:slug/high-rated/ /:slug/ 301" in rd and "/:slug/raishu/ /:slug/ 301" in rd
+          and "raishumatsu" not in rd,
+          "まとめたページの古いURLは、親のページへ自動で転送する(新しい来週末のページ raishumatsu は転送しない)")
+    # 来週末: エリア全体のページだけ作り、見出しに土曜の日付を「12月19日(土)」の形で入れる(ChatGPTが日付に言い換えて探すため)
+    _rs = out / "hakone" / "raishumatsu" / "index.html"
+    _rt = re.search(r"<title>(.*?)</title>", _rs.read_text(encoding="utf-8")).group(1) if _rs.exists() else ""
+    check(_rs.exists() and re.search(r"来週末\(\d+月\d+日\(土\)\)に空いている", _rt) is not None
+          and "/hakone/raishumatsu/" in sm and 'href="raishumatsu/"' in (out / "hakone" / "index.html").read_text(encoding="utf-8"),
+          "来週末のページ(エリア全体)を作り、見出しに「12月19日(土)」の形の日付を入れ、sitemapとエリアページから案内する")
     check('<a href="../">ヤドミッケ</a> › <a href="../hakone/">箱根</a> › 客室露天風呂' in page
           and '"name": "箱根", "item": "https://example.invalid/hakone/"' in page
           and '› <a href="../../hakone/">箱根</a> › <a href="../../hakone-roten/">' in hp1,
