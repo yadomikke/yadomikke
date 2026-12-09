@@ -1,7 +1,7 @@
 {
  "name": "ヤドミッケ 温泉地の空室・料金データ",
  "description": "楽天トラベルの空室検索APIから自動で取得し、ヤドミッケが集計した、温泉地の宿の空き数と料金の最新値です。",
- "generated_at": "2026-12-10T05:18:46+09:00",
+ "generated_at": "2026-12-10T06:10:50+09:00",
  "source": "楽天トラベル 空室検索API(楽天ウェブサービス)",
  "attribution": "ヤドミッケ(楽天トラベルの空室データをもとに集計)",
  "site_url": "https://yadomikke.com/",
@@ -59,7 +59,7 @@
     "2027-01-02"
    ],
    "hotels_checked": 5704,
-   "hotels_with_vacancy": 2717,
+   "hotels_with_vacancy": 2710,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/renkyu/"
   },
@@ -77,7 +77,7 @@
     "2027-01-03"
    ],
    "hotels_checked": 5704,
-   "hotels_with_vacancy": 3815,
+   "hotels_with_vacancy": 3807,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/nenmatsu/"
   }
@@ -129,9 +129,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 369,
-     "hotels_with_vacancy": 121,
+     "hotels_with_vacancy": 117,
      "min_price_jpy": 21334,
-     "fetched_at": "2026-12-05T10:15+09:00"
+     "fetched_at": "2026-12-10T02:08+09:00"
     },
     "nenmatsu": {
      "label": "年末年始(大晦日・お正月)",
@@ -147,18 +147,18 @@
       "2027-01-03"
      ],
      "hotels_checked": 369,
-     "hotels_with_vacancy": 258,
-     "min_price_jpy": 12026,
-     "fetched_at": "2026-12-05T10:15+09:00"
+     "hotels_with_vacancy": 252,
+     "min_price_jpy": 11000,
+     "fetched_at": "2026-12-10T02:08+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 43370,
-     "p25_jpy": 29000,
-     "p75_jpy": 75070,
-     "samples": 2470
+     "median_jpy": 42800,
+     "p25_jpy": 28799,
+     "p75_jpy": 73700,
+     "samples": 2449
     },
     "fri": {
      "label": "金曜",
@@ -169,10 +169,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 66200,
-     "p25_jpy": 40000,
-     "p75_jpy": 103400,
-     "samples": 531
+     "median_jpy": 66100,
+     "p25_jpy": 40150,
+     "p75_jpy": 102975,
+     "samples": 524
     }
    },
    "condition_pages": [
@@ -309,9 +309,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 279,
-     "hotels_with_vacancy": 137,
+     "hotels_with_vacancy": 134,
      "min_price_jpy": 8000,
-     "fetched_at": "2026-12-05T11:17+09:00"
+     "fetched_at": "2026-12-10T02:09+09:00"
     },
     "nenmatsu": {
      "label": "年末年始(大晦日・お正月)",
@@ -327,9 +327,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 279,
-     "hotels_with_vacancy": 187,
+     "hotels_with_vacancy": 185,
      "min_price_jpy": 7000,
-     "fetched_at": "2026-12-05T11:17+09:00"
+     "fetched_at": "2026-12-10T02:09+09:00"
     }
    },
    "price_next_30_days": {
@@ -337,8 +337,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 41400,
      "p25_jpy": 22000,
-     "p75_jpy": 72619,
-     "samples": 1961
+     "p75_jpy": 71800,
+     "samples": 1959
     },
     "fri": {
      "label": "金曜",
@@ -349,10 +349,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 61944,
-     "p25_jpy": 35000,
+     "median_jpy": 60000,
+     "p25_jpy": 34327,
      "p75_jpy": 97208,
-     "samples": 471
+     "samples": 472
     }
    },
    "condition_pages": [
@@ -1375,10 +1375,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 42920,
+     "median_jpy": 43117,
      "p25_jpy": 25000,
-     "p75_jpy": 70000,
-     "samples": 1366
+     "p75_jpy": 70400,
+     "samples": 1362
     },
     "fri": {
      "label": "金曜",
@@ -1541,9 +1541,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 27000,
-     "p25_jpy": 16326,
-     "p75_jpy": 52410,
-     "samples": 1832
+     "p25_jpy": 16375,
+     "p75_jpy": 52480,
+     "samples": 1830
     },
     "fri": {
      "label": "金曜",
@@ -1897,8 +1897,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 22000,
      "p25_jpy": 15400,
-     "p75_jpy": 36300,
-     "samples": 439
+     "p75_jpy": 36124,
+     "samples": 440
     },
     "fri": {
      "label": "金曜",
@@ -2065,10 +2065,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 33988,
-     "p25_jpy": 19800,
+     "median_jpy": 34000,
+     "p25_jpy": 19552,
      "p75_jpy": 58000,
-     "samples": 2282
+     "samples": 2281
     },
     "fri": {
      "label": "金曜",
@@ -2241,9 +2241,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 32000,
-     "p25_jpy": 18810,
+     "p25_jpy": 18795,
      "p75_jpy": 51480,
-     "samples": 719
+     "samples": 718
     },
     "fri": {
      "label": "金曜",
@@ -2412,8 +2412,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 24000,
      "p25_jpy": 16500,
-     "p75_jpy": 40600,
-     "samples": 387
+     "p75_jpy": 40735,
+     "samples": 386
     },
     "fri": {
      "label": "金曜",
@@ -2582,8 +2582,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 34100,
      "p25_jpy": 17600,
-     "p75_jpy": 55680,
-     "samples": 717
+     "p75_jpy": 57700,
+     "samples": 718
     },
     "fri": {
      "label": "金曜",
@@ -2757,7 +2757,7 @@
      "label": "平日(日〜木)",
      "median_jpy": 19800,
      "p25_jpy": 12100,
-     "p75_jpy": 34000,
+     "p75_jpy": 33600,
      "samples": 1347
     },
     "fri": {
@@ -3290,7 +3290,7 @@
      "median_jpy": 22000,
      "p25_jpy": 13632,
      "p75_jpy": 33990,
-     "samples": 198
+     "samples": 197
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -3457,10 +3457,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 31729,
+     "median_jpy": 31600,
      "p25_jpy": 18920,
-     "p75_jpy": 51000,
-     "samples": 768
+     "p75_jpy": 50300,
+     "samples": 761
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -3627,10 +3627,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 34800,
-     "p25_jpy": 22678,
-     "p75_jpy": 52800,
-     "samples": 179
+     "median_jpy": 34400,
+     "p25_jpy": 22658,
+     "p75_jpy": 51150,
+     "samples": 178
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -3794,8 +3794,8 @@
      "label": "金曜",
      "median_jpy": 29580,
      "p25_jpy": 18000,
-     "p75_jpy": 45370,
-     "samples": 141
+     "p75_jpy": 45285,
+     "samples": 142
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -4127,10 +4127,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 24883,
-     "p25_jpy": 15350,
-     "p75_jpy": 39882,
-     "samples": 174
+     "median_jpy": 25000,
+     "p25_jpy": 15400,
+     "p75_jpy": 44000,
+     "samples": 171
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -4297,10 +4297,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 30980,
-     "p25_jpy": 19530,
-     "p75_jpy": 50600,
-     "samples": 142
+     "median_jpy": 31160,
+     "p25_jpy": 19740,
+     "p75_jpy": 51600,
+     "samples": 143
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -4613,8 +4613,8 @@
     "fri": {
      "label": "金曜",
      "median_jpy": 27724,
-     "p25_jpy": 20125,
-     "p75_jpy": 50710,
+     "p25_jpy": 20250,
+     "p75_jpy": 50820,
      "samples": 141
     },
     "sat": {
@@ -4782,10 +4782,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 27350,
+     "median_jpy": 27200,
      "p25_jpy": 19800,
-     "p75_jpy": 40837,
-     "samples": 92
+     "p75_jpy": 38800,
+     "samples": 91
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -5270,7 +5270,7 @@
      "median_jpy": 18000,
      "p25_jpy": 12000,
      "p75_jpy": 28600,
-     "samples": 263
+     "samples": 262
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -5419,7 +5419,7 @@
      "label": "金曜",
      "median_jpy": 24200,
      "p25_jpy": 17600,
-     "p75_jpy": 42100,
+     "p75_jpy": 41400,
      "samples": 105
     },
     "sat": {
@@ -5562,10 +5562,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 31800,
-     "p25_jpy": 17825,
-     "p75_jpy": 57772,
-     "samples": 122
+     "median_jpy": 30475,
+     "p25_jpy": 17675,
+     "p75_jpy": 55000,
+     "samples": 124
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -5712,10 +5712,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 27800,
+     "median_jpy": 27600,
      "p25_jpy": 20000,
-     "p75_jpy": 44250,
-     "samples": 102
+     "p75_jpy": 46200,
+     "samples": 103
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -5852,9 +5852,9 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 16410,
-     "p25_jpy": 10862,
-     "p75_jpy": 30800,
+     "median_jpy": 15125,
+     "p25_jpy": 10447,
+     "p75_jpy": 30443,
      "samples": 94
     },
     "sat": {
@@ -6003,9 +6003,9 @@
     "fri": {
      "label": "金曜",
      "median_jpy": 21960,
-     "p25_jpy": 16275,
-     "p75_jpy": 31475,
-     "samples": 105
+     "p25_jpy": 16137,
+     "p75_jpy": 31012,
+     "samples": 104
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -6163,9 +6163,9 @@
     "fri": {
      "label": "金曜",
      "median_jpy": 36024,
-     "p25_jpy": 25560,
-     "p75_jpy": 57500,
-     "samples": 77
+     "p25_jpy": 24200,
+     "p75_jpy": 56250,
+     "samples": 74
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -6307,10 +6307,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 25740,
-     "p25_jpy": 15960,
+     "median_jpy": 25440,
+     "p25_jpy": 15740,
      "p75_jpy": 35200,
-     "samples": 80
+     "samples": 78
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -6457,10 +6457,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 28640,
+     "median_jpy": 29000,
      "p25_jpy": 18000,
      "p75_jpy": 54340,
-     "samples": 112
+     "samples": 111
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -6607,10 +6607,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 26860,
-     "p25_jpy": 19975,
-     "p75_jpy": 46380,
-     "samples": 94
+     "median_jpy": 26620,
+     "p25_jpy": 20450,
+     "p75_jpy": 45000,
+     "samples": 93
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -6752,10 +6752,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 29000,
-     "p25_jpy": 22500,
-     "p75_jpy": 46300,
-     "samples": 137
+     "median_jpy": 29400,
+     "p25_jpy": 23000,
+     "p75_jpy": 47500,
+     "samples": 139
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -6902,10 +6902,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 37400,
-     "p25_jpy": 27400,
-     "p75_jpy": 60800,
-     "samples": 65
+     "median_jpy": 37100,
+     "p25_jpy": 27900,
+     "p75_jpy": 60100,
+     "samples": 66
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -7042,8 +7042,8 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 20800,
-     "p25_jpy": 13860,
+     "median_jpy": 20110,
+     "p25_jpy": 13800,
      "p75_jpy": 38785,
      "samples": 117
     },
@@ -7187,10 +7187,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 29800,
+     "median_jpy": 29750,
      "p25_jpy": 18800,
-     "p75_jpy": 49915,
-     "samples": 133
+     "p75_jpy": 52057,
+     "samples": 134
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -7333,9 +7333,9 @@
     "fri": {
      "label": "金曜",
      "median_jpy": 22000,
-     "p25_jpy": 16000,
+     "p25_jpy": 15810,
      "p75_jpy": 35200,
-     "samples": 103
+     "samples": 102
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -7482,10 +7482,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 19690,
-     "p25_jpy": 14887,
-     "p75_jpy": 37290,
-     "samples": 40
+     "median_jpy": 20240,
+     "p25_jpy": 14850,
+     "p75_jpy": 37620,
+     "samples": 39
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -7617,10 +7617,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 29600,
-     "p25_jpy": 14850,
-     "p75_jpy": 48339,
-     "samples": 57
+     "median_jpy": 28550,
+     "p25_jpy": 14575,
+     "p75_jpy": 43120,
+     "samples": 56
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -7762,10 +7762,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 34100,
-     "p25_jpy": 21780,
-     "p75_jpy": 48620,
-     "samples": 55
+     "median_jpy": 33550,
+     "p25_jpy": 21835,
+     "p75_jpy": 53405,
+     "samples": 56
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -8048,9 +8048,9 @@
     "fri": {
      "label": "金曜",
      "median_jpy": 17700,
-     "p25_jpy": 14000,
-     "p75_jpy": 27125,
-     "samples": 94
+     "p25_jpy": 14500,
+     "p75_jpy": 27250,
+     "samples": 93
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -8204,7 +8204,7 @@
      "label": "金曜",
      "median_jpy": 30000,
      "p25_jpy": 18000,
-     "p75_jpy": 53950,
+     "p75_jpy": 55500,
      "samples": 66
     },
     "sat": {
@@ -8352,10 +8352,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 28100,
+     "median_jpy": 27160,
      "p25_jpy": 20400,
-     "p75_jpy": 45419,
-     "samples": 60
+     "p75_jpy": 42900,
+     "samples": 59
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -8495,7 +8495,7 @@
      "median_jpy": 22000,
      "p25_jpy": 15400,
      "p75_jpy": 60000,
-     "samples": 128
+     "samples": 125
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -8637,10 +8637,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 21580,
+     "median_jpy": 21160,
      "p25_jpy": 15200,
      "p75_jpy": 28600,
-     "samples": 84
+     "samples": 85
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -8792,8 +8792,8 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 20900,
-     "p25_jpy": 16500,
+     "median_jpy": 23100,
+     "p25_jpy": 16650,
      "p75_jpy": 33400,
      "samples": 45
     },
@@ -8912,9 +8912,9 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 22000,
+     "median_jpy": 24200,
      "p25_jpy": 16200,
-     "p75_jpy": 49500,
+     "p75_jpy": 50600,
      "samples": 87
     },
     "sat": {
@@ -9049,7 +9049,7 @@
      "label": "金曜",
      "median_jpy": 33000,
      "p25_jpy": 19800,
-     "p75_jpy": 45825,
+     "p75_jpy": 44650,
      "samples": 41
     },
     "sat": {
@@ -9189,7 +9189,7 @@
      "label": "金曜",
      "median_jpy": 28310,
      "p25_jpy": 14200,
-     "p75_jpy": 45800,
+     "p75_jpy": 45100,
      "samples": 103
     },
     "sat": {
@@ -9342,10 +9342,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 23000,
-     "p25_jpy": 16000,
-     "p75_jpy": 31000,
-     "samples": 55
+     "median_jpy": 23500,
+     "p25_jpy": 16250,
+     "p75_jpy": 30950,
+     "samples": 56
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -9484,8 +9484,8 @@
      "label": "金曜",
      "median_jpy": 26400,
      "p25_jpy": 20900,
-     "p75_jpy": 47740,
-     "samples": 66
+     "p75_jpy": 47960,
+     "samples": 65
     },
     "sat": {
      "label": "土曜・祝前日",
