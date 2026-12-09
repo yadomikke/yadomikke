@@ -119,7 +119,10 @@ def all_scenes(cfg, today):
         if blk and ds:
             # 人は連休を「休みの日」で数える(例: 11/21〜11/23の3連休)。ここでの日付は泊まる日(前夜〜最終日の前日)なので、両方を書く
             hn = holiday_name(*blk)
-            scenes[-1]["label"] = f"{md(blk[0])}〜{md(blk[1])}の{(blk[1] - blk[0]).days + 1}連休" + (f"({hn})" if hn else "")
+            # 名前のある連休は、名前を先に書く(AIは「成人の日の3連休」の言葉で探すため)。例: 成人の日の3連休(1月9日〜1月11日)
+            _nd = (blk[1] - blk[0]).days + 1
+            scenes[-1]["label"] = (f"{hn}の{_nd}連休({blk[0].month}月{blk[0].day}日〜{blk[1].month}月{blk[1].day}日)" if hn
+                                   else f"{md(blk[0])}〜{md(blk[1])}の{_nd}連休")
             scenes[-1]["span"] = f"泊まる日 {dlabel(ds[0], holidays)}〜{dlabel(ds[-1], holidays)}"
 
     y = today.year if not (today.month == 1 and today.day <= 3) else today.year - 1

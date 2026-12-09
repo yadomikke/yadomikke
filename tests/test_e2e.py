@@ -225,6 +225,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check(_rs.exists() and re.search(r"来週末\(\d+月\d+日\(土\)\)に空いている", _rt) is not None
           and "/hakone/raishumatsu/" in sm and 'href="raishumatsu/"' in (out / "hakone" / "index.html").read_text(encoding="utf-8"),
           "来週末のページ(エリア全体)を作り、見出しに「12月19日(土)」の形の日付を入れ、sitemapとエリアページから案内する")
+    # ChatGPTの確認(12/9)を受けて: 条件×日程のページも「〇〇で〜に空いている〜の宿|〇軒に空き」の文の形にする
+    _ft = re.search(r"<title>(.*?)</title>", (out / "hakone-roten" / "shumatsu" / "index.html").read_text(encoding="utf-8")).group(1)
+    check(re.match(r"箱根温泉?で今週末(・来週末)?(\(\d+月\d+日\(土\)\))?に空いている客室露天風呂付きの宿\|", _ft) is not None or "の空室【" in _ft,
+          "条件×日程のページの見出しは、質問と同じ「〇〇で今週末(12月12日(土))に空いている〇〇の宿」の形")
+    _d0 = __import__("datetime").date
+    _nsc = {"slug": "nenmatsu", "name": "年末年始", "dates": [_d0(2026, 12, 30), _d0(2026, 12, 31)]}
+    check(_bc.title_noun(cfg, "pet") == "ペット・犬と泊まれる宿" and _bc.title_noun(cfg, "roten") == "客室露天風呂付きの宿"
+          and _bc.omisoka_day(_nsc) == _d0(2026, 12, 31) and _bc.omisoka_day(dict(_nsc, slug="shumatsu")) is None
+          and _bc.scene_title_label({"slug": "raishumatsu", "name": "来週末", "dates": [_d0(2026, 12, 18), _d0(2026, 12, 19)]}) == "来週末(12月19日(土))",
+          "見出しの言葉: ペットは「犬と泊まれる」も入れる。年末年始は大晦日の日付を見つけ、週末は土曜の日付を添える")
     check('<a href="../">ヤドミッケ</a> › <a href="../hakone/">箱根</a> › 客室露天風呂' in page
           and '"name": "箱根", "item": "https://example.invalid/hakone/"' in page
           and '› <a href="../../hakone/">箱根</a> › <a href="../../hakone-roten/">' in hp1,
@@ -372,9 +382,9 @@ with tempfile.TemporaryDirectory() as tmp:
           and _bh.in_area({"name": "x", "address": "洲本市"}, "洲本(淡路島)"),
           "トップの空き数は大きな数字のタイル(文章はHTMLに残して折りたたむ・条件を問わない最安は出さない)。写真や人気の宿は、エリア名が宿名・住所にある宿から選ぶ")
     _sc = {x["slug"]: x for x in scenes.all_scenes({"holidays": ["2026-11-23"]}, _D(2026, 11, 18))}
-    check(_sc["renkyu"].get("label") == "11/21〜11/23の3連休(勤労感謝の日)" and _sc["renkyu"]["span"].startswith("泊まる日 11/20(金)")
+    check(_sc["renkyu"].get("label") == "勤労感謝の日の3連休(11月21日〜11月23日)" and _sc["renkyu"]["span"].startswith("泊まる日 11/20(金)")
           and 'class="rdef"' in page and "空いていますか?" in page,
-          "連休は人の数え方(11/21〜11/23の3連休)と祝日の名前で書き、泊まる日を添える。一覧の上に区分の説明、その日の質問をFAQに自動で足す")
+          "連休は祝日の名前を先に、人の数え方(11月21日〜11月23日)で書き、泊まる日を添える。一覧の上に区分の説明、その日の質問をFAQに自動で足す")
     check('id="qans"' in _ar and 'class="amore rtab"' in _ar and 'tr class="sub"' in _ar and "泊まれる宿はありますか?" in _ar,
           "エリアページにも、冒頭の即答文・今週末の宿の表・日ごとの行・その日のFAQを出す")
     # 安さのFAQは、今週末に料金つきの空きが2軒以上あるときだけ出る(テストのデータは日付によって足りないことがある)

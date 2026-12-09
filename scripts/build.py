@@ -1865,9 +1865,13 @@ def render_scene(cfg, page, sc, scene_list, ctx, state, stats, demo):
         ld.append({"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(sc_rows),
                    "itemListElement": item_list_ld(sc_rows, state, feat, sc["dates"], f"{ctx['base']}/{page['slug']}/")})
     # 検索結果で最初に見える部分を「地域・条件・日付・軒数・最安」にする(取得日時は後ろ)
-    _pd = per_day_txt(st["per"], "tight") if sc["dates"] else ""
-    _num = _pd or (f"{st['hotels']}軒に空き" + (f"・最安{yen_full(st['low'])}〜" if st["low"] else "") if sc["dates"] and st["got"] else "")
-    title = (f"{name}|{_num}【" + ("" if _pd else f"{sc['span']}・") + f"{md((newest or datetime.now(JST)).date())}更新】" if _num else
+    # 見出しは、AIへの質問と同じ文の形にする:「伊豆高原で今週末(12月12日(土))に空いているペット・犬と泊まれる宿|12軒に空き・最安¥…」
+    _aon = onsen_name(cfg, page["area"]) or alabel
+    _om = omisoka_day(sc)
+    _omn = next((n for d, f_, n, _ in st["per"] if d == _om and f_), None) if _om else None
+    _num = ((f"大晦日{jp_day(_om)}{_omn}軒・期間中" if _omn is not None else "") + f"{st['hotels']}軒に空き"
+            + (f"・最安{yen_full(st['low'])}〜" if st["low"] else "")) if sc["dates"] and st["got"] else ""
+    title = (f"{_aon}で{scene_title_label(sc)}に空いている{title_noun(cfg, feat)}|{_num}【{sc['span']}・{md((newest or datetime.now(JST)).date())}更新】" if _num else
              f"{name}" + (f"【{sc['span']}】" if sc["span"] else "")) + f" | {site['name']}"
     if sc["dates"] and st["got"]:
         _pdp = per_day_txt(st["per"], "paren")
@@ -3302,6 +3306,31 @@ def jp_day(d):
     return f"{d.month}月{d.day}日({WD[d.weekday()]})"
 
 
+# 見出しで使う「〇〇の宿」の言い方(AIへの質問の言葉に合わせる。例:「ペットと泊まれる宿」「犬と泊まれる宿」)
+TITLE_NOUN = {"roten": "客室露天風呂付きの宿", "pet": "ペット・犬と泊まれる宿", "kinenbi": "記念日・カップル向けプランのある宿"}
+
+
+def title_noun(cfg, feat):
+    if feat in TITLE_NOUN:
+        return TITLE_NOUN[feat]
+    lb = re.sub(r"[(（].*?[)）]", "", cfg["features"][feat]["label"]).strip()
+    return lb if lb.endswith("宿") else f"{lb}のある宿"
+
+
+def scene_title_label(sc):
+    """見出し用の日程名。今週末・来週末は土曜の日付を「12月19日(土)」の形で添える(AIが日付に言い換えて探すため)"""
+    scn = sc.get("label", sc["name"])
+    sat = [d for d in sc["dates"] if d.weekday() == 5] if sc["slug"] in ("shumatsu", "raishu", "raishumatsu") else []
+    return f"{scn}({jp_day(sat[0])})" if sat else scn
+
+
+def omisoka_day(sc):
+    """年末年始の日程に大晦日(12/31)が入っていれば、その日付"""
+    if sc["slug"] != "nenmatsu":
+        return None
+    return next((d for d in sc["dates"] if d.month == 12 and d.day == 31), None)
+
+
 def day_scenes(today):
     """エリアごとの「今夜」「明日」のページ用(日付を見出しに入れる: 「今夜(12/2(水))」)"""
     out = []
@@ -3869,7 +3898,11 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
                for i, h in enumerate(x for x in ld_items if HOTEL_HREF.get(x["no"]))]}},
           faq_ld(faq)]
     if ds and sm["checked"]:
-        title = f"{t}|{len(cfg['areas'])}温泉地で計{sm['vacant']:,}軒に空き【{sp}・{md(now.date())}更新】 | {site['name']}"
+        # 年末年始は、大晦日の軒数を先に書く(「大晦日に泊まれる温泉宿はまだある?」のような質問に答えるため)
+        _om = next((d for d in ds if d.month == 12 and d.day == 31), None) if slug == "nenmatsu" else None
+        _oms = when_summary(cfg, hotels, state, [_om]) if _om else None
+        _omt = f"大晦日{jp_day(_om)}は{_oms['vacant']:,}軒・期間中" if _oms and _oms["checked"] else ""
+        title = f"{t}|{len(cfg['areas'])}温泉地で{_omt}計{sm['vacant']:,}軒に空き【{sp}・{md(now.date())}更新】 | {site['name']}"
         desc = (f"{name}({sp})に空きがある温泉地の宿は、{len(cfg['areas'])}エリアで計{sm['vacant']:,}軒(確認できた{sm['checked']:,}軒中・{cond_text(cfg)}・条件を問わない数)。"
                 + " / ".join(bullets[:6]) + (f"({fmt_dt(sm['newest'])}時点)" if sm["newest"] else ""))[:240]
     else:
@@ -4303,8 +4336,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     scn = sc.get("label", sc["name"])
     span = span_txt(ds, holidays) if ds else ""
     # 今週末・来週末は、見出しに土曜の日付を「12月19日(土)」の形で入れる(AIが「来週末」を日付に言い換えて探すため)
-    _sat = [d for d in ds if d.weekday() == 5] if sc["slug"] in ("shumatsu", "raishumatsu") else []
-    scn_t = f"{scn}({jp_day(_sat[0])})" if _sat else scn
+    scn_t = scene_title_label(sc)
     _on = onsen_name(cfg, area)
     _aon, _anoun = (_on, "宿・ホテル") if _on else (alabel, "温泉宿・ホテル")
     per, union, every, newest, low = [], {}, None, None, None
@@ -4377,7 +4409,11 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
            "inLanguage": "ja", "description": lead, "dateModified": (newest or now).isoformat(timespec="seconds"),
            "about": {"@type": "Place", "name": alabel}},
           faq_ld(faq)]
-    title = (f"{_aon}で{scn_t}に空いている{_anoun}|{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
+    # 年末年始は「大晦日」で聞かれることが多いので、大晦日の軒数を先に書く(期間全体の数だけだと、答えに使われにくい)
+    _om = omisoka_day(sc)
+    _omn = next((len({h["no"] for _, h in ok}) for d, _, ok, _ in per if d == _om), None) if _om else None
+    _omt = f"大晦日{jp_day(_om)}{_omn}軒・期間中" if _omn is not None else ""
+    title = (f"{_aon}で{scn_t}に空いている{_anoun}|{_omt}{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
              + f"【{span}・{md(today)}更新】 | {site['name']}") if per else f"{alabel}の{scn}の空室【{span}】 | {site['name']}"
     desc = lead[:260]
     return shell(cfg, demo, "../../", title, desc, canonical, "".join(inner), ld, noindex=not per), bool(per)
