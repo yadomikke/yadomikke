@@ -235,6 +235,18 @@ with tempfile.TemporaryDirectory() as tmp:
           and _bc.omisoka_day(_nsc) == _d0(2026, 12, 31) and _bc.omisoka_day(dict(_nsc, slug="shumatsu")) is None
           and _bc.scene_title_label({"slug": "raishumatsu", "name": "来週末", "dates": [_d0(2026, 12, 18), _d0(2026, 12, 19)]}) == "来週末(12月19日(土))",
           "見出しの言葉: ペットは「犬と泊まれる」も入れる。年末年始は大晦日の日付を見つけ、週末は土曜の日付を添える")
+    # 日付ごとのページ(/箱根/2026-12-30/)と、クリスマスのページ(エリア全体だけ)
+    _dd = sorted(x.name for x in (out / "hakone").iterdir() if x.is_dir() and re.match(r"^\d{4}-\d{2}-\d{2}$", x.name))
+    _dt0 = re.search(r"<title>(.*?)</title>", (out / "hakone" / _dd[0] / "index.html").read_text(encoding="utf-8")).group(1) if _dd else ""
+    check(bool(_dd) and re.match(r"箱根温泉?で\d+月\d+日\(.\)に空いている宿・ホテル\|\d+軒に空き", _dt0) is not None
+          and f"/hakone/{_dd[0]}/" in sm and f'href="{_dd[0]}/"' in (out / "hakone" / "index.html").read_text(encoding="utf-8"),
+          "日付ごとのページ: 見出しは「箱根温泉で12月30日(水)に空いている宿・ホテル|〇軒に空き」。sitemapとエリアページから案内する")
+    _xm = out / "hakone" / "christmas" / "index.html"
+    check(_xm.exists() and "クリスマス(イブ・当日)" in _xm.read_text(encoding="utf-8") and not (out / "hakone-roten" / "christmas").exists(),
+          "クリスマスのページは、エリア全体だけ作る(見出しは「クリスマス(イブ・当日)」)")
+    _rk = (out / "hakone" / "raishumatsu" / "index.html").read_text(encoding="utf-8") + (out / "hakone" / "konya" / "index.html").read_text(encoding="utf-8")
+    check("hakone-roten/raishumatsu/" not in _rk and "hakone-roten/konya/" not in _rk and 'href="../../hakone-roten/"' in _rk,
+          "来週末・今夜のページの「条件で絞り込む」は、ない日付ページではなく条件のページへ案内する")
     check('<a href="../">ヤドミッケ</a> › <a href="../hakone/">箱根</a> › 客室露天風呂' in page
           and '"name": "箱根", "item": "https://example.invalid/hakone/"' in page
           and '› <a href="../../hakone/">箱根</a> › <a href="../../hakone-roten/">' in hp1,
@@ -340,7 +352,8 @@ with tempfile.TemporaryDirectory() as tmp:
           "トップは「1 条件をえらぶ(なくてもOK)→ 2 エリアをえらぶ」の順で、エリアの一覧は1つ(条件なしはエリアのページへ)")
     # ChatGPTの分析を受けて: 質問の言葉(来週末)・宿名と部屋名と料金と取得時刻の1文・日付ごとの取得時刻
     check(scenes.all_scenes(cfg, __import__("datetime").date(2026, 11, 15))[0].get("label") == "今週末・来週末" and "label" not in scenes.all_scenes(cfg, __import__("datetime").date(2026, 11, 19))[0],
-          "日曜〜火曜は、次の週末を「今週末・来週末」と両方書く")
+          "日曜〜水曜は、次の週末を「今週末・来週末」と両方書く")
+    check(scenes.all_scenes(cfg, __import__("datetime").date(2026, 12, 9))[0].get("label") == "今週末・来週末", "水曜も「今週末・来週末」と両方書く")
     check("に空いている宿の例: " in page and "取得)" in page.split("に空いている宿の例: ")[1][:400] and '<small class="ft">' in page
           and "日付の下の時刻は、その日の空室を取得した時刻です" in page,
           "条件ページのまとめに「その日に空いている宿(部屋名・料金・取得時刻)」の1文があり、空室表の日付ごとに取得時刻が出る")
@@ -537,7 +550,7 @@ check([c["no"] for c in stt["changes"]] == ["a"], "空きの動き: 古い記録
 
 # 更新の順番: 期限を過ぎた既存エリアの日付が先、まだ一度も取っていない日付(新エリア)はそのあと
 _now = up.now()
-_t = _now.date()
+_t = _d(2026, 12, 7)   # 月曜日に固定(土曜・祝前日を先に取るため、曜日で順番が変わらないように)
 cfgz = {"areas": {"old": {"days_ahead": 2}, "new": {"days_ahead": 2}}, "search": {"days_ahead": 2, "scene_days_ahead": 0},
         "refresh": {"near_days": 7, "mid_days": 14, "near_hours": 8, "mid_hours": 16, "far_hours": 36}, "holidays": []}
 stz = {"fetched_by": {"old": {_t.isoformat(): (_now - timedelta(hours=12)).isoformat(),
@@ -550,6 +563,10 @@ check(order == [("old", _t), ("new", _t), ("new", _t + timedelta(days=1)), ("old
 _cfgl = dict(cfgz, areas={"old": {"days_ahead": 2}, "lite": {"days_ahead": 1, "light": True}})
 check(up.pick_units(_cfgl, stz, _t)[0] == ("lite", _t),
       "更新の順番: 軽い取り方のエリアで、まだ1日も取れていない日付は最優先(ページに何も出せないため)")
+_cfgw = dict(cfgz, areas={"w": {"days_ahead": 7}}, holidays=["2026-12-10"])
+_ow = [d for _, d in up.pick_units(_cfgw, {"fetched_by": {}}, _t)]
+check(_ow[:2] == [_d(2026, 12, 9), _d(2026, 12, 12)] and _ow[2] == _t,
+      "更新の順番: まだ取れていない土曜・祝日の前日は、ほかの日より先に取る(来週末・連休のページに空室を出すため)")
 
 # 更新の間隔: 今日・明日は短く(4時間)、年末年始など通常の範囲の外の日付は長く(72時間)
 cfgr = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))

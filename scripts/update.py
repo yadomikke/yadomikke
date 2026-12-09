@@ -519,6 +519,12 @@ def target_hours(cfg, offset, extra=False):
 def pick_units(cfg, state, today):
     """更新が必要な「エリア×日付」を、古い順(緊急度の高い順)に並べる"""
     plan = []
+    holidays = set(cfg.get("holidays", []))
+    # 土曜・祝日の前日と、来週末・連休・年末年始・クリスマスの日は、AIへの質問が多い。
+    # まだ一度も取れていなければ、少し古くなっただけの近い日付より先に取る(取れていないと、その日程のページを検索に出せないため)
+    busy = {d for sc in scenes.all_scenes(cfg, today) if sc["slug"] != "shumatsu" for d in sc["dates"]}
+    def is_busy(d):
+        return d.weekday() == 5 or (d + timedelta(days=1)).isoformat() in holidays or d in busy
     for area in cfg["areas"]:
         cand = [today + timedelta(days=off) for off in range(scenes.area_days(cfg, area))]
         extra = set(scenes.extra_dates(cfg, today, area))  # 年末年始など、先の日程(日付別ページ用)も取得する(間隔は長め)
@@ -532,6 +538,8 @@ def pick_units(cfg, state, today):
                 # そのあとは、少し古くなっただけの日付より先に、近い日付から順に埋める
                 # (以前は最後に回していたため、更新が追いつかない間は、先の日付がいつまでも取れなかった)
                 score = 1.3 - off / 1000
+                if is_busy(d):
+                    score = 2.5 - off / 1000
                 if cfg["areas"][area].get("light"):
                     # 軽い取り方のエリア(宿全体の空きだけ・問い合わせが少ない)は、まだ1日も取れていないと
                     # ページに何も出せないので、最優先で埋める

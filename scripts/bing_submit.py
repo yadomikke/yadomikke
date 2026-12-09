@@ -22,7 +22,7 @@ API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
 DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
-SCENE_ORDER = ["nenmatsu", "raishumatsu", "renkyu", "renkyu2", "shumatsu", "konya", "ashita", "xmas"]
+SCENE_ORDER = ["nenmatsu", "raishumatsu", "christmas", "renkyu", "renkyu2", "shumatsu", "konya", "ashita", "xmas"]
 LOW = {"privacy", "stats", "report", "souba", "ugoki"}
 
 
@@ -49,6 +49,9 @@ def rank(url, base):
     tail = rel.split("/")[-1] if rel else ""
     if depth(url, base) == 2 and tail in SCENE_ORDER:
         return (0, 1 + SCENE_ORDER.index(tail))
+    # エリアの日付ごとのページ(/草津/2026-12-30/)は、日程別のページの次に送る(近い日付から)
+    if depth(url, base) == 2 and re.match(r"^\d{4}-\d{2}-\d{2}$", tail):
+        return (0, 1 + len(SCENE_ORDER), tail)
     return (1 if "-" not in head else 2, depth(url, base))
 
 

@@ -11,9 +11,14 @@ on:
         description: "「露天あり」の判定をやり直す(普段はオフのまま)"
         type: boolean
         default: false
+      chained:
+        description: "前の回が自動で予約した回(手で動かすときはオフのまま)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write   # 取得が終わったら、次の回を自分で予約するため(下の「次の回を予約」)
 
 concurrency:
   group: update-vacancy
@@ -35,13 +40,17 @@ jobs:
       - name: 公開するか決める(前回の公開から約2時間ごと。手動実行の回は必ず公開)
         id: plan
         run: |
+          date +%s > /tmp/started_at   # 「次の回を予約」で、この回がどれだけ動いたかを調べるため
           # GitHubの自動実行は開始が遅れることがあるので、時刻ではなく「前回の公開からの経過時間」で決める。
           # 開始時点で前回の公開から110分以上たっていれば公開(取得の回が続けて動いても、公開は約2時間ごとに保つ)
           # 数えるのは、この自動更新(github-actions)がページを作って公開した回だけ。プログラムの修正の保存は数えない
           LAST=$(git log -1 --format=%ct --author=github-actions --fixed-strings --invert-grep --grep='[CF-Pages-Skip]' || true)
           MIN=$(( ( $(date +%s) - ${LAST:-0} ) / 60 ))
           echo "前回の公開から ${MIN} 分"
-          if [ "${{ github.event_name }}" != "schedule" ] || [ -z "$LAST" ] || [ "$MIN" -ge 110 ]; then
+          # 前の回が自動で予約した回(chained)は、予約の回と同じ扱い(公開は約2時間ごと)。人が手で動かした回だけ必ず公開
+          MANUAL=0
+          if [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.chained }}" != "true" ]; then MANUAL=1; fi
+          if [ "$MANUAL" = "1" ] || [ -z "$LAST" ] || [ "$MIN" -ge 110 ]; then
             echo "deploy=1" >> "$GITHUB_OUTPUT"; echo "この回はサイトを公開します"
           else
             echo "deploy=0" >> "$GITHUB_OUTPUT"; echo "この回はデータだけ保存します(公開は次の回)"
@@ -98,3 +107,19 @@ jobs:
               git pull --rebase -X theirs origin main
             done
           fi
+
+      # GitHubの予約(schedule)は混雑すると抜けることがあり、12/7ごろから1日数回しか動かない日が出た。
+      # そこで、取得するものが残っている(制限時間いっぱいまで動いた)ときは、終わりしだい次の回を自分で予約する。
+      # 取得が早く終わった(残りが少ない)ときは予約しない(短い回が続けて動き続けないように)。予約は、毎時の予約の予備として残す
+      - name: 次の回を予約(取得が残っているとき)
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ELAPSED=$(( ( $(date +%s) - $(cat /tmp/started_at) ) / 60 ))
+          echo "この回は ${ELAPSED} 分動きました"
+          if [ "$ELAPSED" -lt 30 ]; then echo "取得の残りが少ないので、次の回は予約しません(毎時の予約にまかせます)"; exit 0; fi
+          WAITING=$(gh api "repos/${{ github.repository }}/actions/workflows/update.yml/runs?status=queued" --jq '.total_count')
+          if [ "${WAITING:-0}" -gt 0 ]; then echo "すでに次の回が待っているので、予約しません"; exit 0; fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/update.yml/dispatches" -f ref=main -f 'inputs[chained]=true' && echo "次の回を予約しました"

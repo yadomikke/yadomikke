@@ -44,7 +44,14 @@ DROPPED_SCENES = ("raishu", "xmas")
 # ただし「来週末」は、エリア全体のページだけ作る。ChatGPT が「来週末、箱根で泊まれる温泉宿は?」を
 # 「12月19日(土)」に言い換えて探していたため(条件ごとのページは作らないので、増えるのは温泉地の数だけ)。
 # URLは /箱根/raishumatsu/ にする(古い /:slug/raishu/ を親へ転送するルールと、ぶつからないように)
-AREA_ONLY_SCENES = {"raishu": "raishumatsu"}
+AREA_ONLY_SCENES = {"raishu": "raishumatsu", "xmas": "christmas"}
+# クリスマスも同じ(12/9の確認で「クリスマスに箱根で泊まれる温泉宿は?」にアイタヨだけが出た)。見出しは質問の言葉に合わせる
+AREA_ONLY_LABEL = {"xmas": "クリスマス(イブ・当日)"}
+# 日付ごとのページ(/草津/2026-12-30/)。「12月30日 草津温泉 空いてる宿」のような、日付をはっきり言う質問に答える
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_PAGE_AHEAD = 21      # 土曜・祝日の前日は、今日から何日先までページにするか
+DATE_PAGE_SEASON = 60     # クリスマス・年末年始・連休の日は、何日先までページにするか
+DATE_PAGE_KEEP = 14       # 過ぎた日付のページは、この日数だけ「終了しました」の案内を残す(検索や共有から来た人のため)
 POPULAR_MIN_REVIEWS = 20   # 条件ページに載らない宿でも、口コミがこの件数以上なら宿ページを作る(update.py も空室を取り続ける)
 ZEN = "zentai"             # 上の宿の「宿全体の空き」を表す、画面に出ない条件
 TABLE_MAX = 25       # カレンダー表に最初から載せる宿の数(残りは「もっと見る」でブラウザ側が表示。ページを軽くするため)
@@ -3297,8 +3304,33 @@ def area_scenes(cfg, today):
         if sc["slug"] in PAGE_SCENES:
             out.append(sc)
         elif sc["slug"] in AREA_ONLY_SCENES:
-            out.append(dict(sc, slug=AREA_ONLY_SCENES[sc["slug"]]))
+            x = dict(sc, slug=AREA_ONLY_SCENES[sc["slug"]])
+            if sc["slug"] in AREA_ONLY_LABEL and sc["dates"]:
+                x["label"] = AREA_ONLY_LABEL[sc["slug"]]
+            out.append(x)
     return out
+
+
+def date_page_days(cfg, today):
+    """日付ごとのページを作る日: 近い土曜・祝日の前日と、クリスマス・年末年始・連休の日(今夜・明日は専用のページがあるので除く)"""
+    holidays = set(cfg.get("holidays", []))
+    out = {today + timedelta(days=i) for i in range(2, DATE_PAGE_AHEAD + 1)
+           if (today + timedelta(days=i)).weekday() == 5 or (today + timedelta(days=i + 1)).isoformat() in holidays}
+    for sc in all_scenes(cfg, today):
+        if sc["slug"] in ("xmas", "nenmatsu", "renkyu", "renkyu2"):
+            out |= {d for d in sc["dates"] if 2 <= (d - today).days <= DATE_PAGE_SEASON}
+    return sorted(out)
+
+
+def date_scene(d):
+    """日付ごとのページの日程(見出しは「12月30日(水)」の形)"""
+    return {"slug": d.isoformat(), "name": jp_day(d), "label": jp_day(d), "dates": [d], "span": md(d) + f"({WD[d.weekday()]})",
+            "note": f"{d.month}月{d.day}日にチェックインする場合の空室です。"}
+
+
+def area_date_pages(cfg, hotels, state, area, today):
+    """そのエリアで、空室を確認できている日付ページの日(確認できていない日はページを作らない)"""
+    return [d for d in date_page_days(cfg, today) if area_day_info(hotels, state, area, d)[0]]
 
 
 def jp_day(d):
@@ -4257,6 +4289,10 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
                      + "".join(f'<a href="../{esc(p["slug"])}/">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
     inner.append('<nav class="chips" aria-label="日程で見る"><b>日程で見る</b>'
                  + "".join(f'<a href="{esc(x["slug"])}/">{esc(alabel)}の{esc(x["name"])}</a>' for x in area_scenes(cfg, today)) + "</nav>")
+    _dps = area_date_pages(cfg, hotels, state, area, today)
+    if _dps:
+        inner.append('<nav class="chips" aria-label="日付で見る"><b>日付で見る</b>'
+                     + "".join(f'<a href="{d.isoformat()}/">{esc(jp_day(d))}</a>' for d in _dps) + "</nav>")
     faq = [(f"{alabel}で今夜泊まれる宿はありますか?", lead)]
     for _bd in sorted(wk_ds, key=lambda x: x.weekday() != 5):
         _c, _ok, _ft = area_day_info(hotels, state, area, _bd)
@@ -4323,6 +4359,19 @@ def special_label(d, holidays):
     return day_label(d, holidays) + (f"・{sp}" if sp else "")
 
 
+def render_date_gone(cfg, area, d, demo):
+    """過ぎた日付のページ(検索や共有から来た人を、エリアのページへ案内する。検索には出さない)"""
+    site = cfg["site"]
+    alabel = cfg["areas"][area]["label"]
+    canonical = f"{site['url'].rstrip('/')}/{area}/{d.isoformat()}/"
+    inner = (f'<div class="hero"><div class="crumb"><a href="../../">{esc(site["name"])}</a> › <a href="../">{esc(alabel)}</a> › {esc(jp_day(d))}</div>'
+             f"<h1>{esc(alabel)}の{esc(jp_day(d))}の空室</h1></div>"
+             f'<section class="card"><p>{esc(jp_day(d))}は過ぎたため、このページの空室の表示は終了しました。</p>'
+             f'<p><a href="../">{esc(alabel)}の今夜・明日・今週末の空室を見る ›</a></p></section>')
+    return shell(cfg, demo, "../../", f"{alabel}の{jp_day(d)}の空室(終了) | {site['name']}", f"{alabel}の{jp_day(d)}の空室ページは終了しました。",
+                 canonical, inner, [], noindex=True)
+
+
 def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     """エリア全体(条件を問わない)の日付ページ(/エリア/年末年始など/)。「熱海で年末年始に泊まれる宿は?」のような質問に答える。
     戻り値: (HTML, 検索に出してよいか)"""
@@ -4386,7 +4435,9 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     feats = [p for p in LIVE if p["area"] == area and not p.get("auto")]
     if feats:
         inner.append(f'<nav class="chips" aria-label="条件で絞り込む"><b>{esc(sc["name"])}を条件で絞り込む</b>'
-                     + "".join(f'<a href="../../{esc(p["slug"])}/{esc(sc["slug"])}/">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
+                     # 条件ごとの日付ページがあるのは PAGE_SCENES の日程だけ。ほか(今夜・明日・来週末・日付ごと)は、条件のページへ案内する
+                     + "".join(f'<a href="../../{esc(p["slug"])}/' + (f'{esc(sc["slug"])}/' if sc["slug"] in PAGE_SCENES else "")
+                               + f'">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
     faq = [(f"{scn}に{alabel}で泊まれる宿はありますか?", lead)]
@@ -5515,6 +5566,22 @@ def main():
             write_page(out_dir, f"{area}/{_sc['slug']}", _html)
             if _ok:
                 paths.append(f"{area}/{_sc['slug']}/")
+        # 日付ごとのページ(空室を確認できている日だけ)。過ぎた日付は「終了しました」の案内を少し残し、そのあと消す
+        _keep = set()
+        for _d in area_date_pages(cfg, hotels, state, area, now.date()):
+            _html, _ok = render_area_scene(cfg, hotels, state, area, date_scene(_d), _asl, now, args.demo)
+            if _ok:
+                write_page(out_dir, f"{area}/{_d.isoformat()}", _html)
+                paths.append(f"{area}/{_d.isoformat()}/")
+                _keep.add(_d.isoformat())
+        for _sub in (out_dir / area).iterdir() if (out_dir / area).is_dir() else []:
+            if not (_sub.is_dir() and DATE_RE.match(_sub.name)) or _sub.name in _keep:
+                continue
+            _age = (now.date() - date.fromisoformat(_sub.name)).days
+            if 0 < _age <= DATE_PAGE_KEEP:
+                write_page(out_dir, f"{area}/{_sub.name}", render_date_gone(cfg, area, date.fromisoformat(_sub.name), args.demo))
+            else:
+                shutil.rmtree(_sub, ignore_errors=True)
     (out_dir / "data").mkdir(parents=True, exist_ok=True)
     (out_dir / DATA_JSON).write_text(json.dumps(data_json(cfg, hotels, state, wl, when_sums, now), ensure_ascii=False, indent=1), encoding="utf-8")
     # どのサイトからでも読めるようにする(Cloudflare Pages の _headers)
