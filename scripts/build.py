@@ -47,6 +47,8 @@ DROPPED_SCENES = ("raishu", "xmas")
 AREA_ONLY_SCENES = {"raishu": "raishumatsu", "xmas": "christmas"}
 # クリスマスも同じ(12/9の確認で「クリスマスに箱根で泊まれる温泉宿は?」にアイタヨだけが出た)。見出しは質問の言葉に合わせる
 AREA_ONLY_LABEL = {"xmas": "クリスマス(イブ・当日)"}
+# クリスマスは、記念日・客室露天風呂の条件ページにも日付ページを作る(「箱根で記念日に泊まれる宿、クリスマスに空いてる?」のような質問向け)
+XMAS_FEATS = ("kinenbi", "roten")
 # 日付ごとのページ(/草津/2026-12-30/)。「12月30日 草津温泉 空いてる宿」のような、日付をはっきり言う質問に答える
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATE_PAGE_AHEAD = 21      # 土曜・祝日の前日は、今日から何日先までページにするか
@@ -3297,6 +3299,16 @@ def page_scenes(cfg, today):
     return [sc for sc in all_scenes(cfg, today) if sc["slug"] in PAGE_SCENES]
 
 
+def xmas_scene(cfg, today):
+    """条件ページ用のクリスマスの日程(URLは /エリア-条件/christmas/。エリア全体のページと同じ名前)"""
+    return next((x for x in area_scenes(cfg, today) if x["slug"] == "christmas"), None)
+
+
+def feature_scene_slugs(feat):
+    """その条件のページに、日付ページがある日程"""
+    return set(PAGE_SCENES) | ({"christmas"} if feat in XMAS_FEATS else set())
+
+
 def area_scenes(cfg, today):
     """エリア全体の日付ページの日程(今夜・明日・今週末・来週末・連休・年末年始)"""
     out = day_scenes(today)
@@ -3642,7 +3654,8 @@ def render_page(cfg, hotels, state, stats, page, now, demo):
         out.append(room_table_html(cfg, feat, flabel, rows, state, _tds, holidays,
                                    (f"{wk.get('label', wk['name'])}({wk['span']})" if wk and set(_tds) == set(wk["dates"]) else "・".join(day_label(x, holidays) for x in _tds))))
         if not page.get("auto"):
-            out.append(chips_html(scene_list, "./"))
+            _xs = xmas_scene(cfg, today) if page["feature"] in XMAS_FEATS else None
+            out.append(chips_html(scene_list + ([_xs] if _xs else []), "./"))
         out.append(share_html(canonical, title))
         out.append(g_html)
         _dl = []
@@ -4388,6 +4401,12 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     scn_t = scene_title_label(sc)
     _on = onsen_name(cfg, area)
     _aon, _anoun = (_on, "宿・ホテル") if _on else (alabel, "温泉宿・ホテル")
+    # 見出しの述語。今夜・明日は「泊まれる」で聞かれることが多い(「今夜泊まれる熱海の温泉宿は?」)ので、その言い方にする
+    _dd = ds[0] if ds else today
+    _wd = f"({_dd.month}月{_dd.day}日・{WD[_dd.weekday()]})"
+    _phr = {"konya": f"今日・今夜{_wd}泊まれる", "ashita": f"明日{_wd}泊まれる"}.get(sc["slug"])
+    _h1 = f"{_aon}で{_phr}{_anoun}" if _phr else f"{_aon}で{scn}に空いている{_anoun}"
+    _tt = f"{_aon}で{_phr}{_anoun}" if _phr else f"{_aon}で{scn_t}に空いている{_anoun}"
     per, union, every, newest, low = [], {}, None, None, None
     for d in ds:
         n_chk, ok, ft = area_day_info(hotels, state, area, d)
@@ -4414,7 +4433,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
         lead = f"{alabel}の{scn}({span})の空室は、いま取得を進めています。取得できしだい、ここに表示します。"
     inner = [hero_banner(thin=True) + f'<div class="hero"><div class="crumb"><a href="../../">{esc(site["name"])}</a> › '
              f'<a href="../">{esc(alabel)}</a> › {esc(sc["name"])}</div>'
-             f"<h1>{esc(_aon)}で{esc(scn)}に空いている{esc(_anoun)}</h1>"
+             f"<h1>{esc(_h1)}</h1>"
              f'<p class="qans" id="qans">{esc(lead)}</p>'
              + (f'<p class="lead">泊まる日 {esc(span)}。{esc(sc["note"])}</p>' if span else "") + "</div>"]
     inner.append(daylist_html(f"{alabel}の{sc['name']} 日ごとの空き",
@@ -4436,7 +4455,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     if feats:
         inner.append(f'<nav class="chips" aria-label="条件で絞り込む"><b>{esc(sc["name"])}を条件で絞り込む</b>'
                      # 条件ごとの日付ページがあるのは PAGE_SCENES の日程だけ。ほか(今夜・明日・来週末・日付ごと)は、条件のページへ案内する
-                     + "".join(f'<a href="../../{esc(p["slug"])}/' + (f'{esc(sc["slug"])}/' if sc["slug"] in PAGE_SCENES else "")
+                     + "".join(f'<a href="../../{esc(p["slug"])}/' + (f'{esc(sc["slug"])}/' if sc["slug"] in feature_scene_slugs(p["feature"]) else "")
                                + f'">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
@@ -4456,7 +4475,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
             break
     inner.append(faq_html(faq))
     ld = [breadcrumb_ld([(site["name"], base + "/"), (alabel, f"{base}/{area}/"), (sc["name"], canonical)]),
-          {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{_aon}で{scn}に空いている{_anoun}", "url": canonical,
+          {"@context": "https://schema.org", "@type": "CollectionPage", "name": _h1, "url": canonical,
            "inLanguage": "ja", "description": lead, "dateModified": (newest or now).isoformat(timespec="seconds"),
            "about": {"@type": "Place", "name": alabel}},
           faq_ld(faq)]
@@ -4464,7 +4483,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     _om = omisoka_day(sc)
     _omn = next((len({h["no"] for _, h in ok}) for d, _, ok, _ in per if d == _om), None) if _om else None
     _omt = f"大晦日{jp_day(_om)}{_omn}軒・期間中" if _omn is not None else ""
-    title = (f"{_aon}で{scn_t}に空いている{_anoun}|{_omt}{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
+    title = (f"{_tt}|{_omt}{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
              + f"【{span}・{md(today)}更新】 | {site['name']}") if per else f"{alabel}の{scn}の空室【{span}】 | {site['name']}"
     desc = lead[:260]
     return shell(cfg, demo, "../../", title, desc, canonical, "".join(inner), ld, noindex=not per), bool(per)
@@ -5492,11 +5511,18 @@ def main():
             print("  (宿の条件ページ: 日付別・テーマ別のページは作りません)")
             continue
         scene_list = page_scenes(cfg, now.date())
+        _xs = xmas_scene(cfg, now.date()) if page["feature"] in XMAS_FEATS else None
+        _nav = scene_list + ([_xs] if _xs else [])   # 日程のリンク(クリスマスのページがある条件は、クリスマスも)
         for sc in scene_list:
-            _sh = render_scene(cfg, page, sc, scene_list, ctx, pstate, pstats, args.demo)
+            _sh = render_scene(cfg, page, sc, _nav, ctx, pstate, pstats, args.demo)
             write_page(out_dir, f"{page['slug']}/{sc['slug']}", _sh)
             if 'content="noindex' not in _sh:
                 paths.append(f"{page['slug']}/{sc['slug']}/")
+        if _xs:
+            _sh = render_scene(cfg, page, _xs, _nav, ctx, pstate, pstats, args.demo)
+            write_page(out_dir, f"{page['slug']}/christmas", _sh)
+            if 'content="noindex' not in _sh:
+                paths.append(f"{page['slug']}/christmas/")
         # テーマ別(高評価・3万円以下など)と、作らなくなった日程のページは消す(古いURLは _redirects で親ページへ)
         for sub in [th["slug"] for th in cfg.get("themes", [])] + list(DROPPED_SCENES):
             shutil.rmtree(out_dir / page["slug"] / sub, ignore_errors=True)

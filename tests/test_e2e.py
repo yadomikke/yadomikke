@@ -242,8 +242,14 @@ with tempfile.TemporaryDirectory() as tmp:
           and f"/hakone/{_dd[0]}/" in sm and f'href="{_dd[0]}/"' in (out / "hakone" / "index.html").read_text(encoding="utf-8"),
           "日付ごとのページ: 見出しは「箱根温泉で12月30日(水)に空いている宿・ホテル|〇軒に空き」。sitemapとエリアページから案内する")
     _xm = out / "hakone" / "christmas" / "index.html"
-    check(_xm.exists() and "クリスマス(イブ・当日)" in _xm.read_text(encoding="utf-8") and not (out / "hakone-roten" / "christmas").exists(),
-          "クリスマスのページは、エリア全体だけ作る(見出しは「クリスマス(イブ・当日)」)")
+    _xr = out / "hakone-roten" / "christmas" / "index.html"
+    _xrt = _xr.read_text(encoding="utf-8") if _xr.exists() else ""
+    check(_xm.exists() and "クリスマス(イブ・当日)" in _xm.read_text(encoding="utf-8")
+          and "クリスマス(イブ・当日)に空いている客室露天風呂付きの宿" in _xrt.split("</title>")[0]
+          and 'href="../../hakone-roten/christmas/"' in _xm.read_text(encoding="utf-8")
+          and 'href="./christmas/"' in (out / "hakone-roten" / "index.html").read_text(encoding="utf-8")
+          and ("/hakone-roten/christmas/" in sm) == ('content="noindex' not in _xrt),
+          "クリスマスのページは、エリア全体と、記念日・客室露天風呂の条件ページに作る(見出しは「クリスマス(イブ・当日)」)。エリアのクリスマスページ・条件ページから案内する")
     _rk = (out / "hakone" / "raishumatsu" / "index.html").read_text(encoding="utf-8") + (out / "hakone" / "konya" / "index.html").read_text(encoding="utf-8")
     check("hakone-roten/raishumatsu/" not in _rk and "hakone-roten/konya/" not in _rk and 'href="../../hakone-roten/"' in _rk,
           "来週末・今夜のページの「条件で絞り込む」は、ない日付ページではなく条件のページへ案内する")
@@ -300,7 +306,8 @@ with tempfile.TemporaryDirectory() as tmp:
           "エリア・条件のページに「日ごとの空き」(1日1行: 空き軒数・最安・安い順の宿名)を文章で載せる")
     _an = (out / "hakone" / "nenmatsu" / "index.html").read_text(encoding="utf-8")
     _ak = (out / "hakone" / "konya" / "index.html").read_text(encoding="utf-8")
-    check("箱根温泉で今夜(" in _ak and "月" in _ak.split("</title>")[0] and "/hakone/konya/" in sm and 'href="konya/"' in ar
+    check(re.search(r"<title>箱根温泉で今日・今夜\(\d+月\d+日・.\)泊まれる宿・ホテル", _ak) is not None
+          and re.search(r"<title>箱根温泉で明日\(\d+月\d+日・.\)泊まれる宿・ホテル", (out / "hakone" / "ashita" / "index.html").read_text(encoding="utf-8")) is not None and "/hakone/konya/" in sm and 'href="konya/"' in ar
           and (out / "hakone" / "renkyu2" / "index.html").exists(),
           "エリアごとの「今夜」「明日」のページ(見出しに日付)と、「その次の連休」のページを作る。見出しは「〇〇温泉」")
     check("箱根温泉で年末年始(大晦日・お正月)に空いている宿・ホテル" in _an and 'id="daylist"' in _an and "/hakone/nenmatsu/" in sm
