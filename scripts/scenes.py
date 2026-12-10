@@ -146,8 +146,16 @@ def area_days(cfg, area_key):
     return int(a.get("days_ahead") or cfg.get("search", {}).get("days_ahead", 31))
 
 
+REST_EVE_AHEAD = 42   # 土曜日・祝日の前日(次の日が休みの夜)は、何日先まで空室を取って日付ページにするか
+
+
+def is_rest_eve(d, holidays):
+    """次の日が休みになる夜(土曜日・祝日の前日)。温泉宿が混み、日付で聞かれやすい日"""
+    return d.weekday() == 5 or (d + timedelta(days=1)).isoformat() in set(holidays)
+
+
 def extra_dates(cfg, today, area_key=None):
-    """通常の取得範囲(days_ahead)の外にある、日付別ページ用の日付"""
+    """通常の取得範囲(days_ahead)の外にある、日付別ページ用の日付(年末年始などの日程と、6週間先までの土曜日・祝日の前日)"""
     s = cfg.get("search", {})
     main_n = area_days(cfg, area_key) if area_key else int(s.get("days_ahead", 31))
     horizon = int(s.get("scene_days_ahead", 150))
@@ -157,4 +165,6 @@ def extra_dates(cfg, today, area_key=None):
             off = (d - today).days
             if main_n <= off <= horizon:
                 out.add(d)
+    hol = cfg.get("holidays", [])
+    out |= {today + timedelta(days=o) for o in range(main_n, min(REST_EVE_AHEAD, horizon) + 1) if is_rest_eve(today + timedelta(days=o), hol)}
     return sorted(out)

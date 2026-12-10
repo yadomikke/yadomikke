@@ -24,7 +24,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scenes import all_scenes, holiday_blocks, area_days  # noqa: E402
+from scenes import all_scenes, holiday_blocks, area_days, is_rest_eve, REST_EVE_AHEAD  # noqa: E402
 import hotelfeat  # noqa: E402
 import areastat  # noqa: E402
 
@@ -51,7 +51,7 @@ AREA_ONLY_LABEL = {"xmas": "クリスマス(イブ・当日)"}
 XMAS_FEATS = ("kinenbi", "roten")
 # 日付ごとのページ(/草津/2026-12-30/)。「12月30日 草津温泉 空いてる宿」のような、日付をはっきり言う質問に答える
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-DATE_PAGE_AHEAD = 21      # 土曜・祝日の前日は、今日から何日先までページにするか
+DATE_PAGE_AHEAD = REST_EVE_AHEAD   # 土曜・祝日の前日は、今日から何日先までページにするか(ChatGPTが日付ページを使うのは1か月半先までのため)
 DATE_PAGE_SEASON = 60     # クリスマス・年末年始・連休の日は、何日先までページにするか
 DATE_PAGE_KEEP = 14       # 過ぎた日付のページは、この日数だけ「終了しました」の案内を残す(検索や共有から来た人のため)
 POPULAR_MIN_REVIEWS = 20   # 条件ページに載らない宿でも、口コミがこの件数以上なら宿ページを作る(update.py も空室を取り続ける)
@@ -3326,8 +3326,7 @@ def area_scenes(cfg, today):
 def date_page_days(cfg, today):
     """日付ごとのページを作る日: 近い土曜・祝日の前日と、クリスマス・年末年始・連休の日(今夜・明日は専用のページがあるので除く)"""
     holidays = set(cfg.get("holidays", []))
-    out = {today + timedelta(days=i) for i in range(2, DATE_PAGE_AHEAD + 1)
-           if (today + timedelta(days=i)).weekday() == 5 or (today + timedelta(days=i + 1)).isoformat() in holidays}
+    out = {today + timedelta(days=i) for i in range(2, DATE_PAGE_AHEAD + 1) if is_rest_eve(today + timedelta(days=i), holidays)}
     for sc in all_scenes(cfg, today):
         if sc["slug"] in ("xmas", "nenmatsu", "renkyu", "renkyu2"):
             out |= {d for d in sc["dates"] if 2 <= (d - today).days <= DATE_PAGE_SEASON}
