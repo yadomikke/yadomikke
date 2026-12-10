@@ -22,7 +22,13 @@ API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
 DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
-SCENE_ORDER = ["nenmatsu", "raishumatsu", "christmas", "renkyu", "renkyu2", "shumatsu", "konya", "ashita", "xmas"]
+# 日程のページを送る順番(近い行事から)。2週間以内の日付ページ(/箱根/2026-12-19/)は、これより先に送る
+SCENE_ORDER = ["christmas", "nenmatsu", "raishumatsu", "shumatsu", "renkyu", "renkyu2", "konya", "ashita", "xmas"]
+NEAR_DAYS = 14      # 何日先までの日付ページを最優先で送るか(日付が過ぎてから登録されても役に立たないため)
+NEAR_MIN = 3        # これより近い日付のページは送らない(Bing に登録されるまでに日付が過ぎてしまうため)
+# 見出しを変えた日。これより前に送った日程のページは、新しい見出しを読み直してもらうため、1回だけ送り直す
+TITLE_CHANGED = "2026-12-09"
+RESEND_SHARE = 20   # 1日の送信枠のうち、送り直しに使う数(残りは、まだ送っていないページ)
 LOW = {"privacy", "stats", "report", "souba", "ugoki"}
 
 
@@ -35,8 +41,14 @@ def is_hotel(url, base):
     return url[len(base):].startswith("/hotel/")
 
 
-def rank(url, base):
-    """先に送るほど小さい: トップ・日程別 → エリア・条件ごとの日付ページ → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
+def page_date(url, base):
+    """日付ページ(/箱根/2026-12-19/)の日付(それ以外は None)"""
+    tail = url[len(base):].strip("/").split("/")[-1]
+    return tail if depth(url, base) == 2 and re.match(r"^\d{4}-\d{2}-\d{2}$", tail) else None
+
+
+def rank(url, base, today=None):
+    """先に送るほど小さい: トップ・日程別 → 2週間以内の日付ページ(クリスマス・来週末を含む。近い日から) → エリア・条件ごとの日付ページ → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
     rel = url[len(base):].strip("/")
     head = rel.split("/")[0] if rel else ""
     if is_hotel(url, base):
@@ -45,8 +57,18 @@ def rank(url, base):
         return (3, depth(url, base))
     if head in DATE_HUBS and depth(url, base) <= 1:
         return (0, 0)
-    # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る(年末年始を最優先)
     tail = rel.split("/")[-1] if rel else ""
+    # 2週間以内の日付ページは、日程別のページより先に送る(近い日付から)
+    pd = page_date(url, base)
+    if pd and today and (date.fromisoformat(pd) - date.fromisoformat(today)).days <= NEAR_DAYS:
+        return (0, 0.5, pd)
+    # クリスマス・来週末のページは、その日付の日付ページと同じ順番で送る(クリスマスは12/23の日付ページの前)
+    if depth(url, base) == 2 and today and tail in ("christmas", "raishumatsu"):
+        t = date.fromisoformat(today)
+        key = (f"{t.year}-12-22" if tail == "christmas" else (t + timedelta(days=(5 - t.weekday()) % 7 + 7)).isoformat())
+        if (date.fromisoformat(key) - t).days <= NEAR_DAYS:
+            return (0, 0.5, key)
+    # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る
     if depth(url, base) == 2 and tail in SCENE_ORDER:
         return (0, 1 + SCENE_ORDER.index(tail))
     # エリアの日付ごとのページ(/草津/2026-12-30/)は、日程別のページの次に送る(近い日付から)
@@ -59,9 +81,15 @@ def pick_urls(urls, sent, today, base, limit):
     """送るURLを選ぶ。sent は {URL: 最後に送った日(YYYY-MM-DD)}"""
     if limit <= 0:
         return []
+    # 日付が過ぎた日付ページは送らない
+    urls = [u for u in urls if not (page_date(u, base) and (date.fromisoformat(page_date(u, base)) - date.fromisoformat(today)).days < NEAR_MIN)]
     new = [u for u in urls if u not in sent]
-    # 新しいページ: トップ・日程別 → エリア → エリア×条件 → 説明のページ → 宿のページ
-    new.sort(key=lambda u: rank(u, base))
+    # 新しいページ: トップ・近い日付 → 日程別 → エリア → エリア×条件 → 説明のページ → 宿のページ
+    new.sort(key=lambda u: rank(u, base, today))
+    # 見出しを変える前に送った日程のページ(/箱根/今週末/、/箱根-露天/年末年始/ など)は、1日 RESEND_SHARE 件まで送り直す
+    tail = lambda u: u[len(base):].strip("/").split("/")[-1]
+    redo = sorted([u for u in urls if u in sent and sent[u] < TITLE_CHANGED and depth(u, base) == 2 and tail(u) in SCENE_ORDER],
+                  key=lambda u: rank(u, base, today))[:min(RESEND_SHARE, limit // 5)]
     old = []
     for u in urls:
         if u in sent and depth(u, base) <= 1 and not is_hotel(u, base):
@@ -71,7 +99,7 @@ def pick_urls(urls, sent, today, base, limit):
                 age = RESEND_DAYS
             if age >= RESEND_DAYS:
                 old.append(u)
-    return (new + old)[:limit]
+    return (redo + new + old)[:limit] if redo else (new + old)[:limit]
 
 
 def call(method, key, body=None, query=None):

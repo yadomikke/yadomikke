@@ -134,6 +134,15 @@ _p = bs.pick_urls(_urls, _sent, "2026-12-01", _B, 10)
 check(_p == [_B + "/hakone-roten/shumatsu/", _B + "/hakone-roten/", _B + "/hotel/1/", _B + "/"]
       and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 2) == _p[:2] and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 0) == [],
       "Bing: まだ送っていないページを、日付ページ(年末年始・連休・今週末)→浅い順で送り、宿のページは後回し。大事なページは7日ごとに送り直す。1日の上限まで")
+_u2 = [_B + "/hakone/renkyu2/", _B + "/hakone/2027-01-30/", _B + "/hakone/christmas/", _B + "/hakone/2026-12-19/",
+       _B + "/hakone/2026-12-12/", _B + "/hakone/2026-12-05/", _B + "/hakone-roten/nenmatsu/", _B + "/hakone/"]
+_u2 += [_B + "/hakone/2026-12-24/", _B + "/hakone/raishumatsu/"]
+_p2 = bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-03", _B + "/hakone/": "2026-12-08"}, "2026-12-11", _B, 100)
+check(_p2 == [_B + "/hakone-roten/nenmatsu/", _B + "/hakone/2026-12-19/", _B + "/hakone/raishumatsu/", _B + "/hakone/christmas/",
+              _B + "/hakone/2026-12-24/", _B + "/hakone/renkyu2/", _B + "/hakone/2027-01-30/"],
+      "Bing: 3〜14日先の日付ページ(来週末・クリスマスを含む)を近い日から最優先で送り、次に連休→先の日付。近すぎる日付・過ぎた日付は送らない。見出しを変える前に送った日程のページは1回だけ送り直す")
+check(bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-09"}, "2026-12-11", _B, 100)[0] == _B + "/hakone/2026-12-19/",
+      "Bing: 見出しを変えたあとに送ったページは、送り直さない")
 
 
 def _bad_open(req, timeout=30):
