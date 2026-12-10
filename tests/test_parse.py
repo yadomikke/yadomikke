@@ -139,16 +139,16 @@ _u2 = [_B + "/hakone/renkyu2/", _B + "/hakone/2027-01-30/", _B + "/hakone/christ
 _u2 += [_B + "/hakone/2026-12-24/", _B + "/hakone/raishumatsu/"]
 _p2 = bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-03", _B + "/hakone/": "2026-12-08"}, "2026-12-11", _B, 100)
 check(_p2 == [_B + "/hakone-roten/nenmatsu/", _B + "/hakone/2026-12-19/", _B + "/hakone/raishumatsu/", _B + "/hakone/christmas/",
-              _B + "/hakone/2026-12-24/", _B + "/hakone/renkyu2/", _B + "/hakone/2027-01-30/"],
-      "Bing: 3〜14日先の日付ページ(来週末・クリスマスを含む)を近い日から最優先で送り、次に連休→先の日付。近すぎる日付・過ぎた日付は送らない。見出しを変える前に送った日程のページは1回だけ送り直す")
+              _B + "/hakone/2026-12-24/", _B + "/hakone/2027-01-30/", _B + "/hakone/renkyu2/"],
+      "Bing: 土曜日・祝日の前日などの日付ページ(来週末・クリスマスを含む)は、先の日付でも近い日から最優先で送り、次に連休などの日程ページ。近すぎる日付・過ぎた日付は送らない。見出しを変える前に送った日程のページは1回だけ送り直す")
 check(bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-09"}, "2026-12-11", _B, 100)[0] == _B + "/hakone/2026-12-19/",
       "Bing: 見出しを変えたあとに送ったページは、送り直さない")
 _u3 = [_B + "/hakone/2026-12-23/", _B + "/hakone/2026-12-25/", _B + "/hakone/2026-12-26/", _B + "/hakone/2026-12-24/",
        _B + "/hakone/2027-01-21/", _B + "/hakone/2027-01-16/", _B + "/hakone/2027-01-10/"]
 check(bs.pick_urls(_u3, {}, "2026-12-14", _B, 100, ["2027-01-11"])
-      == [_B + "/hakone/2026-12-24/", _B + "/hakone/2026-12-26/", _B + "/hakone/2026-12-23/", _B + "/hakone/2026-12-25/",
-          _B + "/hakone/2027-01-10/", _B + "/hakone/2027-01-16/", _B + "/hakone/2027-01-21/"],
-      "Bing: 日付ページは、泊まる人が多い日(土曜日・祝日の前日・イブ・大晦日)を先に、平日はあとに送る(2週間以内も、それより先も)")
+      == [_B + "/hakone/2026-12-24/", _B + "/hakone/2026-12-26/", _B + "/hakone/2027-01-10/", _B + "/hakone/2027-01-16/",
+          _B + "/hakone/2026-12-23/", _B + "/hakone/2026-12-25/", _B + "/hakone/2027-01-21/"],
+      "Bing: 泊まる人が多い日(土曜日・祝日の前日・イブ・大晦日)の日付ページは、先の日付でもすべて先に送り、平日はそのあと(2週間以内→それより先)")
 import scenes as _sc  # noqa: E402
 _ex = _sc.extra_dates({"search": {"days_ahead": 21}, "holidays": ["2027-01-11", "2027-02-11"], "areas": {}}, date(2026, 12, 14))
 check(date(2027, 1, 23) in _ex and date(2027, 2, 10) not in _ex and date(2027, 1, 22) not in _ex and date(2027, 1, 10) in _ex,

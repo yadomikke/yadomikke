@@ -24,10 +24,9 @@ API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
 DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
-# 日程のページを送る順番(近い行事から)。2週間以内の日付ページ(/箱根/2026-12-19/)は、これより先に送る
+# 日程のページを送る順番(近い行事から)。土曜日・祝日の前日などの日付ページと、2週間以内の平日の日付ページは、これより先に送る
 SCENE_ORDER = ["christmas", "nenmatsu", "raishumatsu", "shumatsu", "renkyu", "renkyu2", "konya", "ashita", "xmas"]
-NEAR_DAYS = 14      # 何日先までの日付ページを最優先で送るか(日付が過ぎてから登録されても役に立たないため)
-BUSY_NEAR_DAYS = 21  # 泊まる人が多い日(土曜日・祝日の前日など)は、3週間先までを最優先にする(平日は2週間先まで)
+NEAR_DAYS = 14      # 平日の日付ページは、何日先までを日程別のページより先に送るか(土曜日・祝日の前日などは、先の日付でも最優先)
 NEAR_MIN = 3        # これより近い日付のページは送らない(Bing に登録されるまでに日付が過ぎてしまうため)
 # 見出しを変えた日。これより前に送った日程のページは、新しい見出しを読み直してもらうため、1回だけ送り直す
 TITLE_CHANGED = "2026-12-09"
@@ -59,7 +58,8 @@ def busy(pd, holidays):
 
 
 def rank(url, base, today=None, holidays=()):
-    """先に送るほど小さい: トップ・日程別 → 2週間以内の日付ページ(クリスマス・来週末を含む。近い日から) → エリア・条件ごとの日付ページ → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
+    """先に送るほど小さい: トップ・日程別 → 土曜日・祝日の前日などの日付ページ(クリスマス・来週末を含む。先の日付も。近い日から)
+    → 2週間以内の平日の日付ページ → エリア・条件ごとの日付ページ → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
     rel = url[len(base):].strip("/")
     head = rel.split("/")[0] if rel else ""
     if is_hotel(url, base):
@@ -72,15 +72,15 @@ def rank(url, base, today=None, holidays=()):
     # 2週間以内の日付ページは、日程別のページより先に送る(泊まる人が多い日 → 近い日付の順)
     pd = page_date(url, base)
     if pd and today:
+        # 泊まる人が多い日(土曜日・祝日の前日など)の日付ページは、先の日付でも最優先(近い日から)。平日は2週間先までをその次に
         ahead, bz = (date.fromisoformat(pd) - date.fromisoformat(today)).days, busy(pd, holidays)
-        if ahead <= (BUSY_NEAR_DAYS if bz == 0 else NEAR_DAYS):
+        if bz == 0 or ahead <= NEAR_DAYS:
             return (0, 0.5, bz, pd)
     # クリスマス・来週末のページは、その日付の日付ページと同じ順番で送る(クリスマスは12/23の日付ページの前)
     if depth(url, base) == 2 and today and tail in ("christmas", "raishumatsu"):
         t = date.fromisoformat(today)
         key = (f"{t.year}-12-22" if tail == "christmas" else (t + timedelta(days=(5 - t.weekday()) % 7 + 7)).isoformat())
-        if (date.fromisoformat(key) - t).days <= BUSY_NEAR_DAYS:
-            return (0, 0.5, 0, key)
+        return (0, 0.5, 0, key)
     # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る
     if depth(url, base) == 2 and tail in SCENE_ORDER:
         return (0, 1 + SCENE_ORDER.index(tail))
