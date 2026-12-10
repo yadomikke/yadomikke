@@ -663,6 +663,8 @@ def prune_stats(stats, today):
     stats["daily"] = {k: v for k, v in stats["daily"].items() if k >= cut}
     if "area_daily" in stats:
         stats["area_daily"] = {k: v for k, v in stats["area_daily"].items() if k >= cut}
+    if "night_daily" in stats:
+        stats["night_daily"] = {k: v for k, v in stats["night_daily"].items() if k >= cut}
 
 
 def main():
@@ -834,6 +836,7 @@ def main():
         prune_changes(state, now(), today)
         # その日のエリアごとのまとめ(月別レポートの材料)。同じ日のうちは、最後の更新の値で上書きする
         stats.setdefault("area_daily", {})[today.isoformat()] = areastat.snapshot(cfg, hotels, state, today)
+        stats.setdefault("night_daily", {})[today.isoformat()] = areastat.night_snapshot(cfg, hotels, state, today)
         state["updated"] = now().isoformat(timespec="seconds")
         save_json(data_dir / "state.json", state)
         if done:

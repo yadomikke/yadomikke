@@ -1284,7 +1284,7 @@ def campaign_html(cfg, now=None):
 
 def footer_html(cfg, root="../"):
     return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">ヤドミッケとは</a> ・ <a href="{root}guide/">使い方</a> ・ <a href="{root}column/">空室データでわかること</a> ・ <a href="{root}about/#method">データの取得方法と注意点</a> ・ '
-            f'<a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
+            f'<a href="{root}shisu/">空室指数</a> ・ <a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
             f'© {esc(cfg["site"]["name"])}<br>'
             "<b>【PR】当サイトは広告(アフィリエイト)を含みます。</b><br>"
             "当サイトは楽天トラベルのアフィリエイトプログラムに参加しており、掲載リンクから予約が行われると運営者に報酬が発生する場合があります。<br>"
@@ -2777,6 +2777,7 @@ def llms_txt(cfg, digests, snaps_ok, now, wl=()):
         lines += ["", "## エリアごとのページ(条件を問わない空きと料金相場)", ""]
         lines += [f"- [{a['label']}の宿の空室]({base}/{k}/): 今夜・明日・今週末などの空き数、曜日別の料金相場" for k, a in cfg["areas"].items()]
         lines += ["", "## 料金と月別レポート", "",
+                  f"- [温泉宿の空室指数(ヤドミッケ空室指数)]({base}/shisu/): 全国の温泉宿のうち、明日・今週末・来週末・大晦日などの夜に空きがある宿の割合(%)。毎日更新。出典を書けば引用可",
                   f"- [温泉地の宿の料金相場]({base}/souba/): エリア・曜日別の最安値の中央値",
                   f"- [温泉地の空室レポート(月別)]({base}/report/): 毎日の観測を月ごとにまとめたレポート",
                   "", "## 機械向けのデータ", "",
@@ -4384,7 +4385,22 @@ def render_date_gone(cfg, area, d, demo):
                  canonical, inner, [], noindex=True)
 
 
-def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
+def scene_key_day(sc, holidays=()):
+    """見込み(いつ埋まりそうか)を出す夜: 年末年始は大晦日、週末は土曜日、クリスマスはイブ、連休は初日、日付ページはその日"""
+    ds = sc["dates"]
+    if not ds or sc["slug"] in ("konya", "ashita"):
+        return None
+    if sc["slug"] == "nenmatsu":
+        return omisoka_day(sc) or ds[0]
+    if sc["slug"] in ("shumatsu", "raishumatsu"):
+        return next((d for d in ds if d.weekday() == 5), ds[0])
+    if sc["slug"] == "christmas":
+        return next((d for d in ds if (d.month, d.day) == (12, 24)), ds[0])
+    # 連休は、最初の「次の日が休みの夜」(金曜の夜からの日程でも、土曜日を見る)
+    return next((d for d in ds if is_rest_eve(d, holidays)), ds[0])
+
+
+def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats=None):
     """エリア全体(条件を問わない)の日付ページ(/エリア/年末年始など/)。「熱海で年末年始に泊まれる宿は?」のような質問に答える。
     戻り値: (HTML, 検索に出してよいか)"""
     site = cfg["site"]
@@ -4430,10 +4446,17 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
                 + (f"(最安{yen_full(low)}〜)" if low else "") + f"です({cond_text(cfg)}・条件を問わない数)。")
     else:
         lead = f"{alabel}の{scn}({span})の空室は、いま取得を進めています。取得できしだい、ここに表示します。"
+    # いつ埋まりそうか(当サイトの観測から): 今空いている宿のうち、その夜まで空いたまま残る見込み
+    _kd = scene_key_day(sc, holidays) if per else None
+    _kp = keep_pct(fill_hazard(stats or {}, area), (_kd - today).days) if _kd and (_kd - today).days >= 2 else None
+    _kn = next((len(ok) for d, _, ok, _ in per if d == _kd), None) if _kp else None
+    _keep_txt = (f"📊 {alabel}で{special_label(_kd, holidays)}に空いている宿({_kn}軒)のうち、当日まで空いたまま残るのは約{_kp}%の見込みです"
+                 f"(当サイトの観測から計算)。{keep_advice(_kp)}") if _kp and _kn else ""
     inner = [hero_banner(thin=True) + f'<div class="hero"><div class="crumb"><a href="../../">{esc(site["name"])}</a> › '
              f'<a href="../">{esc(alabel)}</a> › {esc(sc["name"])}</div>'
              f"<h1>{esc(_h1)}</h1>"
              f'<p class="qans" id="qans">{esc(lead)}</p>'
+             + (f'<p class="rkeep">{esc(_keep_txt)}</p>' if _keep_txt else "")
              + (f'<p class="lead">泊まる日 {esc(span)}。{esc(sc["note"])}</p>' if span else "") + "</div>"]
     inner.append(daylist_html(f"{alabel}の{sc['name']} 日ごとの空き",
                               [(d, n, [(p, h["name"]) for p, h in ok]) for d, n, ok, _ in per], holidays,
@@ -4459,6 +4482,8 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
     faq = [(f"{scn}に{alabel}で泊まれる宿はありますか?", lead)]
+    if _keep_txt:
+        faq.append((f"{alabel}の{special_label(_kd, holidays)}は、いつ埋まりそうですか?", _keep_txt.replace("📊 ", "")))
     for d, n_chk, ok, ft in per:
         okp = [(p, h) for p, h in ok if p]
         a = (f"{special_label(d, holidays)}は、{alabel}で空きを確認できた宿が{len(ok)}軒(確認{n_chk}軒中)"
@@ -4486,6 +4511,148 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo):
              + f"【{span}・{md(today)}更新】 | {site['name']}") if per else f"{alabel}の{scn}の空室【{span}】 | {site['name']}"
     desc = lead[:260]
     return shell(cfg, demo, "../../", title, desc, canonical, "".join(inner), ld, noindex=not per), bool(per)
+
+
+# ---- ヤドミッケ空室指数(/shisu/) -------------------------------------------
+SHISU_SLUG = "shisu"
+SHISU_NAME = "ヤドミッケ空室指数"
+SHISU_COVER = 0.8   # 確認できた宿がこの割合に満たない夜は、指数を出さない(取得が進んでいない夜は低く見えて誤解されるため)
+
+
+def shisu_nights(cfg, today):
+    """指数を出す夜: 明日・今週末・来週末・クリスマスイブ・大晦日・元日・次の連休の初日(今夜は遅い時間の取得で低く出やすいので除く)"""
+    sat = areastat.next_saturday(today)
+    if sat == today:
+        sat = today + timedelta(days=7)
+    out = [("ashita", "明日", today + timedelta(days=1)), ("shumatsu", "今週末", sat), ("raishumatsu", "来週末", sat + timedelta(days=7))]
+    y = today.year if today <= date(today.year, 12, 24) else today.year + 1
+    out.append(("xmas", "クリスマスイブ", date(y, 12, 24)))
+    y = today.year if not (today.month == 1 and today.day <= 1) else today.year - 1
+    out += [("omisoka", "大晦日", date(y, 12, 31)), ("ganjitsu", "元日", date(y + 1, 1, 1))]
+    for sc in all_scenes(cfg, today):
+        if sc["slug"] in ("renkyu", "renkyu2") and sc["dates"]:
+            _hol = cfg.get("holidays", [])
+            out.append((sc["slug"], sc.get("label", sc["name"]).split("(")[0] + "の初日",
+                        next((d for d in sc["dates"] if is_rest_eve(d, _hol)), sc["dates"][0])))
+    seen, res = set(), []
+    for k, lb, d in out:
+        if d > today and (d - today).days <= 60 and d not in seen:
+            seen.add(d)
+            res.append((k, lb, d))
+    return sorted(res, key=lambda x: x[2])
+
+
+def shisu_calc(cfg, hotels, state, stats, today):
+    """夜ごとの全国の指数。[{key, label, date, chk, vac, pct, prev(先週の同じ夜の指数 or None)}](確認が足りない夜は除く)"""
+    total = sum(len(areastat.area_nos(hotels, a)) for a in cfg["areas"])
+    prev_obs = (stats or {}).get("night_daily", {}).get((today - timedelta(days=7)).isoformat(), {})
+    out = []
+    for k, lb, d in shisu_nights(cfg, today):
+        chk = vac = 0
+        for a in cfg["areas"]:
+            c, v = areastat.count(hotels, state, a, [d])
+            chk, vac = chk + c, vac + v
+        if not total or chk < total * SHISU_COVER:
+            continue
+        pc = sum(x.get(d.isoformat(), [0, 0])[0] for x in prev_obs.values())
+        pv = sum(x.get(d.isoformat(), [0, 0])[1] for x in prev_obs.values())
+        out.append({"key": k, "label": lb, "date": d, "chk": chk, "vac": vac, "pct": round(vac / chk * 100),
+                    "prev": round(pv / pc * 100) if pc >= total * SHISU_COVER else None})
+    return out
+
+
+def shisu_trend(stats):
+    """土曜日ごとの指数の推移(6日前・3日前・前日の観測)。[(土曜日, {6: %, 3: %, 1: %})] 新しい順"""
+    ad = (stats or {}).get("area_daily", {})
+    by = {}
+    for k, v in ad.items():
+        od = date.fromisoformat(k)
+        sat = areastat.next_saturday(od)
+        lead = (sat - od).days
+        if lead not in (6, 3, 1):
+            continue
+        c = sum(x["s"][0] for x in v.values() if x.get("s"))
+        n = sum(x["s"][1] for x in v.values() if x.get("s"))
+        if c:
+            by.setdefault(sat, {})[lead] = round(n / c * 100)
+    return sorted(by.items(), reverse=True)
+
+
+def shisu_bar(p):
+    return (f'<span class="sbar" style="display:inline-block;height:.6em;width:{max(1, p)}px;max-width:100%;background:currentColor;opacity:.35;'
+            f'vertical-align:middle;margin-left:.4em;border-radius:2px" aria-hidden="true"></span>' if p is not None else "")
+
+
+def render_shisu(cfg, hotels, state, stats, now, demo):
+    site = cfg["site"]
+    base = site["url"].rstrip("/")
+    canonical = f"{base}/{SHISU_SLUG}/"
+    today = now.date()
+    holidays = set(cfg.get("holidays", []))
+    nights = shisu_calc(cfg, hotels, state, stats, today)
+    n_area = len(cfg["areas"])
+    newest = max([x for x in (parse_dt(v) for f in state.get("fetched_by", {}).values() for v in f.values()) if x], default=None)
+    defin = (f"{SHISU_NAME}は、全国{n_area}温泉地・楽天トラベル掲載の温泉宿のうち、その夜に1部屋でも空きがある宿の割合(%)です"
+             f"({cond_text(cfg)}・取得時点)。数字が小さいほど混んでいます。")
+    if nights:
+        lead = (f"{md(today)}時点の{SHISU_NAME}は、" + "、".join(f"{x['label']}({jp_day(x['date'])}){x['pct']}%" for x in nights) + "です。")
+    else:
+        lead = "空室指数は、空室の取得が進みしだい表示します。"
+    inner = [hero_banner(thin=True) + f'<div class="hero"><div class="crumb"><a href="../">{esc(site["name"])}</a> › {SHISU_NAME}</div>'
+             f"<h1>温泉宿の空室指数({SHISU_NAME})</h1>"
+             f'<p class="qans" id="qans">{esc(lead)}</p>'
+             f'<p class="lead">{esc(defin)} 毎日自動で更新します。</p></div>']
+    if nights:
+        rows = "".join(f"<tr><th>{esc(x['label'])}<br><small>{esc(day_label(x['date'], holidays))}</small></th>"
+                       f"<td><b>{x['pct']}%</b>{shisu_bar(x['pct'])}</td><td>{x['vac']:,}軒 / {x['chk']:,}軒</td>"
+                       f"<td>{(str(x['prev']) + '%') if x['prev'] is not None else '—'}</td></tr>" for x in nights)
+        inner.append(f'<section class="card"><h2>夜ごとの空室指数({md(today)}時点)</h2><div class="scroll"><table class="stat"><thead><tr>'
+                     "<th>泊まる夜</th><th>空室指数</th><th>空きのある宿 / 確認できた宿</th><th>1週間前の指数</th></tr></thead>"
+                     f"<tbody>{rows}</tbody></table></div><p class='legend'>確認できた宿が全体の{int(SHISU_COVER * 100)}%に満たない夜は載せていません。"
+                     "1週間前の指数は、同じ夜について1週間前に観測した値です(記録がない夜は「—」)。</p></section>")
+        main = next((x for x in nights if x["key"] == "shumatsu"), nights[0])
+        ar = []
+        for a in cfg["areas"]:
+            c, v = areastat.count(hotels, state, a, [main["date"]])
+            if c >= 10:
+                ar.append((v / c, a, v, c))
+        ar.sort(reverse=True)
+        if len(ar) >= 10:
+            _sub = "shumatsu/" if main["key"] == "shumatsu" else ""   # 今週末のページ(どの温泉地にもある)へ
+
+            def _li(t):
+                return "".join(f'<li><a href="../{esc(a)}/{_sub}">{esc(cfg["areas"][a]["label"])}</a> {round(r * 100)}%'
+                               f"<small>({v}軒 / {c}軒)</small></li>" for r, a, v, c in t)
+            inner.append(f'<section class="card"><h2>{esc(main["label"])}({esc(jp_day(main["date"]))})の温泉地別の空室指数</h2>'
+                         f"<h3>空きが多い温泉地</h3><ol>{_li(ar[:10])}</ol><h3>空きが少ない温泉地</h3><ol>{_li(ar[::-1][:10])}</ol></section>")
+    tr = [(sat, v) for sat, v in shisu_trend(stats) if sat <= today + timedelta(days=7)][:10]
+    if tr:
+        rows = "".join(f"<tr><th>{esc(jp_day(sat))}</th>" + "".join(f"<td>{(str(v[k]) + '%') if k in v else '—'}{shisu_bar(v.get(k))}</td>" for k in (6, 3, 1))
+                       + "</tr>" for sat, v in tr)
+        inner.append('<section class="card"><h2>土曜日の空室指数の推移</h2><div class="scroll"><table class="stat"><thead><tr>'
+                     "<th>土曜日</th><th>6日前(日曜)</th><th>3日前(水曜)</th><th>前日(金曜)</th></tr></thead>"
+                     f"<tbody>{rows}</tbody></table></div><p class='legend'>その週の土曜日について、6日前・3日前・前日に観測した指数です。土曜日の宿は、直前の数日で一気に埋まります。</p></section>")
+    cite = f"出典:{SHISU_NAME}(楽天トラベルの空室データをもとに集計) {canonical} ・{md(today)}時点"
+    inner.append(f'<section class="card"><h2>指数の計算方法と引用</h2><p>{esc(defin)}</p>'
+                 f"<p>対象: 全国{n_area}温泉地の、楽天トラベルに掲載されている温泉宿。空室は楽天トラベルの空室検索APIから自動で取得しています(リアルタイムではありません)。</p>"
+                 f'<p>この指数は、出典を書いていただければ自由に引用できます。例:</p><p class="cite"><code>{esc(cite)}</code></p></section>')
+    faq = [("温泉宿の空室指数とは何ですか?", defin)]
+    for x in nights:
+        faq.append((f"{x['label']}({jp_day(x['date'])})の温泉宿は、どれくらい空いていますか?",
+                    f"{md(today)}時点で、全国{n_area}温泉地の温泉宿のうち{x['pct']}%({x['vac']:,}軒 / 確認{x['chk']:,}軒)に空きがあります({SHISU_NAME})。"
+                    + (f"1週間前は{x['prev']}%でした。" if x["prev"] is not None else "")))
+    inner.append(faq_html(faq))
+    ld = [breadcrumb_ld([(site["name"], base + "/"), (SHISU_NAME, canonical)]),
+          {"@context": "https://schema.org", "@type": "Dataset", "name": f"温泉宿の空室指数({SHISU_NAME})", "url": canonical,
+           "description": defin + " " + lead, "inLanguage": "ja", "dateModified": (newest or now).isoformat(timespec="seconds"),
+           "creator": {"@type": "Organization", "name": site["name"], "url": base + "/"}, "isBasedOn": "https://travel.rakuten.co.jp/",
+           "variableMeasured": ["空きのある宿の割合(%)", "泊まる夜"],
+           "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base}/{DATA_JSON}"}]},
+          faq_ld(faq)]
+    tt = "・".join(f"{x['label']}{jp_day(x['date'])}は全国{x['pct']}%" for x in
+                  ([y for y in nights if y["key"] in ("shumatsu", "omisoka")] or nights)[:2])
+    title = (f"温泉宿の空室指数|{tt}【{md(today)}更新・ヤドミッケ調べ】 | {site['name']}" if nights else f"温泉宿の空室指数 | {site['name']}")
+    return shell(cfg, demo, "../", title, lead[:260], canonical, "".join(inner), ld, noindex=not nights), nights
 
 
 def render_souba(cfg, hotels, state, now, demo):
@@ -5587,14 +5754,14 @@ def main():
         # エリア全体(条件を問わない)の日付ページ。取得済みの日がない日程は、検索に出さない
         _asl = area_scenes(cfg, now.date())
         for _sc in _asl:
-            _html, _ok = render_area_scene(cfg, hotels, state, area, _sc, _asl, now, args.demo)
+            _html, _ok = render_area_scene(cfg, hotels, state, area, _sc, _asl, now, args.demo, stats)
             write_page(out_dir, f"{area}/{_sc['slug']}", _html)
             if _ok:
                 paths.append(f"{area}/{_sc['slug']}/")
         # 日付ごとのページ(空室を確認できている日だけ)。過ぎた日付は「終了しました」の案内を少し残し、そのあと消す
         _keep = set()
         for _d in area_date_pages(cfg, hotels, state, area, now.date()):
-            _html, _ok = render_area_scene(cfg, hotels, state, area, date_scene(_d), _asl, now, args.demo)
+            _html, _ok = render_area_scene(cfg, hotels, state, area, date_scene(_d), _asl, now, args.demo, stats)
             if _ok:
                 write_page(out_dir, f"{area}/{_d.isoformat()}", _html)
                 paths.append(f"{area}/{_d.isoformat()}/")
@@ -5608,9 +5775,19 @@ def main():
             else:
                 shutil.rmtree(_sub, ignore_errors=True)
     (out_dir / "data").mkdir(parents=True, exist_ok=True)
-    (out_dir / DATA_JSON).write_text(json.dumps(data_json(cfg, hotels, state, wl, when_sums, now), ensure_ascii=False, indent=1), encoding="utf-8")
+    _dj = data_json(cfg, hotels, state, wl, when_sums, now)
+    _dj["vacancy_index"] = {"name": SHISU_NAME, "page_url": f"{cfg['site']['url'].rstrip('/')}/{SHISU_SLUG}/",
+                            "definition": "その夜に1部屋でも空きがある宿の割合(%)。全国の対象温泉地の合計",
+                            "nights": [{"label": x["label"], "checkin_date": x["date"].isoformat(), "percent": x["pct"],
+                                        "hotels_with_vacancy": x["vac"], "hotels_checked": x["chk"], "percent_7_days_ago": x["prev"]}
+                                       for x in shisu_calc(cfg, hotels, state, stats, now.date())]}
+    (out_dir / DATA_JSON).write_text(json.dumps(_dj, ensure_ascii=False, indent=1), encoding="utf-8")
     # どのサイトからでも読めるようにする(Cloudflare Pages の _headers)
     (out_dir / "_headers").write_text("/data/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=600\n", encoding="utf-8")
+    _shisu_html, _shisu = render_shisu(cfg, hotels, state, stats, now, args.demo)
+    write_page(out_dir, SHISU_SLUG, _shisu_html)
+    if _shisu:
+        paths.append(f"{SHISU_SLUG}/")
     write_page(out_dir, "souba", render_souba(cfg, hotels, state, now, args.demo))
     paths.append("souba/")
     months = sorted({d[:7] for d in stats.get("area_daily", {})})

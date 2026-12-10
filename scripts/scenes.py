@@ -154,6 +154,16 @@ def is_rest_eve(d, holidays):
     return d.weekday() == 5 or (d + timedelta(days=1)).isoformat() in set(holidays)
 
 
+def key_nights(cfg, today):
+    """空きの減り方を毎日記録する夜: 6週間先までの土曜日・祝日の前日と、クリスマス・年末年始・連休の日(2か月先まで)"""
+    hol = cfg.get("holidays", [])
+    out = {today + timedelta(days=o) for o in range(0, REST_EVE_AHEAD + 1) if is_rest_eve(today + timedelta(days=o), hol)}
+    for sc in all_scenes(cfg, today):
+        if sc["slug"] in ("xmas", "nenmatsu", "renkyu", "renkyu2"):
+            out |= {d for d in sc["dates"] if 0 <= (d - today).days <= 60}
+    return sorted(out)
+
+
 def extra_dates(cfg, today, area_key=None):
     """通常の取得範囲(days_ahead)の外にある、日付別ページ用の日付(年末年始などの日程と、6週間先までの土曜日・祝日の前日)"""
     s = cfg.get("search", {})

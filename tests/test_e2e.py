@@ -127,6 +127,10 @@ with tempfile.TemporaryDirectory() as tmp:
     st2 = json.loads((tmp / "data" / "stats.json").read_text(encoding="utf-8"))
     snap = st2.get("area_daily", {}).get(today.isoformat())
     check(snap and snap["hakone"]["t"] == [3, 2] and snap["atami"]["t"][0] == 3, "毎日のエリアのまとめ(今夜の確認数・空き数)が記録される")
+    _nd = st2.get("night_daily", {}).get(today.isoformat(), {})
+    check(_nd.get("hakone") and all(len(v) == 2 and v[0] >= v[1] for v in _nd["hakone"].values())
+          and set(_nd["hakone"]) <= {d.isoformat() for d in scenes.key_nights(cfg, today)},
+          "大事な夜(土曜日・祝日の前日・年末年始など)ごとの、エリア全体の空き(確認数・空き数)を毎日記録する(空きの減り方・空室指数の先週比の材料)")
     ym = today.isoformat()[:7]
     fake_days = {f"{ym}-0{i}": {"hakone": {"t": [10, 3], "s": [10, 1], "p_wd": 20000, "p_sat": 30000},
                                 "atami": {"t": [10, 8], "s": [10, 5], "p_wd": 15000, "p_sat": 18000}} for i in [x for x in (1, 2, 3, 4) if x != today.day][:3]}
@@ -179,6 +183,19 @@ with tempfile.TemporaryDirectory() as tmp:
     key = cfg["site"]["indexnow_key"]
     check((out / f"{key}.txt").read_text(encoding="utf-8") == key, "IndexNow用の鍵ファイルが作られる")
     sm = (out / "sitemap.xml").read_text(encoding="utf-8")
+    _sh = (out / "shisu" / "index.html").read_text(encoding="utf-8")
+    _djs = json.loads((out / "data" / "latest.json").read_text(encoding="utf-8"))
+    check("ヤドミッケ空室指数" in _sh and "出典を書いていただければ自由に引用できます" in _sh and 'href="./shisu/">空室指数' in home
+          and ("/shisu/" in sm) == ('content="noindex' not in _sh) and _djs["vacancy_index"]["page_url"].endswith("/shisu/")
+          and isinstance(_djs["vacancy_index"]["nights"], list),
+          "空室指数のページ(/shisu/): 定義・引用文があり、全ページの下からリンクし、公開データ(latest.json)にも載せる")
+    import build as _bsh
+    from datetime import date as _dsh
+    _sn = _bsh.shisu_nights({"holidays": ["2027-01-11"], "events": []}, _dsh(2026, 12, 12))
+    _snd = {k: d.isoformat() for k, _, d in _sn}
+    check(_snd.get("ashita") == "2026-12-13" and _snd.get("shumatsu") == "2026-12-19" and _snd.get("raishumatsu") == "2026-12-26"
+          and _snd.get("omisoka") == "2026-12-31" and [d for _, _, d in _sn] == sorted(d for _, _, d in _sn),
+          "空室指数の夜: 土曜日に見たときの「今週末」は次の土曜日。大晦日などの行事の夜も入る")
     check("/hotel/1/" in sm and "/roten/" in sm and "/about/" in sm and "/hakone-roten/nenmatsu/" in sm, "sitemapに全ページが入る")
     ab = (out / "about" / "index.html").read_text(encoding="utf-8")
     gd = (out / "guide" / "index.html").read_text(encoding="utf-8")

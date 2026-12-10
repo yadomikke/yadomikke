@@ -6,6 +6,8 @@ update.py(毎日の記録 = 月別レポートの材料)と build.py(エリア�
 import statistics
 from datetime import timedelta
 
+from scenes import key_nights
+
 PRICE_DAYS = 30     # 相場は、今日から何日先までの宿泊日で計算するか
 PRICE_MIN_N = 20    # 料金の件数がこれ未満なら、相場は出さない
 GROUPS = [("wd", "平日(日〜木)"), ("fri", "金曜"), ("sat", "土曜・祝前日")]
@@ -59,6 +61,20 @@ def summary(ps):
 
 def next_saturday(today):
     return today + timedelta(days=(5 - today.weekday()) % 7)
+
+
+def night_snapshot(cfg, hotels, state, today):
+    """大事な夜(土曜日・祝日の前日・年末年始など)ごとの、エリア全体の空き {エリア: {宿泊日: [確認できた宿, 空きのある宿]}}。
+    毎日記録して「空きの減り方」と「空室指数の先週比」に使う"""
+    out = {}
+    for area in cfg["areas"]:
+        rec = {}
+        for d in key_nights(cfg, today):
+            c, v = count(hotels, state, area, [d])
+            if c:
+                rec[d.isoformat()] = [c, v]
+        out[area] = rec
+    return out
 
 
 def snapshot(cfg, hotels, state, today):
