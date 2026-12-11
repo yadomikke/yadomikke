@@ -131,7 +131,7 @@ _B = "https://e.x"
 _urls = [_B + "/", _B + "/hotel/1/", _B + "/hakone-roten/", _B + "/hakone-roten/shumatsu/", _B + "/konya/"]
 _sent = {_B + "/": "2026-11-20", _B + "/konya/": "2026-11-30"}
 _p = bs.pick_urls(_urls, _sent, "2026-12-01", _B, 10)
-check(_p == [_B + "/hakone-roten/shumatsu/", _B + "/hakone-roten/", _B + "/hotel/1/", _B + "/"]
+check(_p == [_B + "/", _B + "/hakone-roten/shumatsu/", _B + "/hakone-roten/", _B + "/hotel/1/"]
       and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 2) == _p[:2] and bs.pick_urls(_urls, _sent, "2026-12-01", _B, 0) == [],
       "Bing: まだ送っていないページを、日付ページ(年末年始・連休・今週末)→浅い順で送り、宿のページは後回し。大事なページは7日ごとに送り直す。1日の上限まで")
 _u2 = [_B + "/hakone/renkyu2/", _B + "/hakone/2027-01-30/", _B + "/hakone/christmas/", _B + "/hakone/2026-12-19/",
@@ -152,6 +152,34 @@ check(bs.pick_urls(_u3, {}, "2026-12-14", _B, 100, ["2027-01-11"])
 _u4 = [_B + "/hakone/2026-12-19/", _B + "/2026-12-19/", _B + "/raishumatsu/", _B + "/2026-12-12/"]
 check(bs.pick_urls(_u4, {}, "2026-12-11", _B, 100) == [_B + "/raishumatsu/", _B + "/2026-12-19/", _B + "/hakone/2026-12-19/"],
       "Bing: 全国の日付ページ(/2026-12-19/)も日付ページとして扱い、同じ日ならエリアのページより先に送る。全国の来週末ページは最初")
+_ord = {"hakone": 0, "atami": 1, "gero": 2}
+_u5 = [_B + "/gero/2026-12-19/", _B + "/hakone/2026-12-26/", _B + "/atami/2026-12-19/", _B + "/hakone/2026-12-19/", _B + "/gero-roten/nenmatsu/", _B + "/hakone-roten/nenmatsu/"]
+check(bs.pick_urls(_u5, {}, "2026-12-11", _B, 100, (), _ord)
+      == [_B + "/hakone/2026-12-19/", _B + "/atami/2026-12-19/", _B + "/gero/2026-12-19/", _B + "/hakone/2026-12-26/",
+          _B + "/hakone-roten/nenmatsu/", _B + "/gero-roten/nenmatsu/"],
+      "Bing: 同じ日付・同じ日程なら、人気の温泉地(config.json の並びで先)を先に送る")
+_u6 = [_B + "/", _B + "/shumatsu/", _B + "/hakone/", _B + "/stats/"] + [_B + f"/hakone/2027-01-{d:02d}/" for d in range(16, 31)]
+_s6 = {_B + "/": "2026-12-01", _B + "/shumatsu/": "2026-12-02", _B + "/hakone/": "2026-12-01", _B + "/stats/": "2026-12-01"}
+_p6 = bs.pick_urls(_u6, _s6, "2026-12-11", _B, 5)
+check(_p6[:2] == [_B + "/", _B + "/shumatsu/"] and _B + "/hakone/" not in _p6 and _B + "/stats/" not in _p6 and len(_p6) == 5,
+      "Bing: トップ・全国の日程ページの7日ごとの送り直しは、新しいページが多くても毎日先に送る(温泉地・説明のページは枠が余ったら)")
+_rc = {"sent": {_B + "/2026-12-26/": "2026-12-05", _B + "/hakone/2026-12-26/": "2026-12-05", _B + "/hakone/": "2026-12-04",
+                _B + "/hotel/1/": "2026-12-03", _B + "/hakone/2027-01-09/": "2026-12-10", _B + "/atami/2026-12-26/": "2026-12-06"},
+       "check": {_B + "/atami/2026-12-26/": {"sent": "2026-12-06", "checked": "2026-12-10", "crawled": None}}}
+_pc = bs.pick_checks(_rc, "2026-12-11", _B, 10)
+check(set(_pc) == {_B + "/2026-12-26/", _B + "/hakone/2026-12-26/", _B + "/hakone/", _B + "/hotel/1/"} and len(_pc) == 4
+      and bs.pick_checks(_rc, "2026-12-11", _B, 2) == [_pc[0], _pc[1]] and bs.url_kind(_pc[0], _B) != bs.url_kind(_pc[1], _B),
+      "Bing: 巡回の確認は、送ってから2〜30日のURLを分け方ごとに順番に調べる(送ったばかり・3日以内に調べたものは除く)")
+_rc["check"] = {_B + "/2026-12-26/": {"sent": "2026-12-05", "checked": "2026-12-11", "crawled": "2026-12-07"},
+                _B + "/hakone/2026-12-26/": {"sent": "2026-12-05", "checked": "2026-12-11", "crawled": None}}
+check(bs.check_line(_rc, _B) == "Bing: 送ったURLの巡回 全国の日付ページ 1/1件・送ってから約2日、温泉地の日付ページ 0/1件"
+      and bs.safe_date("/Date(-62135596800000)/") is None and bs.safe_date("/Date(1765497600000)/") == "2025-12-12"
+      and _B + "/2026-12-26/" not in bs.pick_checks(_rc, "2026-12-15", _B, 10),
+      "Bing: 巡回の確認の結果を分け方ごとにまとめる。巡回していない日付(0001年)は空にする。巡回済みのURLは調べ直さない")
+_u7 = [_B + "/hakone-roten/christmas/", _B + "/atami/christmas/", _B + "/2026-12-31/", _B + "/hakone/christmas/", _B + "/gero/2026-12-19/", _B + "/2026-12-24/"]
+check(bs.pick_urls(_u7, {}, "2026-12-11", _B, 100, (), _ord)
+      == [_B + "/2026-12-24/", _B + "/2026-12-31/", _B + "/gero/2026-12-19/", _B + "/hakone/christmas/", _B + "/atami/christmas/", _B + "/hakone-roten/christmas/"],
+      "Bing: 全国の日付ページ(泊まる人が多い日)は温泉地ごとのページより先。クリスマスは温泉地のページ → 温泉地×条件のページの順")
 import scenes as _sc  # noqa: E402
 _ex = _sc.extra_dates({"search": {"days_ahead": 21}, "holidays": ["2027-01-11", "2027-02-11"], "areas": {}}, date(2026, 12, 14))
 check(date(2027, 1, 23) in _ex and date(2027, 2, 10) not in _ex and date(2027, 1, 22) not in _ex and date(2027, 1, 10) in _ex,

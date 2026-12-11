@@ -34,6 +34,9 @@ TITLE_CHANGED = "2026-12-09"
 BUSY_MD = {"12-24", "12-31", "01-01"}
 RESEND_SHARE = 20   # 1日の送信枠のうち、送り直しに使う数(残りは、まだ送っていないページ)
 LOW = {"privacy", "stats", "report", "souba", "ugoki"}
+KEEP_SHARE = 5      # 1日の送信枠のうち、トップ・全国の日程ページの7日ごとの送り直しに必ず使う数(新しいページが多くても後回しにしない)
+CHECK_PER_DAY = 10  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
+CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
 
 
 def depth(url, base):
@@ -57,11 +60,22 @@ def busy(pd, holidays):
     return 0 if is_rest_eve(d, holidays) or pd[5:] in BUSY_MD else 1
 
 
-def rank(url, base, today=None, holidays=()):
+def area_pop(url, base, order):
+    """温泉地の人気の順(config.json の並び。箱根・熱海…が先)。温泉地のページでなければ 0"""
+    if not order:
+        return 0
+    head = url[len(base):].strip("/").split("/")[0]
+    if head.split("-")[0] not in order and not head.split("-")[0].isalpha():
+        return 0   # 全国のページ(/2026-12-19/ など)
+    return order.get(head.split("-")[0], len(order))
+
+
+def rank(url, base, today=None, holidays=(), order=None):
     """先に送るほど小さい: トップ・日程別 → 土曜日・祝日の前日などの日付ページ(クリスマス・来週末を含む。先の日付も。近い日から)
     → 2週間以内の平日の日付ページ → エリア・条件ごとの日付ページ → エリアや条件のまとめ → エリア×条件 → 説明のページ → 宿のページ"""
     rel = url[len(base):].strip("/")
     head = rel.split("/")[0] if rel else ""
+    pop = area_pop(url, base, order)   # 同じ順番なら、人気の温泉地(検索が多い)を先に
     if is_hotel(url, base):
         return (4, depth(url, base))
     if head in LOW:
@@ -74,35 +88,45 @@ def rank(url, base, today=None, holidays=()):
     if pd and today:
         # 泊まる人が多い日(土曜日・祝日の前日など)の日付ページは、先の日付でも最優先(近い日から)。平日は2週間先までをその次に
         ahead, bz = (date.fromisoformat(pd) - date.fromisoformat(today)).days, busy(pd, holidays)
+        if depth(url, base) == 1 and bz == 0:
+            return (0, 0.4, pd)   # 全国の日付ページ(泊まる人が多い日)は数が少なく大事なので、温泉地ごとのページより先に
         if bz == 0 or ahead <= NEAR_DAYS:
-            return (0, 0.5, bz, pd, depth(url, base))   # 同じ日なら全国のページを先に
+            return (0, 0.5, bz, pd, depth(url, base), pop)   # 同じ日なら全国のページを先に
     # クリスマス・来週末のページは、その日付の日付ページと同じ順番で送る(クリスマスは12/23の日付ページの前)
     if depth(url, base) == 2 and today and tail in ("christmas", "raishumatsu"):
         t = date.fromisoformat(today)
         key = (f"{t.year}-12-22" if tail == "christmas" else (t + timedelta(days=(5 - t.weekday()) % 7 + 7)).isoformat())
-        return (0, 0.5, 0, key, 3)
+        return (0, 0.5, 0, key, 3, "-" in head, pop)   # 温泉地のページ → 温泉地×条件のページ
     # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る
     if depth(url, base) == 2 and tail in SCENE_ORDER:
-        return (0, 1 + SCENE_ORDER.index(tail))
+        return (0, 1 + SCENE_ORDER.index(tail), pop)
     # エリアの日付ごとのページ(/草津/2026-12-30/)は、日程別のページの次に送る(近い日付から)
     if depth(url, base) == 2 and re.match(r"^\d{4}-\d{2}-\d{2}$", tail):
-        return (0, 1 + len(SCENE_ORDER), busy(tail, holidays), tail)
-    return (1 if "-" not in head else 2, depth(url, base))
+        return (0, 1 + len(SCENE_ORDER), busy(tail, holidays), tail, pop)
+    return (1 if "-" not in head else 2, depth(url, base), pop)
 
 
-def pick_urls(urls, sent, today, base, limit, holidays=()):
+def is_core(url, base):
+    """トップ・全国の日程ページ・全国の日付ページ・空室指数(いちばん大事なページ)"""
+    rel = url[len(base):].strip("/")
+    head = rel.split("/")[0] if rel else ""
+    return depth(url, base) <= 1 and (head in DATE_HUBS or head == "shisu" or page_date(url, base) is not None)
+
+
+def pick_urls(urls, sent, today, base, limit, holidays=(), order=None):
     """送るURLを選ぶ。sent は {URL: 最後に送った日(YYYY-MM-DD)}"""
     if limit <= 0:
         return []
+    rk = lambda u: rank(u, base, today, holidays, order)  # noqa: E731
     # 日付が過ぎた日付ページは送らない
     urls = [u for u in urls if not (page_date(u, base) and (date.fromisoformat(page_date(u, base)) - date.fromisoformat(today)).days < NEAR_MIN)]
     new = [u for u in urls if u not in sent]
     # 新しいページ: トップ・近い日付 → 日程別 → エリア → エリア×条件 → 説明のページ → 宿のページ
-    new.sort(key=lambda u: rank(u, base, today, holidays))
+    new.sort(key=rk)
     # 見出しを変える前に送った日程のページ(/箱根/今週末/、/箱根-露天/年末年始/ など)は、1日 RESEND_SHARE 件まで送り直す
-    tail = lambda u: u[len(base):].strip("/").split("/")[-1]
+    tail = lambda u: u[len(base):].strip("/").split("/")[-1]  # noqa: E731
     redo = sorted([u for u in urls if u in sent and sent[u] < TITLE_CHANGED and depth(u, base) == 2 and tail(u) in SCENE_ORDER],
-                  key=lambda u: rank(u, base, today, holidays))[:min(RESEND_SHARE, limit // 5)]
+                  key=rk)[:min(RESEND_SHARE, limit // 5)]
     old = []
     for u in urls:
         if u in sent and depth(u, base) <= 1 and not is_hotel(u, base):
@@ -112,7 +136,92 @@ def pick_urls(urls, sent, today, base, limit, holidays=()):
                 age = RESEND_DAYS
             if age >= RESEND_DAYS:
                 old.append(u)
-    return (redo + new + old)[:limit] if redo else (new + old)[:limit]
+    # トップ・全国の日程ページの送り直しは、毎日 KEEP_SHARE 件まで新しいページより先に(大事な順・送ってから長い順)
+    keep = sorted([u for u in old if is_core(u, base)], key=lambda u: (rk(u), sent[u]))[:KEEP_SHARE]
+    rest = [u for u in old if u not in keep]
+    return (redo + keep + new + rest)[:limit]
+
+
+def url_kind(url, base):
+    """調べた結果をまとめる分け方"""
+    rel = url[len(base):].strip("/")
+    if is_hotel(url, base):
+        return "宿のページ"
+    if page_date(url, base):
+        return "全国の日付ページ" if depth(url, base) == 1 else "温泉地の日付ページ"
+    if is_core(url, base):
+        return "トップ・全国の日程ページ"
+    if depth(url, base) == 2:
+        return "温泉地の日程ページ"
+    return "温泉地・条件のページ" if rel else "トップ・全国の日程ページ"
+
+
+def pick_checks(rec, today, base, n=CHECK_PER_DAY):
+    """巡回されたかを調べるURL: 送ってから2〜30日のもの。まだ巡回されていないものを、分け方ごとに順番に(送った日が古い順)"""
+    chk = rec.get("check", {})
+    t = date.fromisoformat(today)
+    groups = {}
+    for u, d in sorted(rec.get("sent", {}).items(), key=lambda x: x[1]):
+        try:
+            age = (t - date.fromisoformat(d)).days
+        except ValueError:
+            continue
+        c = chk.get(u, {})
+        if not 2 <= age <= 30 or c.get("crawled") and c.get("crawled") >= d:
+            continue
+        if c.get("checked") and (t - date.fromisoformat(c["checked"])).days < CHECK_AGAIN:
+            continue
+        groups.setdefault(url_kind(u, base), []).append(u)
+    out = []
+    while len(out) < n and any(groups.values()):
+        for g in list(groups):
+            if groups[g] and len(out) < n:
+                out.append(groups[g].pop(0))
+    return out
+
+
+def check_line(rec, base):
+    """分け方ごとに「調べた数・巡回済み・送ってから巡回までの日数(中央値)」の一文"""
+    agg = {}
+    for u, c in rec.get("check", {}).items():
+        a = agg.setdefault(url_kind(u, base), [0, 0, []])
+        a[0] += 1
+        if c.get("crawled") and c.get("sent") and c["crawled"] >= c["sent"]:
+            a[1] += 1
+            a[2].append((date.fromisoformat(c["crawled"]) - date.fromisoformat(c["sent"])).days)
+    if not agg:
+        return "Bing: 巡回の確認はまだ記録がありません"
+    parts = []
+    for k, (n, ok, ds) in sorted(agg.items()):
+        med = f"・送ってから約{sorted(ds)[len(ds) // 2]}日" if ds else ""
+        parts.append(f"{k} {ok}/{n}件{med}")
+    return "Bing: 送ったURLの巡回 " + "、".join(parts)
+
+
+def check_urls(key, base, rec, today):
+    """送ったURLを毎日 CHECK_PER_DAY 件、Bing が巡回したか調べて rec["check"] に残す(送信の枠は使わない)"""
+    chk = rec.setdefault("check", {})
+    for u in pick_checks(rec, today, base):
+        try:
+            d = call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
+        except Exception as e:
+            print(f"Bing: 巡回の確認ができませんでした({e})")
+            break
+        cr, fd = safe_date(d.get("LastCrawledDate")), safe_date(d.get("DiscoveryDate"))
+        chk[u] = {"sent": rec["sent"].get(u), "checked": today, "crawled": cr, "found": fd, "status": d.get("HttpStatus")}
+    # 古い記録は捨てる(120日より前に調べたもの)
+    lim = (date.fromisoformat(today) - timedelta(days=120)).isoformat()
+    rec["check"] = {u: c for u, c in chk.items() if c.get("checked", "") >= lim}
+    print(check_line(rec, base))
+
+
+def safe_date(s):
+    """Bing の日付を読む。まだ巡回していないとき(0001年など)や読めないときは None"""
+    try:
+        d = bing_date(s)
+    except (OverflowError, OSError, ValueError):
+        return None
+    return d if d and d >= "2000" else None
 
 
 def call(method, key, body=None, query=None):
@@ -212,6 +321,8 @@ def main():
     rec_path = ROOT / "data" / "bing_submit.json"
     rec = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else {"sent": {}}
     today = datetime.now(JST).date().isoformat()
+    check_urls(key, base, rec, today)   # 先に、前に送ったURLが巡回されたかを調べて残す(送信が失敗しても記録は残す)
+    rec_path.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
     try:
         q = call("GetUrlSubmissionQuota", key, query={"siteUrl": base}).get("d") or {}
         limit = min(int(q.get("DailyQuota", 0)), MAX_BATCH)
@@ -219,7 +330,7 @@ def main():
     except Exception as e:
         print(f"Bing: 送れる数を確認できませんでした({e})。今回は送りません")
         return 0
-    todo = pick_urls(urls, rec["sent"], today, base, limit, cfg.get("holidays", []))
+    todo = pick_urls(urls, rec["sent"], today, base, limit, cfg.get("holidays", []), {a: i for i, a in enumerate(cfg["areas"])})
     if not todo:
         print("Bing: 送るURLはありません")
         return 0
