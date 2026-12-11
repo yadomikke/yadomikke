@@ -24,7 +24,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scenes import all_scenes, holiday_blocks, area_days, is_rest_eve, REST_EVE_AHEAD  # noqa: E402
+from scenes import all_scenes, holiday_blocks, area_days, is_rest_eve, holiday_name, REST_EVE_AHEAD  # noqa: E402
 import hotelfeat  # noqa: E402
 import areastat  # noqa: E402
 
@@ -3334,10 +3334,36 @@ def date_page_days(cfg, today):
     return sorted(out)
 
 
-def date_scene(d):
-    """日付ごとのページの日程(見出しは「12月30日(水)」の形)"""
-    return {"slug": d.isoformat(), "name": jp_day(d), "label": jp_day(d), "dates": [d], "span": md(d) + f"({WD[d.weekday()]})",
+def date_scene(d, ev=""):
+    """日付ごとのページの日程(見出しは「12月30日(水)」の形。行事の日は「12月24日(木)・クリスマスイブ」のように名前を添える)"""
+    lb = jp_day(d) + (f"・{ev}" if ev else "")
+    return {"slug": d.isoformat(), "name": lb, "label": lb, "dates": [d], "span": md(d) + f"({WD[d.weekday()]})",
             "note": f"{d.month}月{d.day}日にチェックインする場合の空室です。"}
+
+
+def day_events(cfg, today, days):
+    """日付 → 行事の名前(クリスマスイブ・大晦日・元日・「成人の日の3連休」・「建国記念の日の前日」など)。AIは行事の名前でも探すため"""
+    holidays = set(cfg.get("holidays", []))
+    ren = []
+    for sc in all_scenes(cfg, today):
+        lb = sc.get("label", sc["name"]).split("(")[0]
+        if sc["slug"] in ("renkyu", "renkyu2") and "の" in lb and "連休" in lb:
+            ren.append((set(sc["dates"]), lb))
+    out = {}
+    for d in days:
+        nd = d + timedelta(days=1)
+        hn = holiday_name(nd, nd) if nd.isoformat() in holidays else ""
+        ev = (SPECIAL_DAYS.get((d.month, d.day)) or next((lb for ds, lb in ren if d in ds), "")
+              or (hn if hn == "ゴールデンウィーク" else (f"{hn}の前日" if hn else "")))
+        if ev:
+            out[d] = ev
+    return out
+
+
+def national_date_days(cfg, today):
+    """全国の日付ページを作る日: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)"""
+    holidays = set(cfg.get("holidays", []))
+    return [d for d in date_page_days(cfg, today) if is_rest_eve(d, holidays) or (d.month, d.day) in SPECIAL_DAYS]
 
 
 def area_date_pages(cfg, hotels, state, area, today):
@@ -3705,9 +3731,15 @@ def when_list(cfg, today):
             SCENE_SPANS[tuple(x["dates"])] = x["span"]
     out = [("konya", "今夜", [today], "今日チェックインする場合(今夜泊まる場合)の空室です。"),
            ("ashita", "明日", [today + timedelta(days=1)], "明日チェックインする場合の空室です。")]
-    for k in ("shumatsu", "renkyu", "nenmatsu"):
-        if k in sc:
-            out.append((k, sc[k].get("label", sc[k]["name"]), sc[k]["dates"], sc[k]["note"]))
+    for k in ("shumatsu", "raishu", "xmas", "renkyu", "nenmatsu"):
+        if k not in sc:
+            continue
+        if k in AREA_ONLY_SCENES:
+            # 来週末・クリスマスの全国のページ(/raishumatsu/・/christmas/)。クリスマスは時期だけ
+            if sc[k]["dates"]:
+                out.append((AREA_ONLY_SCENES[k], AREA_ONLY_LABEL.get(k, sc[k]["name"]), sc[k]["dates"], sc[k]["note"]))
+            continue
+        out.append((k, sc[k].get("label", sc[k]["name"]), sc[k]["dates"], sc[k]["note"]))
     return out
 
 
@@ -3888,6 +3920,10 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
     canonical = f"{base}/{slug}/"
     holidays = set(cfg.get("holidays", []))
     t = when_title(slug, name)
+    # 今週末・来週末は、見出しに土曜日の日付を入れる(AIが「来週末」を日付に言い換えて探すため)
+    _sat = next((d for d in ds if d.weekday() == 5), None) if slug in ("shumatsu", "raishumatsu") else None
+    if _sat:
+        t = when_title(slug, f"{name}({jp_day(_sat)})")
     sp = span_txt(ds, holidays)
     sm = when_summary(cfg, hotels, state, ds)
     nav = ('<nav class="chips" aria-label="日程を選ぶ"><b>日程から探す</b>'
@@ -3899,7 +3935,8 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
         nv = len(v["vacant"])
         if v["checked"]:
             bullets.append(f"{alabel}: {len(v['checked'])}軒中{nv}軒{price_txt(v['low'])}")
-        rows += (f"<tr><th><a href=\"../{esc(area)}/\">{esc(alabel)}</a></th><td>{len(v['checked']) or '取得中'}</td><td>{nv if v['checked'] else '—'}</td>"
+        _alink = f"{area}/{slug}" if f"{area}/{slug}" in AREA_DATE_PAGES else area   # 日付ページなら、その温泉地の同じ日付のページへ
+        rows += (f"<tr><th><a href=\"../{esc(_alink)}/\">{esc(alabel)}</a></th><td>{len(v['checked']) or '取得中'}</td><td>{nv if v['checked'] else '—'}</td>"
                  f"<td>{esc(yen_full(v['low'])) + '〜' if v['low'] else '—'}</td><td>{time_html(v['got']) or '—'}</td>"
                  f"<td>{area_pages_links(cfg, area, '../')}</td></tr>")
         top = sorted([x for x in v["vacant"] if (x[0].get("reviews") or 0) >= PICK_MIN_REVIEWS],
@@ -4516,6 +4553,8 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
 # ---- ヤドミッケ空室指数(/shisu/) -------------------------------------------
 SHISU_SLUG = "shisu"
 SHISU_NAME = "ヤドミッケ空室指数"
+AREA_DATE_PAGES = set()   # 今回作ったエリアの日付ページ(「hakone/2026-12-19」)。全国の日付ページからつなぐ
+NATIONAL_DATES = []   # 今回作った全国の日付ページ(YYYY-MM-DD)。空室指数のページからつなぐ
 SHISU_COVER = 0.8   # 確認できた宿がこの割合に満たない夜は、指数を出さない(取得が進んでいない夜は低く見えて誤解されるため)
 
 
@@ -4603,7 +4642,8 @@ def render_shisu(cfg, hotels, state, stats, now, demo):
              f'<p class="qans" id="qans">{esc(lead)}</p>'
              f'<p class="lead">{esc(defin)} 毎日自動で更新します。</p></div>']
     if nights:
-        rows = "".join(f"<tr><th>{esc(x['label'])}<br><small>{esc(day_label(x['date'], holidays))}</small></th>"
+        rows = "".join(f"<tr><th>" + (f'<a href="../{x["date"].isoformat()}/">{esc(x["label"])}</a>' if x["date"].isoformat() in NATIONAL_DATES else esc(x["label"]))
+                       + f"<br><small>{esc(day_label(x['date'], holidays))}</small></th>"
                        f"<td><b>{x['pct']}%</b>{shisu_bar(x['pct'])}</td><td>{x['vac']:,}軒 / {x['chk']:,}軒</td>"
                        f"<td>{(str(x['prev']) + '%') if x['prev'] is not None else '—'}</td></tr>" for x in nights)
         inner.append(f'<section class="card"><h2>夜ごとの空室指数({md(today)}時点)</h2><div class="scroll"><table class="stat"><thead><tr>'
@@ -4878,7 +4918,7 @@ def home_answer(cfg, sums, wl, holidays, wkd=None):
         num = wk_txt if (slug == "shumatsu" and wk_txt) else f"{sm['vacant']:,}軒"
         parts.append(f"{lbl}は{num}")
         items.append(f'<li><a href="{esc(slug)}/">{esc(lbl)}</a>: {esc(num)}(確認{sm["checked"]:,}軒)</li>')
-        if len(tiles) < 4 and (slug != "renkyu" or not any(x[0] == "nenmatsu" for x in wl)):
+        if len(tiles) < 4 and slug not in ("raishumatsu", "christmas") and (slug != "renkyu" or not any(x[0] == "nenmatsu" for x in wl)):
             if slug == "shumatsu" and wk_txt:
                 big = "".join(f'<span class="sd">{WD[d.weekday()]}<b>{n:,}</b>軒</span>' for d, n in wkd)
             else:
@@ -5746,6 +5786,7 @@ def main():
     write_page(out_dir, "imakara", render_imakara(cfg, hotels, state, now, args.demo))
     paths.append("imakara/")
     paths.append("ugoki/")
+    _evs = day_events(cfg, now.date(), date_page_days(cfg, now.date()))
     _cols = build_columns(cfg, hotels, state, stats, now.date())
     COLS[:] = [(c["slug"], c["short"]) for c in _cols]
     for area in cfg["areas"]:
@@ -5761,11 +5802,12 @@ def main():
         # 日付ごとのページ(空室を確認できている日だけ)。過ぎた日付は「終了しました」の案内を少し残し、そのあと消す
         _keep = set()
         for _d in area_date_pages(cfg, hotels, state, area, now.date()):
-            _html, _ok = render_area_scene(cfg, hotels, state, area, date_scene(_d), _asl, now, args.demo, stats)
+            _html, _ok = render_area_scene(cfg, hotels, state, area, date_scene(_d, _evs.get(_d, "")), _asl, now, args.demo, stats)
             if _ok:
                 write_page(out_dir, f"{area}/{_d.isoformat()}", _html)
                 paths.append(f"{area}/{_d.isoformat()}/")
                 _keep.add(_d.isoformat())
+                AREA_DATE_PAGES.add(f"{area}/{_d.isoformat()}")
         for _sub in (out_dir / area).iterdir() if (out_dir / area).is_dir() else []:
             if not (_sub.is_dir() and DATE_RE.match(_sub.name)) or _sub.name in _keep:
                 continue
@@ -5784,6 +5826,21 @@ def main():
     (out_dir / DATA_JSON).write_text(json.dumps(_dj, ensure_ascii=False, indent=1), encoding="utf-8")
     # どのサイトからでも読めるようにする(Cloudflare Pages の _headers)
     (out_dir / "_headers").write_text("/data/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=600\n", encoding="utf-8")
+    # 全国の日付ページ(/2026-12-19/): 泊まる人が多い夜だけ。確認できた宿が8割に満たない日は作らない
+    _ndk = set()
+    _tot = sum(len(areastat.area_nos(hotels, a)) for a in cfg["areas"])
+    for _d in national_date_days(cfg, now.date()):
+        _nm = jp_day(_d) + (f"・{_evs[_d]}" if _d in _evs else "")
+        if not _tot or when_summary(cfg, hotels, state, [_d])["checked"] < _tot * SHISU_COVER:
+            continue
+        _html, _ = render_when(cfg, hotels, state, _d.isoformat(), _nm, [_d], f"{_d.month}月{_d.day}日にチェックインする場合の空室です。", wl, now, args.demo)
+        write_page(out_dir, _d.isoformat(), _html)
+        paths.append(f"{_d.isoformat()}/")
+        _ndk.add(_d.isoformat())
+    NATIONAL_DATES[:] = sorted(_ndk)
+    for _sub in out_dir.iterdir():
+        if _sub.is_dir() and DATE_RE.match(_sub.name) and _sub.name not in _ndk:
+            shutil.rmtree(_sub, ignore_errors=True)
     _shisu_html, _shisu = render_shisu(cfg, hotels, state, stats, now, args.demo)
     write_page(out_dir, SHISU_SLUG, _shisu_html)
     if _shisu:

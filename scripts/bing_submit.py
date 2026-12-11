@@ -23,7 +23,7 @@ JST = timezone(timedelta(hours=9))
 API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
-DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi"}
+DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi", "raishumatsu", "christmas"}
 # 日程のページを送る順番(近い行事から)。土曜日・祝日の前日などの日付ページと、2週間以内の平日の日付ページは、これより先に送る
 SCENE_ORDER = ["christmas", "nenmatsu", "raishumatsu", "shumatsu", "renkyu", "renkyu2", "konya", "ashita", "xmas"]
 NEAR_DAYS = 14      # 平日の日付ページは、何日先までを日程別のページより先に送るか(土曜日・祝日の前日などは、先の日付でも最優先)
@@ -46,9 +46,9 @@ def is_hotel(url, base):
 
 
 def page_date(url, base):
-    """日付ページ(/箱根/2026-12-19/)の日付(それ以外は None)"""
+    """日付ページ(全国 /2026-12-19/ ・エリア /箱根/2026-12-19/)の日付(それ以外は None)"""
     tail = url[len(base):].strip("/").split("/")[-1]
-    return tail if depth(url, base) == 2 and re.match(r"^\d{4}-\d{2}-\d{2}$", tail) else None
+    return tail if depth(url, base) in (1, 2) and re.match(r"^\d{4}-\d{2}-\d{2}$", tail) else None
 
 
 def busy(pd, holidays):
@@ -75,12 +75,12 @@ def rank(url, base, today=None, holidays=()):
         # 泊まる人が多い日(土曜日・祝日の前日など)の日付ページは、先の日付でも最優先(近い日から)。平日は2週間先までをその次に
         ahead, bz = (date.fromisoformat(pd) - date.fromisoformat(today)).days, busy(pd, holidays)
         if bz == 0 or ahead <= NEAR_DAYS:
-            return (0, 0.5, bz, pd)
+            return (0, 0.5, bz, pd, depth(url, base))   # 同じ日なら全国のページを先に
     # クリスマス・来週末のページは、その日付の日付ページと同じ順番で送る(クリスマスは12/23の日付ページの前)
     if depth(url, base) == 2 and today and tail in ("christmas", "raishumatsu"):
         t = date.fromisoformat(today)
         key = (f"{t.year}-12-22" if tail == "christmas" else (t + timedelta(days=(5 - t.weekday()) % 7 + 7)).isoformat())
-        return (0, 0.5, 0, key)
+        return (0, 0.5, 0, key, 3)
     # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る
     if depth(url, base) == 2 and tail in SCENE_ORDER:
         return (0, 1 + SCENE_ORDER.index(tail))

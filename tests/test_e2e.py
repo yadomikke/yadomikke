@@ -255,9 +255,24 @@ with tempfile.TemporaryDirectory() as tmp:
     # 日付ごとのページ(/箱根/2026-12-30/)と、クリスマスのページ(エリア全体だけ)
     _dd = sorted(x.name for x in (out / "hakone").iterdir() if x.is_dir() and re.match(r"^\d{4}-\d{2}-\d{2}$", x.name))
     _dt0 = re.search(r"<title>(.*?)</title>", (out / "hakone" / _dd[0] / "index.html").read_text(encoding="utf-8")).group(1) if _dd else ""
-    check(bool(_dd) and re.match(r"箱根温泉?で\d+月\d+日\(.\)に空いている宿・ホテル\|\d+軒に空き", _dt0) is not None
+    check(bool(_dd) and re.match(r"箱根温泉?で\d+月\d+日\(.\)(・[^に|]+)?に空いている宿・ホテル\|\d+軒に空き", _dt0) is not None
           and f"/hakone/{_dd[0]}/" in sm and f'href="{_dd[0]}/"' in (out / "hakone" / "index.html").read_text(encoding="utf-8"),
           "日付ごとのページ: 見出しは「箱根温泉で12月30日(水)に空いている宿・ホテル|〇軒に空き」。sitemapとエリアページから案内する")
+    # 日付ページの行事の名前と、全国の日付ページ(/2026-12-19/)・全国の来週末/クリスマスのページ
+    _evc = {"holidays": ["2027-01-01", "2027-01-11", "2027-02-11"], "events": [], "areas": {}}
+    _ev = _bc.day_events(_evc, _d0(2026, 12, 14), [_d0(2026, 12, 24), _d0(2026, 12, 31), _d0(2027, 1, 9), _d0(2027, 2, 10), _d0(2026, 12, 22)])
+    check(_ev.get(_d0(2026, 12, 24)) == "クリスマスイブ" and _ev.get(_d0(2026, 12, 31)) == "大晦日"
+          and "成人の日" in _ev.get(_d0(2027, 1, 9), "") and _ev.get(_d0(2027, 2, 10)) == "建国記念の日の前日"
+          and _d0(2026, 12, 22) not in _ev and _bc.date_scene(_d0(2026, 12, 24), "クリスマスイブ")["label"] == "12月24日(木)・クリスマスイブ",
+          "日付ページの見出しに行事の名前を添える(イブ・大晦日・成人の日の3連休・建国記念の日の前日。ふつうの日は付けない)")
+    _nd = sorted(x.name for x in out.iterdir() if x.is_dir() and re.match(r"^\d{4}-\d{2}-\d{2}$", x.name))
+    _ndt = (out / _nd[0] / "index.html").read_text(encoding="utf-8") if _nd else ""
+    check(bool(_nd) and all(_d0.fromisoformat(x).weekday() == 5 or (_d0.fromisoformat(x).month, _d0.fromisoformat(x).day) in _bc.SPECIAL_DAYS
+                            or (_d0.fromisoformat(x) + timedelta(days=1)).isoformat() in cfg.get("holidays", []) for x in _nd)
+          and re.search(r"<title>\d+月\d+日\(.\)(・[^に|]+)?に空いている温泉地の宿", _ndt) is not None
+          and f"/{_nd[0]}/" in sm and "hb.afl.rakuten.co.jp" in _ndt and 'href="https://hotel.rakuten' not in _ndt
+          and (out / "raishumatsu" / "index.html").exists() and "/raishumatsu/" in sm,
+          "全国の日付ページ: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)だけ作り、sitemapに載せる。全国の来週末ページも作る")
     _xm = out / "hakone" / "christmas" / "index.html"
     _xr = out / "hakone-roten" / "christmas" / "index.html"
     _xrt = _xr.read_text(encoding="utf-8") if _xr.exists() else ""
