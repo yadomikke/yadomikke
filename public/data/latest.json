@@ -1,7 +1,7 @@
 {
  "name": "ヤドミッケ 温泉地の空室・料金データ",
  "description": "楽天トラベルの空室検索APIから自動で取得し、ヤドミッケが集計した、温泉地の宿の空き数と料金の最新値です。",
- "generated_at": "2026-12-12T20:07:43+09:00",
+ "generated_at": "2026-12-12T20:56:57+09:00",
  "source": "楽天トラベル 空室検索API(楽天ウェブサービス)",
  "attribution": "ヤドミッケ(楽天トラベルの空室データをもとに集計)",
  "site_url": "https://yadomikke.com/",
@@ -25,7 +25,7 @@
    "checkin_dates": [
     "2026-12-12"
    ],
-   "hotels_checked": 5702,
+   "hotels_checked": 5699,
    "hotels_with_vacancy": 815,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/konya/"
@@ -35,7 +35,7 @@
    "checkin_dates": [
     "2026-12-13"
    ],
-   "hotels_checked": 5702,
+   "hotels_checked": 5699,
    "hotels_with_vacancy": 2522,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/ashita/"
@@ -45,7 +45,7 @@
    "checkin_dates": [
     "2026-12-12"
    ],
-   "hotels_checked": 5702,
+   "hotels_checked": 5699,
    "hotels_with_vacancy": 815,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/shumatsu/"
@@ -56,7 +56,7 @@
     "2026-12-18",
     "2026-12-19"
    ],
-   "hotels_checked": 5702,
+   "hotels_checked": 5699,
    "hotels_with_vacancy": 3638,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/raishumatsu/"
@@ -68,7 +68,7 @@
     "2026-12-24",
     "2026-12-25"
    ],
-   "hotels_checked": 5704,
+   "hotels_checked": 5701,
    "hotels_with_vacancy": 3734,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/christmas/"
@@ -80,7 +80,7 @@
     "2027-01-01",
     "2027-01-02"
    ],
-   "hotels_checked": 5704,
+   "hotels_checked": 5701,
    "hotels_with_vacancy": 2707,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/renkyu/"
@@ -98,7 +98,7 @@
     "2027-01-02",
     "2027-01-03"
    ],
-   "hotels_checked": 5704,
+   "hotels_checked": 5701,
    "hotels_with_vacancy": 3783,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/nenmatsu/"
@@ -200,9 +200,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 41000,
-     "p25_jpy": 28600,
-     "p75_jpy": 67359,
-     "samples": 3505
+     "p25_jpy": 28492,
+     "p75_jpy": 67100,
+     "samples": 3508
     },
     "fri": {
      "label": "金曜",
@@ -401,10 +401,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 39960,
+     "median_jpy": 39967,
      "p25_jpy": 22000,
-     "p75_jpy": 69300,
-     "samples": 2773
+     "p75_jpy": 69200,
+     "samples": 2772
     },
     "fri": {
      "label": "金曜",
@@ -598,10 +598,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 30246,
-     "p25_jpy": 16075,
+     "median_jpy": 30000,
+     "p25_jpy": 16300,
      "p75_jpy": 57200,
-     "samples": 1156
+     "samples": 1155
     },
     "fri": {
      "label": "金曜",
@@ -993,9 +993,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 30800,
-     "p25_jpy": 20900,
+     "p25_jpy": 21020,
      "p75_jpy": 47600,
-     "samples": 992
+     "samples": 990
     },
     "fri": {
      "label": "金曜",
@@ -1100,14 +1100,14 @@
    "label": "軽井沢",
    "page_url": "https://yadomikke.com/karuizawa/",
    "page_url_with_date": "https://yadomikke.com/karuizawa/?d=YYYY-MM-DD",
-   "hotels_listed": 284,
+   "hotels_listed": 283,
    "availability": {
     "konya": {
      "label": "今夜",
      "checkin_dates": [
       "2026-12-12"
      ],
-     "hotels_checked": 282,
+     "hotels_checked": 281,
      "hotels_with_vacancy": 47,
      "min_price_jpy": 9020,
      "fetched_at": "2026-12-12T15:44+09:00"
@@ -1117,7 +1117,7 @@
      "checkin_dates": [
       "2026-12-13"
      ],
-     "hotels_checked": 282,
+     "hotels_checked": 281,
      "hotels_with_vacancy": 114,
      "min_price_jpy": 7800,
      "fetched_at": "2026-12-12T15:39+09:00"
@@ -1127,7 +1127,7 @@
      "checkin_dates": [
       "2026-12-12"
      ],
-     "hotels_checked": 282,
+     "hotels_checked": 281,
      "hotels_with_vacancy": 47,
      "min_price_jpy": 9020,
      "fetched_at": "2026-12-12T15:44+09:00"
@@ -1138,7 +1138,7 @@
       "2026-12-18",
       "2026-12-19"
      ],
-     "hotels_checked": 282,
+     "hotels_checked": 281,
      "hotels_with_vacancy": 168,
      "min_price_jpy": 7800,
      "fetched_at": "2026-12-12T17:36+09:00"
@@ -1150,7 +1150,7 @@
       "2026-12-24",
       "2026-12-25"
      ],
-     "hotels_checked": 283,
+     "hotels_checked": 282,
      "hotels_with_vacancy": 164,
      "min_price_jpy": 8800,
      "fetched_at": "2026-12-11T15:45+09:00"
@@ -1162,7 +1162,7 @@
       "2027-01-01",
       "2027-01-02"
      ],
-     "hotels_checked": 283,
+     "hotels_checked": 282,
      "hotels_with_vacancy": 139,
      "min_price_jpy": 8980,
      "fetched_at": "2026-12-10T14:14+09:00"
@@ -1180,7 +1180,7 @@
       "2027-01-02",
       "2027-01-03"
      ],
-     "hotels_checked": 283,
+     "hotels_checked": 282,
      "hotels_with_vacancy": 175,
      "min_price_jpy": 7800,
      "fetched_at": "2026-12-10T03:15+09:00"
@@ -1189,10 +1189,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 29722,
+     "median_jpy": 29550,
      "p25_jpy": 15840,
-     "p75_jpy": 55993,
-     "samples": 2006
+     "p75_jpy": 55331,
+     "samples": 2004
     },
     "fri": {
      "label": "金曜",
@@ -1383,7 +1383,7 @@
      "label": "平日(日〜木)",
      "median_jpy": 17900,
      "p25_jpy": 11400,
-     "p75_jpy": 40073,
+     "p75_jpy": 40294,
      "samples": 1746
     },
     "fri": {
@@ -1575,8 +1575,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 41800,
      "p25_jpy": 24936,
-     "p75_jpy": 67280,
-     "samples": 1614
+     "p75_jpy": 67106,
+     "samples": 1613
     },
     "fri": {
      "label": "金曜",
@@ -1763,7 +1763,7 @@
      "median_jpy": 26180,
      "p25_jpy": 16000,
      "p75_jpy": 49000,
-     "samples": 2362
+     "samples": 2360
     },
     "fri": {
      "label": "金曜",
@@ -2160,9 +2160,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 21000,
-     "p25_jpy": 15100,
-     "p75_jpy": 33880,
-     "samples": 588
+     "p25_jpy": 15200,
+     "p75_jpy": 33940,
+     "samples": 589
     },
     "fri": {
      "label": "金曜",
@@ -2352,9 +2352,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 31900,
-     "p25_jpy": 18959,
-     "p75_jpy": 53000,
-     "samples": 2960
+     "p25_jpy": 18954,
+     "p75_jpy": 53046,
+     "samples": 2958
     },
     "fri": {
      "label": "金曜",
@@ -2548,10 +2548,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 29580,
+     "median_jpy": 29760,
      "p25_jpy": 17600,
      "p75_jpy": 49500,
-     "samples": 944
+     "samples": 943
     },
     "fri": {
      "label": "金曜",
@@ -2742,8 +2742,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 23040,
      "p25_jpy": 16000,
-     "p75_jpy": 37300,
-     "samples": 499
+     "p75_jpy": 37045,
+     "samples": 498
     },
     "fri": {
      "label": "金曜",
@@ -2932,10 +2932,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 33896,
+     "median_jpy": 33320,
      "p25_jpy": 17600,
      "p75_jpy": 55000,
-     "samples": 946
+     "samples": 944
     },
     "fri": {
      "label": "金曜",
@@ -3333,8 +3333,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 23000,
      "p25_jpy": 12000,
-     "p75_jpy": 41800,
-     "samples": 2087
+     "p75_jpy": 41747,
+     "samples": 2084
     },
     "fri": {
      "label": "金曜",
@@ -3535,8 +3535,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 37400,
      "p25_jpy": 23000,
-     "p75_jpy": 58300,
-     "samples": 414
+     "p75_jpy": 57800,
+     "samples": 415
     },
     "fri": {
      "label": "金曜",
@@ -3823,14 +3823,14 @@
    "label": "伊豆高原",
    "page_url": "https://yadomikke.com/izukogen/",
    "page_url_with_date": "https://yadomikke.com/izukogen/?d=YYYY-MM-DD",
-   "hotels_listed": 293,
+   "hotels_listed": 292,
    "availability": {
     "konya": {
      "label": "今夜",
      "checkin_dates": [
       "2026-12-12"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 10000,
      "fetched_at": "2026-12-12T15:41+09:00"
@@ -3840,7 +3840,7 @@
      "checkin_dates": [
       "2026-12-13"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 132,
      "min_price_jpy": 7200,
      "fetched_at": "2026-12-12T15:28+09:00"
@@ -3850,7 +3850,7 @@
      "checkin_dates": [
       "2026-12-12"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 10000,
      "fetched_at": "2026-12-12T15:41+09:00"
@@ -3861,7 +3861,7 @@
       "2026-12-18",
       "2026-12-19"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 195,
      "min_price_jpy": 7000,
      "fetched_at": "2026-12-12T17:59+09:00"
@@ -3873,7 +3873,7 @@
       "2026-12-24",
       "2026-12-25"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 205,
      "min_price_jpy": 7000,
      "fetched_at": "2026-12-11T16:40+09:00"
@@ -3885,7 +3885,7 @@
       "2027-01-01",
       "2027-01-02"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 130,
      "min_price_jpy": 11000,
      "fetched_at": "2026-12-10T03:46+09:00"
@@ -3903,7 +3903,7 @@
       "2027-01-02",
       "2027-01-03"
      ],
-     "hotels_checked": 293,
+     "hotels_checked": 292,
      "hotels_with_vacancy": 196,
      "min_price_jpy": 7000,
      "fetched_at": "2026-12-10T03:24+09:00"
@@ -3912,10 +3912,10 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 30950,
+     "median_jpy": 30900,
      "p25_jpy": 18000,
      "p75_jpy": 51040,
-     "samples": 2128
+     "samples": 2124
     },
     "fri": {
      "label": "金曜",
@@ -4104,7 +4104,7 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 32560,
+     "median_jpy": 32890,
      "p25_jpy": 22220,
      "p75_jpy": 55275,
      "samples": 522
@@ -4292,7 +4292,7 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 29580,
-     "p25_jpy": 18775,
+     "p25_jpy": 19200,
      "p75_jpy": 42920,
      "samples": 360
     },
@@ -4486,7 +4486,7 @@
      "median_jpy": 36800,
      "p25_jpy": 19600,
      "p75_jpy": 67512,
-     "samples": 511
+     "samples": 510
     },
     "fri": {
      "label": "金曜",
@@ -4671,9 +4671,9 @@
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 23100,
-     "p25_jpy": 13800,
+     "p25_jpy": 13750,
      "p75_jpy": 38800,
-     "samples": 471
+     "samples": 470
     },
     "fri": {
      "label": "金曜",
@@ -5224,7 +5224,7 @@
      "median_jpy": 31600,
      "p25_jpy": 19500,
      "p75_jpy": 49500,
-     "samples": 408
+     "samples": 407
     },
     "fri": {
      "label": "金曜",
@@ -5413,8 +5413,8 @@
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 25600,
-     "p25_jpy": 19560,
+     "median_jpy": 26000,
+     "p25_jpy": 19800,
      "p75_jpy": 50460,
      "samples": 271
     },
@@ -5603,7 +5603,7 @@
      "median_jpy": 26400,
      "p25_jpy": 16000,
      "p75_jpy": 46200,
-     "samples": 280
+     "samples": 279
     },
     "fri": {
      "label": "金曜",
@@ -7069,7 +7069,7 @@
    "label": "秩父",
    "page_url": "https://yadomikke.com/chichibu/",
    "page_url_with_date": "https://yadomikke.com/chichibu/?d=YYYY-MM-DD",
-   "hotels_listed": 29,
+   "hotels_listed": 31,
    "availability": {
     "konya": {
      "label": "今夜",
@@ -9250,7 +9250,7 @@
    "label": "山中",
    "page_url": "https://yadomikke.com/yamanaka/",
    "page_url_with_date": "https://yadomikke.com/yamanaka/?d=YYYY-MM-DD",
-   "hotels_listed": 21,
+   "hotels_listed": 22,
    "availability": {
     "konya": {
      "label": "今夜",
@@ -9723,6 +9723,11 @@
      "condition": "夕食の口コミ評価が高い宿",
      "url": "https://yadomikke.com/amanohashidate-yushoku/",
      "url_with_date": "https://yadomikke.com/amanohashidate-yushoku/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "お風呂の口コミ評価が高い宿",
+     "url": "https://yadomikke.com/amanohashidate-furohyoka/",
+     "url_with_date": "https://yadomikke.com/amanohashidate-furohyoka/?d=YYYY-MM-DD"
     },
     {
      "condition": "清潔さの口コミ評価が高い宿",
@@ -10389,14 +10394,14 @@
    "label": "鴨川",
    "page_url": "https://yadomikke.com/kamogawa/",
    "page_url_with_date": "https://yadomikke.com/kamogawa/?d=YYYY-MM-DD",
-   "hotels_listed": 35,
+   "hotels_listed": 34,
    "availability": {
     "konya": {
      "label": "今夜",
      "checkin_dates": [
       "2026-12-12"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 11,
      "min_price_jpy": 10000,
      "fetched_at": "2026-12-12T15:43+09:00"
@@ -10406,7 +10411,7 @@
      "checkin_dates": [
       "2026-12-13"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 17,
      "min_price_jpy": 9000,
      "fetched_at": "2026-12-12T15:34+09:00"
@@ -10416,7 +10421,7 @@
      "checkin_dates": [
       "2026-12-12"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 11,
      "min_price_jpy": 10000,
      "fetched_at": "2026-12-12T15:43+09:00"
@@ -10427,7 +10432,7 @@
       "2026-12-18",
       "2026-12-19"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 24,
      "min_price_jpy": 9000,
      "fetched_at": "2026-12-12T17:15+09:00"
@@ -10439,7 +10444,7 @@
       "2026-12-24",
       "2026-12-25"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 26,
      "min_price_jpy": 9000,
      "fetched_at": "2026-12-11T16:34+09:00"
@@ -10451,7 +10456,7 @@
       "2027-01-01",
       "2027-01-02"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 17,
      "min_price_jpy": 12000,
      "fetched_at": "2026-12-10T14:09+09:00"
@@ -10469,7 +10474,7 @@
       "2027-01-02",
       "2027-01-03"
      ],
-     "hotels_checked": 35,
+     "hotels_checked": 34,
      "hotels_with_vacancy": 24,
      "min_price_jpy": 10000,
      "fetched_at": "2026-12-10T08:17+09:00"
@@ -10908,7 +10913,7 @@
     "checkin_date": "2026-12-13",
     "percent": 44,
     "hotels_with_vacancy": 2522,
-    "hotels_checked": 5702,
+    "hotels_checked": 5699,
     "percent_7_days_ago": null
    },
    {
@@ -10916,7 +10921,7 @@
     "checkin_date": "2026-12-19",
     "percent": 48,
     "hotels_with_vacancy": 2738,
-    "hotels_checked": 5702,
+    "hotels_checked": 5699,
     "percent_7_days_ago": null
    },
    {
@@ -10924,7 +10929,7 @@
     "checkin_date": "2026-12-24",
     "percent": 53,
     "hotels_with_vacancy": 3045,
-    "hotels_checked": 5704,
+    "hotels_checked": 5701,
     "percent_7_days_ago": null
    },
    {
@@ -10932,7 +10937,7 @@
     "checkin_date": "2026-12-26",
     "percent": 39,
     "hotels_with_vacancy": 2247,
-    "hotels_checked": 5702,
+    "hotels_checked": 5699,
     "percent_7_days_ago": null
    },
    {
@@ -10940,7 +10945,7 @@
     "checkin_date": "2026-12-31",
     "percent": 15,
     "hotels_with_vacancy": 879,
-    "hotels_checked": 5704,
+    "hotels_checked": 5701,
     "percent_7_days_ago": null
    },
    {
@@ -10948,7 +10953,7 @@
     "checkin_date": "2027-01-01",
     "percent": 33,
     "hotels_with_vacancy": 1855,
-    "hotels_checked": 5704,
+    "hotels_checked": 5701,
     "percent_7_days_ago": null
    },
    {
@@ -10956,7 +10961,7 @@
     "checkin_date": "2027-01-09",
     "percent": 54,
     "hotels_with_vacancy": 3065,
-    "hotels_checked": 5702,
+    "hotels_checked": 5699,
     "percent_7_days_ago": null
    }
   ]
