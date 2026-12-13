@@ -273,6 +273,19 @@ with tempfile.TemporaryDirectory() as tmp:
           and f"/{_nd[0]}/" in sm and "hb.afl.rakuten.co.jp" in _ndt and 'href="https://hotel.rakuten' not in _ndt
           and (out / "raishumatsu" / "index.html").exists() and "/raishumatsu/" in sm,
           "全国の日付ページ: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)だけ作り、sitemapに載せる。全国の来週末ページも作る")
+    # 平日の日付ページと、人気の温泉地の条件×日付のページ(/箱根-露天/2026-12-26/)
+    _dpd = _bc.date_page_days(cfg, today)
+    check(all(today + timedelta(days=i) in _dpd for i in range(2, _bc.DATE_PAGE_AHEAD + 1)) and today + timedelta(days=1) not in _dpd,
+          "日付ページは、平日も含めて6週間先までの毎日を候補にする(今夜・明日は専用のページ)")
+    _fd = sorted(p_ for p_ in out.glob("*-*/????-??-??") if p_.is_dir() and not re.match(r"^\d{4}-", p_.parent.name))
+    _fdt = (_fd[0] / "index.html").read_text(encoding="utf-8") if _fd else ""
+    _fa = _fd[0].parent.name.split("-")[0] if _fd else ""
+    check(bool(_fd) and all(x.parent.name.split("-")[0] in list(cfg["areas"])[:_bc.FEAT_DATE_AREAS] for x in _fd)
+          and all(_d0.fromisoformat(x.name) in _bc.feat_date_days(cfg, today) for x in _fd)
+          and re.search(r"<title>[^<]*で\d+月\d+日\(.\)(・[^に|]+)?に空いている[^<|]*の宿\|", _fdt) is not None
+          and f"/{_fd[0].parent.name}/{_fd[0].name}/" in sm and "hb.afl.rakuten.co.jp" in _fdt
+          and f'href="../../{_fd[0].parent.name}/{_fd[0].name}/"' in (out / _fa / _fd[0].name / "index.html").read_text(encoding="utf-8"),
+          "条件×日付のページ: 人気の温泉地・泊まる人が多い夜だけ作り、見出しは質問の形。sitemapと温泉地の日付ページからつなぐ")
     _xm = out / "hakone" / "christmas" / "index.html"
     _xr = out / "hakone-roten" / "christmas" / "index.html"
     _xrt = _xr.read_text(encoding="utf-8") if _xr.exists() else ""

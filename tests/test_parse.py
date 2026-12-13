@@ -180,6 +180,10 @@ _u7 = [_B + "/hakone-roten/christmas/", _B + "/atami/christmas/", _B + "/2026-12
 check(bs.pick_urls(_u7, {}, "2026-12-11", _B, 100, (), _ord)
       == [_B + "/2026-12-24/", _B + "/2026-12-31/", _B + "/gero/2026-12-19/", _B + "/hakone/christmas/", _B + "/atami/christmas/", _B + "/hakone-roten/christmas/"],
       "Bing: 全国の日付ページ(泊まる人が多い日)は温泉地ごとのページより先。クリスマスは温泉地のページ → 温泉地×条件のページの順")
+_u8 = [_B + "/hakone-roten/2026-12-19/", _B + "/gero/2026-12-26/", _B + "/hakone/2026-12-22/", _B + "/hakone/2026-12-19/", _B + "/2026-12-19/"]
+check(bs.pick_urls(_u8, {}, "2026-12-11", _B, 100, (), _ord)
+      == [_B + "/2026-12-19/", _B + "/hakone/2026-12-19/", _B + "/gero/2026-12-26/", _B + "/hakone/2026-12-22/", _B + "/hakone-roten/2026-12-19/"],
+      "Bing: 温泉地×条件の日付ページは、温泉地の日付ページ(泊まる人が多い日・2週間以内の平日)のあとに送る")
 import scenes as _sc  # noqa: E402
 _ex = _sc.extra_dates({"search": {"days_ahead": 21}, "holidays": ["2027-01-11", "2027-02-11"], "areas": {}}, date(2026, 12, 14))
 check(date(2027, 1, 23) in _ex and date(2027, 2, 10) not in _ex and date(2027, 1, 22) not in _ex and date(2027, 1, 10) in _ex,

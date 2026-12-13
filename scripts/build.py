@@ -49,6 +49,8 @@ AREA_ONLY_SCENES = {"raishu": "raishumatsu", "xmas": "christmas"}
 AREA_ONLY_LABEL = {"xmas": "クリスマス(イブ・当日)"}
 # クリスマスは、記念日・客室露天風呂の条件ページにも日付ページを作る(「箱根で記念日に泊まれる宿、クリスマスに空いてる?」のような質問向け)
 XMAS_FEATS = ("kinenbi", "roten")
+FEAT_DATE_AREAS = 20   # 条件×日付のページ(/箱根-露天/2026-12-24/)を作る温泉地の数(config.json の並びで上から。人気の温泉地)
+FEAT_DATE_PAGES = set()   # 今回作った条件×日付のページ(「hakone-roten/2026-12-24」)。エリアの日付ページからつなぐ
 # 日付ごとのページ(/草津/2026-12-30/)。「12月30日 草津温泉 空いてる宿」のような、日付をはっきり言う質問に答える
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATE_PAGE_AHEAD = REST_EVE_AHEAD   # 土曜・祝日の前日は、今日から何日先までページにするか(ChatGPTが日付ページを使うのは1か月半先までのため)
@@ -3325,9 +3327,9 @@ def area_scenes(cfg, today):
 
 
 def date_page_days(cfg, today):
-    """日付ごとのページを作る日: 近い土曜・祝日の前日と、クリスマス・年末年始・連休の日(今夜・明日は専用のページがあるので除く)"""
-    holidays = set(cfg.get("holidays", []))
-    out = {today + timedelta(days=i) for i in range(2, DATE_PAGE_AHEAD + 1) if is_rest_eve(today + timedelta(days=i), holidays)}
+    """日付ごとのページを作る日: 6週間先までの毎日と、クリスマス・年末年始・連休の日(今夜・明日は専用のページがあるので除く)。
+    平日もページにする(「12月22日 箱根 空室」のような平日の質問にも答えるため)。空室を取得できていない日は、エリアごとに作らない"""
+    out = {today + timedelta(days=i) for i in range(2, DATE_PAGE_AHEAD + 1)}
     for sc in all_scenes(cfg, today):
         if sc["slug"] in ("xmas", "nenmatsu", "renkyu", "renkyu2"):
             out |= {d for d in sc["dates"] if 2 <= (d - today).days <= DATE_PAGE_SEASON}
@@ -3364,6 +3366,11 @@ def national_date_days(cfg, today):
     """全国の日付ページを作る日: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)"""
     holidays = set(cfg.get("holidays", []))
     return [d for d in date_page_days(cfg, today) if is_rest_eve(d, holidays) or (d.month, d.day) in SPECIAL_DAYS]
+
+
+def feat_date_days(cfg, today):
+    """条件×日付のページを作る日: 全国の日付ページと同じ、泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)"""
+    return national_date_days(cfg, today)
 
 
 def area_date_pages(cfg, hotels, state, area, today):
@@ -4514,7 +4521,8 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     if feats:
         inner.append(f'<nav class="chips" aria-label="条件で絞り込む"><b>{esc(sc["name"])}を条件で絞り込む</b>'
                      # 条件ごとの日付ページがあるのは PAGE_SCENES の日程だけ。ほか(今夜・明日・来週末・日付ごと)は、条件のページへ案内する
-                     + "".join(f'<a href="../../{esc(p["slug"])}/' + (f'{esc(sc["slug"])}/' if sc["slug"] in feature_scene_slugs(p["feature"]) else "")
+                     + "".join(f'<a href="../../{esc(p["slug"])}/' + (f'{esc(sc["slug"])}/' if sc["slug"] in feature_scene_slugs(p["feature"])
+                                                                            or f'{p["slug"]}/{sc["slug"]}' in FEAT_DATE_PAGES else "")
                                + f'">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
@@ -5641,6 +5649,9 @@ def main():
     cfg["pages"].sort(key=lambda p: bool(p.get("auto")))
     now = datetime.now(JST)
     base = cfg["site"]["url"].rstrip("/")
+    _evs = day_events(cfg, now.date(), date_page_days(cfg, now.date()))   # 日付 → 行事の名前(見出しに添える)
+    _fdt = feat_date_days(cfg, now.date())
+    _fda = set(list(cfg["areas"])[:FEAT_DATE_AREAS])
 
     out_dir.mkdir(parents=True, exist_ok=True)
     digests, ctxs, paths, snaps = [], {}, ["", "about/", "guide/", "privacy/"], []
@@ -5729,6 +5740,22 @@ def main():
             write_page(out_dir, f"{page['slug']}/christmas", _sh)
             if 'content="noindex' not in _sh:
                 paths.append(f"{page['slug']}/christmas/")
+        # 条件×日付のページ(人気の温泉地だけ・泊まる人が多い夜だけ。空きを取得できていない日は作らない)
+        _fkeep = set()
+        if area in _fda:
+            for _d in _fdt:
+                if not pstate["fetched"].get(_d.isoformat()):
+                    continue
+                _sh = render_scene(cfg, page, date_scene(_d, _evs.get(_d, "")), _nav, ctx, pstate, pstats, args.demo)
+                if 'content="noindex' in _sh:
+                    continue
+                write_page(out_dir, f"{page['slug']}/{_d.isoformat()}", _sh)
+                paths.append(f"{page['slug']}/{_d.isoformat()}/")
+                _fkeep.add(_d.isoformat())
+                FEAT_DATE_PAGES.add(f"{page['slug']}/{_d.isoformat()}")
+        for _sub in (out_dir / page["slug"]).iterdir():
+            if _sub.is_dir() and DATE_RE.match(_sub.name) and _sub.name not in _fkeep:
+                shutil.rmtree(_sub, ignore_errors=True)
         # テーマ別(高評価・3万円以下など)と、作らなくなった日程のページは消す(古いURLは _redirects で親ページへ)
         for sub in [th["slug"] for th in cfg.get("themes", [])] + list(DROPPED_SCENES):
             shutil.rmtree(out_dir / page["slug"] / sub, ignore_errors=True)
@@ -5786,7 +5813,6 @@ def main():
     write_page(out_dir, "imakara", render_imakara(cfg, hotels, state, now, args.demo))
     paths.append("imakara/")
     paths.append("ugoki/")
-    _evs = day_events(cfg, now.date(), date_page_days(cfg, now.date()))
     _cols = build_columns(cfg, hotels, state, stats, now.date())
     COLS[:] = [(c["slug"], c["short"]) for c in _cols]
     for area in cfg["areas"]:

@@ -88,6 +88,8 @@ def rank(url, base, today=None, holidays=(), order=None):
     if pd and today:
         # 泊まる人が多い日(土曜日・祝日の前日など)の日付ページは、先の日付でも最優先(近い日から)。平日は2週間先までをその次に
         ahead, bz = (date.fromisoformat(pd) - date.fromisoformat(today)).days, busy(pd, holidays)
+        if depth(url, base) == 2 and "-" in head and bz == 0:
+            return (0, 0.5, 2, pd, pop)   # 温泉地×条件の日付ページ(/箱根-露天/2026-12-24/)は、温泉地の日付ページ(近い平日を含む)のあと
         if depth(url, base) == 1 and bz == 0:
             return (0, 0.4, pd)   # 全国の日付ページ(泊まる人が多い日)は数が少なく大事なので、温泉地ごとのページより先に
         if bz == 0 or ahead <= NEAR_DAYS:
