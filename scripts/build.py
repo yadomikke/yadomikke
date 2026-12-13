@@ -3738,9 +3738,11 @@ def when_list(cfg, today):
             SCENE_SPANS[tuple(x["dates"])] = x["span"]
     out = [("konya", "今夜", [today], "今日チェックインする場合(今夜泊まる場合)の空室です。"),
            ("ashita", "明日", [today + timedelta(days=1)], "明日チェックインする場合の空室です。")]
-    for k in ("shumatsu", "raishu", "xmas", "renkyu", "nenmatsu"):
+    for k in ("shumatsu", "raishu", "xmas", "renkyu", "renkyu2", "nenmatsu"):
         if k not in sc:
             continue
+        if k == "renkyu2" and not sc[k]["dates"]:
+            continue   # 次の次の連休(例: 成人の日の3連休)の全国のページは、日程があるときだけ
         if k in AREA_ONLY_SCENES:
             # 来週末・クリスマスの全国のページ(/raishumatsu/・/christmas/)。クリスマスは時期だけ
             if sc[k]["dates"]:

@@ -23,7 +23,7 @@ JST = timezone(timedelta(hours=9))
 API = "https://ssl.bing.com/webmaster/api.svc/json/"
 RESEND_DAYS = 7     # 大事なページ(トップ・日程別・エリアのページ)は、7日ごとに送り直す
 MAX_BATCH = 500     # 1回の送信の上限(Bing の仕様)
-DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi", "raishumatsu", "christmas"}
+DATE_HUBS = {"", "about", "guide", "column", "konya", "ashita", "imakara", "shumatsu", "renkyu", "nenmatsu", "xmas", "kinenbi", "raishumatsu", "christmas", "renkyu2"}
 # 日程のページを送る順番(近い行事から)。土曜日・祝日の前日などの日付ページと、2週間以内の平日の日付ページは、これより先に送る
 SCENE_ORDER = ["christmas", "nenmatsu", "raishumatsu", "shumatsu", "renkyu", "renkyu2", "konya", "ashita", "xmas"]
 NEAR_DAYS = 14      # 平日の日付ページは、何日先までを日程別のページより先に送るか(土曜日・祝日の前日などは、先の日付でも最優先)
@@ -89,11 +89,13 @@ def rank(url, base, today=None, holidays=(), order=None):
         # 泊まる人が多い日(土曜日・祝日の前日など)の日付ページは、先の日付でも最優先(近い日から)。平日は2週間先までをその次に
         ahead, bz = (date.fromisoformat(pd) - date.fromisoformat(today)).days, busy(pd, holidays)
         if depth(url, base) == 2 and "-" in head and bz == 0:
-            return (0, 0.5, 2, pd, pop)   # 温泉地×条件の日付ページ(/箱根-露天/2026-12-24/)は、温泉地の日付ページ(近い平日を含む)のあと
+            # 温泉地×条件の日付ページ(/箱根-露天/2026-12-24/): 2週間以内は、同じ日の温泉地の日付ページのすぐあと(アイタヨが強い質問のため)。
+            # それより先は、温泉地の日付ページ(近い平日を含む)のあと
+            return (0, 0.5, 0, pd, 2, 1, pop) if ahead <= NEAR_DAYS else (0, 0.5, 2, pd, pop)
         if depth(url, base) == 1 and bz == 0:
             return (0, 0.4, pd)   # 全国の日付ページ(泊まる人が多い日)は数が少なく大事なので、温泉地ごとのページより先に
         if bz == 0 or ahead <= NEAR_DAYS:
-            return (0, 0.5, bz, pd, depth(url, base), pop)   # 同じ日なら全国のページを先に
+            return (0, 0.5, bz, pd, depth(url, base), 0, pop)   # 同じ日なら全国のページを先に
     # クリスマス・来週末のページは、その日付の日付ページと同じ順番で送る(クリスマスは12/23の日付ページの前)
     if depth(url, base) == 2 and today and tail in ("christmas", "raishumatsu"):
         t = date.fromisoformat(today)

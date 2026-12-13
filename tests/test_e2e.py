@@ -258,6 +258,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(bool(_dd) and re.match(r"箱根温泉?で\d+月\d+日\(.\)(・[^に|]+)?に空いている宿・ホテル\|\d+軒に空き", _dt0) is not None
           and f"/hakone/{_dd[0]}/" in sm and f'href="{_dd[0]}/"' in (out / "hakone" / "index.html").read_text(encoding="utf-8"),
           "日付ごとのページ: 見出しは「箱根温泉で12月30日(水)に空いている宿・ホテル|〇軒に空き」。sitemapとエリアページから案内する")
+    import scenes as _bsc
     # 日付ページの行事の名前と、全国の日付ページ(/2026-12-19/)・全国の来週末/クリスマスのページ
     _evc = {"holidays": ["2027-01-01", "2027-01-11", "2027-02-11"], "events": [], "areas": {}}
     _ev = _bc.day_events(_evc, _d0(2026, 12, 14), [_d0(2026, 12, 24), _d0(2026, 12, 31), _d0(2027, 1, 9), _d0(2027, 2, 10), _d0(2026, 12, 22)])
@@ -271,7 +272,9 @@ with tempfile.TemporaryDirectory() as tmp:
                             or (_d0.fromisoformat(x) + timedelta(days=1)).isoformat() in cfg.get("holidays", []) for x in _nd)
           and re.search(r"<title>\d+月\d+日\(.\)(・[^に|]+)?に空いている温泉地の宿", _ndt) is not None
           and f"/{_nd[0]}/" in sm and "hb.afl.rakuten.co.jp" in _ndt and 'href="https://hotel.rakuten' not in _ndt
-          and (out / "raishumatsu" / "index.html").exists() and "/raishumatsu/" in sm,
+          and (out / "raishumatsu" / "index.html").exists() and "/raishumatsu/" in sm
+          and (not any(x["slug"] == "renkyu2" and x["dates"] for x in _bsc.all_scenes(cfg, today))
+               or ((out / "renkyu2" / "index.html").exists() and "/renkyu2/" in sm)),
           "全国の日付ページ: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)だけ作り、sitemapに載せる。全国の来週末ページも作る")
     # 平日の日付ページと、人気の温泉地の条件×日付のページ(/箱根-露天/2026-12-26/)
     _dpd = _bc.date_page_days(cfg, today)
