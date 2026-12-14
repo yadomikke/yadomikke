@@ -49,6 +49,7 @@ AREA_ONLY_SCENES = {"raishu": "raishumatsu", "xmas": "christmas"}
 AREA_ONLY_LABEL = {"xmas": "クリスマス(イブ・当日)"}
 # クリスマスは、記念日・客室露天風呂の条件ページにも日付ページを作る(「箱根で記念日に泊まれる宿、クリスマスに空いてる?」のような質問向け)
 XMAS_FEATS = ("kinenbi", "roten")
+NENMATSU_FROM, NENMATSU_TO = 28, 3   # 年末年始として条件×日付のページを毎日作る期間(12/28〜1/3)
 FEAT_DATE_AREAS = 20   # 条件×日付のページ(/箱根-露天/2026-12-24/)を作る温泉地の数(config.json の並びで上から。人気の温泉地)
 FEAT_DATE_PAGES = set()   # 今回作った条件×日付のページ(「hakone-roten/2026-12-24」)。エリアの日付ページからつなぐ
 # 日付ごとのページ(/草津/2026-12-30/)。「12月30日 草津温泉 空いてる宿」のような、日付をはっきり言う質問に答える
@@ -3371,8 +3372,10 @@ def national_date_days(cfg, today):
 
 
 def feat_date_days(cfg, today):
-    """条件×日付のページを作る日: 全国の日付ページと同じ、泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)"""
-    return national_date_days(cfg, today)
+    """条件×日付のページを作る日: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)と、年末年始の毎日(12/28〜1/3)。
+    年末年始は平日でも予約が集中するため(12/14の確認で「12/30 修善寺 記念日」に答えるページがなかった)"""
+    nen = {d for d in date_page_days(cfg, today) if (d.month == 12 and d.day >= NENMATSU_FROM) or (d.month == 1 and d.day <= NENMATSU_TO)}
+    return sorted(set(national_date_days(cfg, today)) | nen)
 
 
 def area_date_pages(cfg, hotels, state, area, today):
@@ -3431,16 +3434,18 @@ def daylist_dates(fetched_map, dates):
 
 def daylist_html(title, items, holidays, legend):
     """日ごとの空きを、1日1行の文章で並べる(AIが「12/28に空いている宿は?」に答えやすいように)。
-    items: [(日付, 確認した宿の数, [(最安, 宿名)] 安い順)]"""
+    items: [(日付, 確認した宿の数, [(最安, 宿)] 安い順)]。
+    宿名は、口コミ PICK_MIN_REVIEWS 件以上の宿から安い順に3軒(AIはこの行の宿名を答えにそのまま使うため、口コミのない貸部屋などを載せない)"""
     lines = []
     for d, n_chk, ok in items:
         if not n_chk:
             continue
         if ok:
             low = next((p for p, _ in ok if p), None)
-            names = [n for p, n in ok if p][:3]
+            names = [f"{h['name']}(★{h['review']}・{yen_full(p)}〜)" if h.get("review") else h["name"]
+                     for p, h in ok if p and (h.get("reviews") or 0) >= PICK_MIN_REVIEWS][:3]
             lines.append(f"{day_label(d, holidays)} 空き{len(ok)}軒" + (f"・最安{yen_full(low)}〜" if low else "")
-                         + (f"・安い順に{'、'.join(names)}" if names else ""))
+                         + (f"・口コミ{PICK_MIN_REVIEWS}件以上の宿で安い順に{'、'.join(names)}" if names else ""))
         else:
             lines.append(f"{day_label(d, holidays)} 空きなし(確認{n_chk}軒・すべて満室)")
     if not lines:
@@ -3701,8 +3706,8 @@ def render_page(cfg, hotels, state, stats, page, now, demo):
                 if c:
                     _n += 1
                     if status(c, feat) == "ok":
-                        _ok.append((c["f"][feat][0], h["name"]))
-            _ok.sort(key=lambda x: (x[0] or 9e9, x[1]))
+                        _ok.append((c["f"][feat][0], h))
+            _ok.sort(key=lambda x: (x[0] or 9e9, x[1]["name"]))
             _dl.append((d, _n, _ok))
         out.append(daylist_html(f"{alabel}の{flabel}の宿 日ごとの空き", _dl, holidays,
                                 f"{cond_text(cfg)}・{flabel}の部屋に空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
@@ -4357,7 +4362,7 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     _adl = []
     for d in daylist_dates(state.get("fetched_by", {}).get(area, {}), [today + timedelta(days=i) for i in range(area_days(cfg, area))]):
         _c, _ok, _ = area_day_info(hotels, state, area, d)
-        _adl.append((d, _c, [(p, h["name"]) for p, h in _ok]))
+        _adl.append((d, _c, list(_ok)))
     inner.append(daylist_html(f"{area_noun(cfg, area)} 日ごとの空き", _adl, holidays,
                               f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
     if any(pc.values()):
@@ -4532,7 +4537,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
              + (f'<p class="rkeep">{esc(_keep_txt)}</p>' if _keep_txt else "")
              + (f'<p class="lead">泊まる日 {esc(span)}。{esc(sc["note"])}</p>' if span else "") + "</div>"]
     inner.append(daylist_html(f"{alabel}の{sc['name']} 日ごとの空き",
-                              [(d, n, [(p, h["name"]) for p, h in ok]) for d, n, ok, _ in per], holidays,
+                              [(d, n, list(ok)) for d, n, ok, _ in per], holidays,
                               f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
     # 口コミ評価の高い宿(この日程のどこかで空いている宿)
     top = sorted([u for u in union.values() if (u[0].get("reviews") or 0) >= PICK_MIN_REVIEWS and u[1]],

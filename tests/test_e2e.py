@@ -294,6 +294,10 @@ with tempfile.TemporaryDirectory() as tmp:
           and f"/{_fd[0].parent.name}/{_fd[0].name}/" in sm and "hb.afl.rakuten.co.jp" in _fdt
           and f'href="../../{_fd[0].parent.name}/{_fd[0].name}/"' in (out / _fa / _fd[0].name / "index.html").read_text(encoding="utf-8"),
           "条件×日付のページ: 人気の温泉地・泊まる人が多い夜だけ作り、見出しは質問の形。sitemapと温泉地の日付ページからつなぐ")
+    _dlh = _bc.daylist_html("t", [(_d0(2026, 12, 25), 5, [(8000, {"name": "貸部屋101", "reviews": 0}), (9000, {"name": "よい宿", "review": "4.5", "reviews": 120})])], set(), "")
+    check("貸部屋101" not in _dlh and "よい宿(★4.5・¥9,000〜)" in _dlh and "空き2軒" in _dlh
+          and _d0(2026, 12, 30) in _bc.feat_date_days(cfg, _d0(2026, 12, 14)) and _d0(2026, 12, 22) not in _bc.feat_date_days(cfg, _d0(2026, 12, 14)),
+          "日ごとの空きの宿名は口コミの多い宿から選ぶ(貸部屋などを載せない)。条件×日付のページは年末年始(12/28〜1/3)の平日も作る")
     _xm = out / "hakone" / "christmas" / "index.html"
     _xr = out / "hakone-roten" / "christmas" / "index.html"
     _xrt = _xr.read_text(encoding="utf-8") if _xr.exists() else ""
@@ -355,8 +359,8 @@ with tempfile.TemporaryDirectory() as tmp:
     ar = (out / "hakone" / "index.html").read_text(encoding="utf-8")
     check("箱根温泉の宿・ホテルの空室【今夜・明日・今週末】" in ar and 'id="daylist"' in ar and "箱根(楽天トラベル掲載3軒)で空きがある宿は、今夜は" in ar and 'href="../hakone-roten/"' in ar and "/hakone/" in sm,
           "エリアページ(/hakone/)に、今夜などの空き数と、条件別ページへのリンクがある")
-    check('id="daylist"' in page and "空き1軒・最安¥50,001〜・安い順に宿1" in page and "空き2軒" in ar,
-          "エリア・条件のページに「日ごとの空き」(1日1行: 空き軒数・最安・安い順の宿名)を文章で載せる")
+    check('id="daylist"' in page and "空き1軒・最安¥50,001〜" in page and "空き2軒" in ar,
+          "エリア・条件のページに「日ごとの空き」(1日1行: 空き軒数・最安・口コミの多い宿の安い順の宿名)を文章で載せる")
     _an = (out / "hakone" / "nenmatsu" / "index.html").read_text(encoding="utf-8")
     _ak = (out / "hakone" / "konya" / "index.html").read_text(encoding="utf-8")
     check(re.search(r"<title>箱根温泉で今日・今夜\(\d+月\d+日・.\)泊まれる宿・ホテル", _ak) is not None
