@@ -2881,6 +2881,7 @@ GUIDES = {
                     "who": "車椅子を使う方や、高齢の家族と一緒に旅行する方に向いています。",
                     "tips": ["対応の範囲(段差・浴場の手すり・客室の広さなど)は宿ごとに大きく違います。必要な設備は予約前に宿へ確認しましょう。", "車椅子利用者用の客室は数が少ないため、早めの予約がおすすめです。"]},
 }
+NATIONAL_PICK_REVIEWS = 100   # 全国のページの冒頭に書く「口コミ上位の空き宿」は、口コミがこの件数以上の宿から
 PICK_MIN_REVIEWS = 20   # おすすめに載せるのは、口コミがこの件数以上の宿だけ
 DETAIL = {}             # 宿の詳細(main() が入れる)
 SNAPS = {}              # ページごとの曜日別集計(main() が入れる)
@@ -3327,12 +3328,13 @@ def area_scenes(cfg, today):
 
 
 def date_page_days(cfg, today):
-    """日付ごとのページを作る日: 6週間先までの毎日と、クリスマス・年末年始・連休の日(今夜・明日は専用のページがあるので除く)。
-    平日もページにする(「12月22日 箱根 空室」のような平日の質問にも答えるため)。空室を取得できていない日は、エリアごとに作らない"""
-    out = {today + timedelta(days=i) for i in range(2, DATE_PAGE_AHEAD + 1)}
+    """日付ごとのページを作る日: 今日から6週間先までの毎日と、クリスマス・年末年始・連休の日。
+    平日もページにする(「12月22日 箱根 空室」のような平日の質問にも答えるため)。空室を取得できていない日は、エリアごとに作らない。
+    今日・明日の分も残す(先の日付のときに検索エンジンに登録されたURLが、泊まる当日まで同じ場所にあるように)"""
+    out = {today + timedelta(days=i) for i in range(0, DATE_PAGE_AHEAD + 1)}
     for sc in all_scenes(cfg, today):
         if sc["slug"] in ("xmas", "nenmatsu", "renkyu", "renkyu2"):
-            out |= {d for d in sc["dates"] if 2 <= (d - today).days <= DATE_PAGE_SEASON}
+            out |= {d for d in sc["dates"] if 0 <= (d - today).days <= DATE_PAGE_SEASON}
     return sorted(out)
 
 
@@ -3938,7 +3940,7 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
     nav = ('<nav class="chips" aria-label="日程を選ぶ"><b>日程から探す</b>'
            + "".join(f'<a href="../{esc(k)}/"' + (' aria-current="page"' if k == slug else "") + f">{esc(n)}</a>" for k, n, *_ in wl)
            + '<a href="../imakara/">今から泊まれる宿</a><a href="../ugoki/">空きが出た宿</a></nav>')
-    bullets, rows, picks_html, ld_items = [], "", [], []
+    bullets, rows, picks_html, ld_items, _all = [], "", [], [], []
     for area, v in sm["per"]:
         alabel = cfg["areas"][area]["label"]
         nv = len(v["vacant"])
@@ -3950,6 +3952,7 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
                  f"<td>{area_pages_links(cfg, area, '../')}</td></tr>")
         top = sorted([x for x in v["vacant"] if (x[0].get("reviews") or 0) >= PICK_MIN_REVIEWS],
                      key=lambda x: (-_rv(x[0]), x[1] or 9e9, x[0]["name"]))[:WHEN_PICKS]
+        _all += [(h, p_, d_, alabel) for h, p_, d_ in v["vacant"]]
         if top:
             lis = "".join(
                 f"<li>{name_link(h, d)}<small>★{esc(h.get('review'))}(口コミ{(h.get('reviews') or 0):,}件)"
@@ -3967,9 +3970,16 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
         lead = f"{name}({sp})の空室は、まだ取得中です。"
     details = [note, f"条件(客室露天風呂など)は問わず、楽天トラベルでその日に1部屋でも空きがある宿を数えています。",
                f"楽天トラベルの空室検索APIから{freq_text(cfg)}に取得した値で、リアルタイムではありません。直前の日程ほど変わりやすいので、予約前に楽天トラベルでご確認ください。"]
+    # 全エリアの口コミ上位の空き宿(温泉地名つき)。冒頭と説明文に書く
+    _arl = {h["no"]: a for h, _, _, a in _all}
+    # 全国のページは、口コミの多い宿(100件以上)から選ぶ(小さな宿が★5.0で並ばないように)。予算別は温泉地のページだけ
+    _vp = vacant_picks_txt([(h, p_, d_) for h, p_, d_, _ in _all], holidays, len(ds) > 1, lambda h: _arl.get(h["no"], ""),
+                           min_rev=NATIONAL_PICK_REVIEWS) if ds else ""
+    _bt = ""
     inner = [f'<div class="hero"><div class="crumb"><a href="../">{esc(site["name"])}</a> › {esc(name)}</div>'
              f"<h1>{esc(t)}【全エリア】</h1>"
-             f'<p class="lead">{esc(sp)} ・ 温泉地{len(cfg["areas"])}エリアの空きを、まとめて自動で数えています。</p></div>',
+             + (f'<p class="lead qpicks">{esc(_vp + _bt)}</p>' if _vp or _bt else "")
+             + f'<p class="lead">{esc(sp)} ・ 温泉地{len(cfg["areas"])}エリアの空きを、まとめて自動で数えています。</p></div>',
              answer_html(fmt_dt(sm["newest"]) if sm["newest"] else "", lead, bullets, details, f"{name}の空室まとめ",
                          mood=("happy" if sm["vacant"] else "sleepy")), nav]
     inner.append('<section class="card"><h2>エリア別の空き</h2><div class="scroll"><table class="stat"><thead><tr><th>エリア</th><th>確認できた宿</th>'
@@ -3978,7 +3988,7 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
     inner += picks_html
     if picks_html:
         inner.append(f"<p class='legend'>口コミ評価の高い順(口コミ{PICK_MIN_REVIEWS}件以上)に、機械的に並べています。広告料や報酬とは無関係です。</p>")
-    faq = [(f"{name}、温泉地の宿に空きはありますか?", lead + (" " + " / ".join(bullets) if bullets else "")),
+    faq = [(f"{name}、温泉地の宿に空きはありますか?", lead + _vp + (" " + " / ".join(bullets) if bullets else "")),
            ("この数字はいつのものですか?", f"各エリアの「取得」の時刻の値です。{freq_text(cfg)}に更新しています。")]
     inner.append(faq_html(faq))
     ld = [breadcrumb_ld([(site["name"], base + "/"), (name, canonical)]),
@@ -3995,7 +4005,7 @@ def render_when(cfg, hotels, state, slug, name, ds, note, wl, now, demo):
         _omt = f"大晦日{jp_day(_om)}は{_oms['vacant']:,}軒・期間中" if _oms and _oms["checked"] else ""
         title = f"{t}|{len(cfg['areas'])}温泉地で{_omt}計{sm['vacant']:,}軒に空き【{sp}・{md(now.date())}更新】 | {site['name']}"
         desc = (f"{name}({sp})に空きがある温泉地の宿は、{len(cfg['areas'])}エリアで計{sm['vacant']:,}軒(確認できた{sm['checked']:,}軒中・{cond_text(cfg)}・条件を問わない数)。"
-                + " / ".join(bullets[:6]) + (f"({fmt_dt(sm['newest'])}時点)" if sm["newest"] else ""))[:240]
+                + _vp + " / ".join(bullets[:4]) + (f"({fmt_dt(sm['newest'])}時点)" if sm["newest"] else ""))[:320]
     else:
         title = f"{t}【{md(now.date())}時点・全エリア】 | {site['name']}"
         desc = lead
@@ -4132,6 +4142,18 @@ def budget_txt(items):
         if len(inb) == len(items):
             break
     return "、".join(parts)
+
+
+def vacant_picks_txt(items, holidays, multi=False, area_of=None, n=3, min_rev=PICK_MIN_REVIEWS):
+    """冒頭に書く「口コミ上位の空き宿」の一文。items は [(宿, 1泊2名1室の最安, 日付)]。
+    AIは予約したい人への答えに、ページ冒頭の宿名をそのまま使うため(12/14の確認で、説明文の3軒が順番どおり答えに使われた)"""
+    top = sorted([x for x in items if x[1] and (x[0].get("reviews") or 0) >= min_rev],
+                 key=lambda x: (-_rv(x[0]), x[1], x[0]["name"]))[:n]
+    if not top:
+        return ""
+    return "口コミ上位の空き宿: " + "、".join(
+        f"{h['name']}(" + (f"{area_of(h)}・" if area_of else "") + (f"★{h['review']}・" if h.get("review") else "")
+        + (f"{special_label(d, holidays)} " if multi else "") + f"{yen_full(p)}〜)" for h, p, d in top) + "。"
 
 
 def free_days_txt(per, holidays, n=3):
@@ -4498,10 +4520,15 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     _kn = next((len(ok) for d, _, ok, _ in per if d == _kd), None) if _kp else None
     _keep_txt = (f"📊 {alabel}で{special_label(_kd, holidays)}に空いている宿({_kn}軒)のうち、当日まで空いたまま残るのは約{_kp}%の見込みです"
                  f"(当サイトの観測から計算)。{keep_advice(_kp)}") if _kp and _kn else ""
+    # 口コミ上位の空き宿と、予算別の宿(1日だけのページ)。冒頭と説明文に書く
+    _vp = vacant_picks_txt([(u[0], u[1], u[2]) for u in union.values()], holidays, multi) if per else ""
+    _bt = budget_txt([(u[1], u[0]) for u in union.values()]) if len(per) == 1 else ""
+    _bt = f"予算別({cond_text(cfg)}の最安を2名で割った1人あたり): {_bt}。" if _bt else ""
     inner = [hero_banner(thin=True) + f'<div class="hero"><div class="crumb"><a href="../../">{esc(site["name"])}</a> › '
              f'<a href="../">{esc(alabel)}</a> › {esc(sc["name"])}</div>'
              f"<h1>{esc(_h1)}</h1>"
              f'<p class="qans" id="qans">{esc(lead)}</p>'
+             + (f'<p class="lead qpicks">{esc(_vp + _bt)}</p>' if _vp or _bt else "")
              + (f'<p class="rkeep">{esc(_keep_txt)}</p>' if _keep_txt else "")
              + (f'<p class="lead">泊まる日 {esc(span)}。{esc(sc["note"])}</p>' if span else "") + "</div>"]
     inner.append(daylist_html(f"{alabel}の{sc['name']} 日ごとの空き",
@@ -4528,7 +4555,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
                                + f'">{esc(cfg["features"][p["feature"]]["label"])}</a>' for p in feats) + "</nav>")
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
-    faq = [(f"{scn}に{alabel}で泊まれる宿はありますか?", lead)]
+    faq = [(f"{scn}に{alabel}で泊まれる宿はありますか?", lead + _vp)]
     if _keep_txt:
         faq.append((f"{alabel}の{special_label(_kd, holidays)}は、いつ埋まりそうですか?", _keep_txt.replace("📊 ", "")))
     for d, n_chk, ok, ft in per:
@@ -4556,7 +4583,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     _omt = f"大晦日{jp_day(_om)}{_omn}軒・期間中" if _omn is not None else ""
     title = (f"{_tt}|{_omt}{len(union)}軒に空き" + (f"・最安{yen_full(low)}〜" if low else "")
              + f"【{span}・{md(today)}更新】 | {site['name']}") if per else f"{alabel}の{scn}の空室【{span}】 | {site['name']}"
-    desc = lead[:260]
+    desc = (lead + _vp + _bt)[:320]
     return shell(cfg, demo, "../../", title, desc, canonical, "".join(inner), ld, noindex=not per), bool(per)
 
 
@@ -5758,6 +5785,16 @@ def main():
         for _sub in (out_dir / page["slug"]).iterdir():
             if _sub.is_dir() and DATE_RE.match(_sub.name) and _sub.name not in _fkeep:
                 shutil.rmtree(_sub, ignore_errors=True)
+        if _fkeep:
+            # 条件ページ(/箱根-露天/)から、その条件×日付のページへつなぐ(検索エンジン・AIがたどれる道を増やす)
+            _mk = '<nav class="chips" aria-label="日程から探す">'
+            _i = text.find(_mk)
+            _j = text.find("</nav>", _i) + len("</nav>") if _i >= 0 else -1
+            _fl = sorted(_fkeep)
+            _nav_d = ('<nav class="chips" aria-label="日付で見る"><b>日付で見る</b>'
+                      + "".join(f'<a href="./{x}/">{esc(jp_day(date.fromisoformat(x)) + ("・" + _evs[date.fromisoformat(x)] if date.fromisoformat(x) in _evs else ""))}</a>' for x in _fl) + "</nav>")
+            if _j > 0:
+                write_page(out_dir, page["slug"], text[:_j] + _nav_d + text[_j:])
         # テーマ別(高評価・3万円以下など)と、作らなくなった日程のページは消す(古いURLは _redirects で親ページへ)
         for sub in [th["slug"] for th in cfg.get("themes", [])] + list(DROPPED_SCENES):
             shutil.rmtree(out_dir / page["slug"] / sub, ignore_errors=True)

@@ -158,10 +158,10 @@ check(bs.pick_urls(_u5, {}, "2026-12-11", _B, 100, (), _ord)
       == [_B + "/hakone/2026-12-19/", _B + "/atami/2026-12-19/", _B + "/gero/2026-12-19/", _B + "/hakone/2026-12-26/",
           _B + "/hakone-roten/nenmatsu/", _B + "/gero-roten/nenmatsu/"],
       "Bing: 同じ日付・同じ日程なら、人気の温泉地(config.json の並びで先)を先に送る")
-_u6 = [_B + "/", _B + "/shumatsu/", _B + "/hakone/", _B + "/stats/"] + [_B + f"/hakone/2027-01-{d:02d}/" for d in range(16, 31)]
-_s6 = {_B + "/": "2026-12-01", _B + "/shumatsu/": "2026-12-02", _B + "/hakone/": "2026-12-01", _B + "/stats/": "2026-12-01"}
+_u6 = [_B + "/", _B + "/shumatsu/", _B + "/hakone/", _B + "/privacy/"] + [_B + f"/hakone/2027-01-{d:02d}/" for d in range(16, 31)]
+_s6 = {_B + "/": "2026-12-01", _B + "/shumatsu/": "2026-12-02", _B + "/hakone/": "2026-12-01", _B + "/privacy/": "2026-12-01"}
 _p6 = bs.pick_urls(_u6, _s6, "2026-12-11", _B, 5)
-check(_p6[:2] == [_B + "/", _B + "/shumatsu/"] and _B + "/hakone/" not in _p6 and _B + "/stats/" not in _p6 and len(_p6) == 5,
+check(_p6[:2] == [_B + "/", _B + "/shumatsu/"] and _B + "/hakone/" not in _p6 and _B + "/privacy/" not in _p6 and len(_p6) == 5,
       "Bing: トップ・全国の日程ページの7日ごとの送り直しは、新しいページが多くても毎日先に送る(温泉地・説明のページは枠が余ったら)")
 _rc = {"sent": {_B + "/2026-12-26/": "2026-12-05", _B + "/hakone/2026-12-26/": "2026-12-05", _B + "/hakone/": "2026-12-04",
                 _B + "/hotel/1/": "2026-12-03", _B + "/hakone/2027-01-09/": "2026-12-10", _B + "/atami/2026-12-26/": "2026-12-06"},
@@ -188,6 +188,11 @@ _u9 = [_B + "/hakone-roten/2026-12-19/", _B + "/gero/2026-12-24/", _B + "/hakone
 check(bs.pick_urls(_u9, {}, "2026-12-11", _B, 100, (), _ord)
       == [_B + "/renkyu2/", _B + "/hakone/2026-12-19/", _B + "/hakone-roten/2026-12-19/", _B + "/gero/2026-12-24/", _B + "/hakone/2027-01-09/", _B + "/hakone-roten/2027-01-09/"],
       "Bing: 2週間以内の条件×日付のページは、同じ日の温泉地の日付ページのすぐあとに送る。全国の連休(成人の日など)のページは最初")
+_u10 = [_B + "/hakone/2026-12-19/", _B + "/privacy/", _B + "/shisu/", _B + "/column/chokuzen/", _B + "/stats/", _B + "/hakone/"]
+_p10 = bs.pick_urls(_u10, {}, "2026-12-11", _B, 100)
+check(set(_p10[:3]) == {_B + "/shisu/", _B + "/column/chokuzen/", _B + "/stats/"} and _p10[-1] == _B + "/privacy/"
+      and bs.is_core(_B + "/column/chokuzen/", _B),
+      "Bing: 独自データのページ(空室指数・統計・相場・空きが出た宿・コラム)は、トップと同じく最優先で送り、7日ごとに送り直す")
 import scenes as _sc  # noqa: E402
 _ex = _sc.extra_dates({"search": {"days_ahead": 21}, "holidays": ["2027-01-11", "2027-02-11"], "areas": {}}, date(2026, 12, 14))
 check(date(2027, 1, 23) in _ex and date(2027, 2, 10) not in _ex and date(2027, 1, 22) not in _ex and date(2027, 1, 10) in _ex,

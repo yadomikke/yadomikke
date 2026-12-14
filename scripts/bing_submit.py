@@ -33,7 +33,10 @@ TITLE_CHANGED = "2026-12-09"
 # 泊まる人が特に多い日(土曜日・祝日の前日のほかに)。日付ページは、こうした日を先に送る
 BUSY_MD = {"12-24", "12-31", "01-01"}
 RESEND_SHARE = 20   # 1日の送信枠のうち、送り直しに使う数(残りは、まだ送っていないページ)
-LOW = {"privacy", "stats", "report", "souba", "ugoki"}
+LOW = {"privacy", "report"}
+# ヤドミッケ独自の観測データのページ(空室指数・統計・料金相場・空きが出た宿・コラム)。トップと同じく最優先で送る
+# (12/14の確認で、傾向を聞く質問ではこれらのページがほぼ独占的に使われた)
+DATA_PAGES = {"shisu", "stats", "souba", "ugoki", "column"}
 KEEP_SHARE = 5      # 1日の送信枠のうち、トップ・全国の日程ページの7日ごとの送り直しに必ず使う数(新しいページが多くても後回しにしない)
 CHECK_PER_DAY = 30  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
 CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
@@ -82,6 +85,8 @@ def rank(url, base, today=None, holidays=(), order=None):
         return (3, depth(url, base))
     if head in DATE_HUBS and depth(url, base) <= 1:
         return (0, 0)
+    if head in DATA_PAGES and depth(url, base) <= 2:
+        return (0, 0)
     tail = rel.split("/")[-1] if rel else ""
     # 2週間以内の日付ページは、日程別のページより先に送る(泊まる人が多い日 → 近い日付の順)
     pd = page_date(url, base)
@@ -111,10 +116,10 @@ def rank(url, base, today=None, holidays=(), order=None):
 
 
 def is_core(url, base):
-    """トップ・全国の日程ページ・全国の日付ページ・空室指数(いちばん大事なページ)"""
+    """トップ・全国の日程ページ・全国の日付ページ・独自データのページ(いちばん大事なページ)"""
     rel = url[len(base):].strip("/")
     head = rel.split("/")[0] if rel else ""
-    return depth(url, base) <= 1 and (head in DATE_HUBS or head == "shisu" or page_date(url, base) is not None)
+    return (depth(url, base) <= 1 and (head in DATE_HUBS or page_date(url, base) is not None)) or (head in DATA_PAGES and depth(url, base) <= 2)
 
 
 def pick_urls(urls, sent, today, base, limit, holidays=(), order=None):
@@ -133,7 +138,7 @@ def pick_urls(urls, sent, today, base, limit, holidays=(), order=None):
                   key=rk)[:min(RESEND_SHARE, limit // 5)]
     old = []
     for u in urls:
-        if u in sent and depth(u, base) <= 1 and not is_hotel(u, base):
+        if u in sent and (depth(u, base) <= 1 or is_core(u, base)) and not is_hotel(u, base):
             try:
                 age = (date.fromisoformat(today) - date.fromisoformat(sent[u])).days
             except ValueError:

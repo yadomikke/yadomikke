@@ -278,8 +278,13 @@ with tempfile.TemporaryDirectory() as tmp:
           "全国の日付ページ: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)だけ作り、sitemapに載せる。全国の来週末ページも作る")
     # 平日の日付ページと、人気の温泉地の条件×日付のページ(/箱根-露天/2026-12-26/)
     _dpd = _bc.date_page_days(cfg, today)
-    check(all(today + timedelta(days=i) in _dpd for i in range(2, _bc.DATE_PAGE_AHEAD + 1)) and today + timedelta(days=1) not in _dpd,
-          "日付ページは、平日も含めて6週間先までの毎日を候補にする(今夜・明日は専用のページ)")
+    check(all(today + timedelta(days=i) in _dpd for i in range(0, _bc.DATE_PAGE_AHEAD + 1)) and today - timedelta(days=1) not in _dpd,
+          "日付ページは、平日も含めて今日から6週間先までの毎日を候補にする(今日・明日の分も消さずに残す)")
+    _hd = out / "hakone" / today.isoformat() / "index.html"
+    _hdt = _hd.read_text(encoding="utf-8") if _hd.exists() else ""
+    check(not _hd.exists() or ("口コミ上位の空き宿: " in _hdt.split("</h1>")[1][:3000]
+                               and "口コミ上位の空き宿: " in re.search(r'name="description" content="([^"]*)"', _hdt).group(1)),
+          "日付ページの冒頭と説明文に「口コミ上位の空き宿: 宿名(★・料金)」を書く(AIが予約したい人への答えに宿名を使うため)")
     _fd = sorted(p_ for p_ in out.glob("*-*/????-??-??") if p_.is_dir() and not re.match(r"^\d{4}-", p_.parent.name))
     _fdt = (_fd[0] / "index.html").read_text(encoding="utf-8") if _fd else ""
     _fa = _fd[0].parent.name.split("-")[0] if _fd else ""
