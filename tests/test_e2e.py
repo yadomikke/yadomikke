@@ -672,10 +672,16 @@ check(hf.matches("sougei", {}, {"bt": "", "ft": "送迎バス"}) and not hf.matc
 import indexnow
 b = "https://x.example"
 urls = [b + "/", b + "/roten/shumatsu/", b + "/hotel/1/", b + "/hakone-roten/"]
-check(indexnow.pick_urls(urls, {}, "d1", b) == urls, "IndexNow: 初回はすべて通知する")
+check(sorted(indexnow.pick_urls(urls, {}, "d1", b)) == sorted(urls), "IndexNow: 初回はすべて通知する")
 sent = {u: "d1" for u in urls}
 check(indexnow.pick_urls(urls, sent, "d1", b) == [], "IndexNow: 同じ日に、通知済みのURLは再通知しない")
 check(indexnow.pick_urls(urls + [b + "/new/"], sent, "d2", b) == [b + "/", b + "/roten/shumatsu/", b + "/hakone-roten/", b + "/new/"][:0] + [b + "/new/", b + "/", b + "/roten/shumatsu/", b + "/hakone-roten/"],
       "IndexNow: 翌日は、新しいURLと浅いページだけ通知する(宿ページは再通知しない)")
+_iu = [b + "/hotel/9/", b + "/gero/2026-12-22/", b + "/hakone-roten/", b + "/hakone/2026-12-19/", b + "/2026-12-19/", b + "/gero/2026-12-19/", b + "/"]
+check(indexnow.pick_urls(_iu, {}, "2026-12-14", b, (), {"hakone": 0, "gero": 1})
+      == [b + "/", b + "/2026-12-19/", b + "/hakone/2026-12-19/", b + "/gero/2026-12-19/", b + "/gero/2026-12-22/", b + "/hakone-roten/", b + "/hotel/9/"]
+      and indexnow.pick_urls(_iu, {}, "2026-12-14", b, (), None, 3) == [b + "/", b + "/2026-12-19/", b + "/hakone/2026-12-19/"]
+      and indexnow.LIMIT == 1000,
+      "IndexNow: 1回1,000件まで。Bing への送信と同じ順番(トップ → 泊まる人が多い日 → 人気の温泉地 → 宿ページ)で通知する")
 
 print("\nすべて成功")

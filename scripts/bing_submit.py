@@ -35,7 +35,7 @@ BUSY_MD = {"12-24", "12-31", "01-01"}
 RESEND_SHARE = 20   # 1日の送信枠のうち、送り直しに使う数(残りは、まだ送っていないページ)
 LOW = {"privacy", "stats", "report", "souba", "ugoki"}
 KEEP_SHARE = 5      # 1日の送信枠のうち、トップ・全国の日程ページの7日ごとの送り直しに必ず使う数(新しいページが多くても後回しにしない)
-CHECK_PER_DAY = 10  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
+CHECK_PER_DAY = 30  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
 CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
 
 
