@@ -2798,7 +2798,7 @@ def llms_txt(cfg, digests, snaps_ok, now, wl=()):
               f"- [温泉地の空室データ統計]({base}/stats/): エリア・条件・曜日ごとの空き率と最安値の中央値" + ("(CSVあり)" if snaps_ok else ""),
               f"- [ヤドミッケとは]({base}/about/): サイトの概要(対象の温泉地・宿の数・できること・更新頻度)と、取得元・判定方法・限界・広告について",
               f"- [日付から温泉宿の空室を探す方法]({base}/guide/): ヤドミッケの使い方",
-              f"- [空室データでわかること]({base}/column/): 年末年始はいつ埋まるか・平日と週末の料金差・直前でも取れるかを、空室データで調べた記事(自動更新)", "",
+              f"- [空室データでわかること]({base}/column/): 年末年始はいつ埋まるか・年末年始の料金は普段の何倍か・平日と週末の料金差・直前でも取れるかを、空室データで調べた記事(自動更新)", "",
               "## 引用の際のお願い", "",
               "- 数字には取得日時を添えてください(各ページの「いまの空室まとめ」に記載)。",
               "- 出典は「ヤドミッケ(楽天トラベルの空室データをもとに集計)」としてください。", ""]
@@ -5325,7 +5325,8 @@ def col_nenmatsu(cfg, hotels, state, stats, today, holidays):
         body += ("<section class='card'><h2>宿泊日の何日前に埋まりやすいか</h2>"
                  f"<p>空いていた宿が1日のうちに満室になる割合は、{esc(fr_txt)}でした(全温泉地の合計・当サイトの観測)。"
                  "宿泊日が近づくほど、1日に埋まる割合が大きくなります。</p>"
-                 '<p><a href="../../ugoki/">満室から空きに戻った宿・埋まりやすさの詳しいデータ ›</a></p></section>')
+                 '<p><a href="../../ugoki/">満室から空きに戻った宿・埋まりやすさの詳しいデータ ›</a></p>'
+                 '<p><a href="../nenmatsu-ryokin/">年末年始の料金は普段の土曜の何倍?(料金の調査) ›</a></p></section>')
     tips = ("<section class='card'><h2>予約のコツ(データから)</h2><ul>"
             f"<li>大晦日・元日をはずして{md(most[0])}前後にずらすと、選べる宿が増えます。</li>"
             "<li>人気の温泉地ほど早く埋まります。泊まりたい温泉地が決まっていれば、早めに空きを確認するのがおすすめです。</li>"
@@ -5444,7 +5445,130 @@ def col_chokuzen(cfg, hotels, state, stats, today, holidays):
             "desc": f"今夜・明日に空いている温泉宿を、全国{len(cfg['areas'])}温泉地の空室データで調査。直前でも取れるか、満室から空きに戻る割合、空きが多い温泉地。"}
 
 
-COLUMN_MAKERS = (col_nenmatsu, col_heijitsu, col_chokuzen)
+NENRYO_BASE_DAYS = 60     # 「普段の土曜」を探す範囲(今日から何日先まで)
+NENRYO_MIN_NIGHT = 30     # 1泊あたり、比べられた宿がこの軒数未満の日は載せない
+NENRYO_MIN_AREA = 5       # 温泉地の表に載せる、比べられた宿の最少軒数
+
+
+def _cell_price(c):
+    """料金に使えるセルなら料金、使えなければ None(空きがない・料金がない・宿全体の最安料金からの見積もりは除く)"""
+    if not c or c.get("s") != "v":
+        return None
+    a = c.get("any") or [None]
+    if not a[0] or "PLAN" in str(a[1] if len(a) > 1 else ""):
+        return None
+    return int(a[0])
+
+
+def col_nenmatsu_ryokin(cfg, hotels, state, stats, today, holidays):
+    scenes = {s["slug"]: s for s in all_scenes(cfg, today)}
+    nen = scenes.get("nenmatsu")
+    if not nen or not nen["dates"]:
+        return None
+    nights = [d for d in nen["dates"] if d >= today]
+    special = set()
+    for k in ("nenmatsu", "renkyu", "renkyu2", "xmas"):
+        special |= set(scenes[k]["dates"]) if k in scenes else set()
+    base_days = [today + timedelta(days=o) for o in range(NENRYO_BASE_DAYS)]
+    base_days = [d for d in base_days if d not in special and d.weekday() == 5 and areastat.day_group(d - timedelta(days=1), holidays) != "sat" and (d + timedelta(days=2)).isoformat() not in holidays]   # ふつうの土曜だけ(3連休の土曜は除く)
+    if len(nights) < 3 or not base_days:
+        return None
+    cells = state.get("cells", {})
+    per_night = {d: [] for d in nights}           # 宿泊日 → 宿ごとの倍率
+    per_area = {}                                 # 温泉地 → 山場の日の倍率と料金
+    peak_set = None
+    hotel_rows = []                               # (温泉地, {宿泊日: 倍率}, 普段の土曜の料金)
+    for a in cfg["areas"]:
+        for no in areastat.area_nos(hotels, a):
+            cs = cells.get(no, {})
+            bp = [p for p in (_cell_price(cs.get(d.isoformat())) for d in base_days) if p]
+            if not bp:
+                continue
+            base = statistics.median(bp)
+            r = {}
+            for d in nights:
+                p = _cell_price(cs.get(d.isoformat()))
+                if p:
+                    r[d] = (p / base, p)
+                    per_night[d].append(p / base)
+            if r:
+                hotel_rows.append((a, r, base))
+    rows = [(d, statistics.median(v), sum(1 for x in v if x >= 1.5) / len(v), len(v)) for d, v in per_night.items() if len(v) >= NENRYO_MIN_NIGHT]
+    if len(rows) < 3:
+        return None
+    hi = max(rows, key=lambda x: x[1])
+    lo = min(rows, key=lambda x: x[1])
+    srt = sorted(rows, key=lambda x: x[1], reverse=True)
+    peak_set = {x[0] for x in srt[:3]}            # 倍率が高い3日を「山場」として温泉地を比べる
+    for a, r, base in hotel_rows:
+        v = [x for d, x in r.items() if d in peak_set]
+        if v:
+            e = per_area.setdefault(a, {"r": [], "p": [], "b": [], "n": 0})
+            e["r"] += [x for x, _ in v]
+            e["p"] += [p for _, p in v]
+            e["b"].append(base)
+            e["n"] += 1
+    arows = [(a, statistics.median(e["r"]), int(statistics.median(e["b"])), int(statistics.median(e["p"])), e["n"])
+             for a, e in per_area.items() if e["n"] >= NENRYO_MIN_AREA]
+    arows.sort(key=lambda x: x[1], reverse=True)
+    peak_txt = "・".join(md(d) for d in sorted(peak_set))
+    # 満室 → 空き(直近72時間の記録のうち、年末年始の宿泊日のもの)
+    nset = {d.isoformat() for d in nights}
+    ch = [c for c in state.get("changes", []) if c.get("d") in nset]
+    ch_n = {}
+    for c in ch:
+        ch_n[c["d"]] = ch_n.get(c["d"], 0) + 1
+    hm = stats.get("hotel_moves", {}).values()
+    full_n, back_n = sum(m[0] for m in hm), sum(m[1] for m in hm)
+    concl = [f"年末年始の温泉宿の料金は、同じ宿の普段の土曜とくらべて、{day_label(hi[0], holidays)}が約{hi[1]:.1f}倍で一番高くなっています"
+             f"(比べられた{hi[3]:,}軒の中央値・{cond_text(cfg)})。",
+             f"一番上がりにくいのは{day_label(lo[0], holidays)}で、約{lo[1]:.1f}倍です。",
+             f"普段の土曜の1.5倍以上になる宿の割合は、{day_label(hi[0], holidays)}が{hi[2] * 100:.0f}%、{day_label(lo[0], holidays)}が{lo[2] * 100:.0f}%です。"]
+    if len(arows) >= 2:
+        concl.append(f"山場({peak_txt})に上がり方が大きいのは{place_name(cfg, arows[0][0])}(約{arows[0][1]:.1f}倍)、"
+                     f"小さいのは{place_name(cfg, arows[-1][0])}(約{arows[-1][1]:.1f}倍)です。")
+    if ch:
+        concl.append(f"満室だった年末年始の宿が空きに戻った件数は、直近72時間で{len(ch):,}件ありました(キャンセルなど・当サイトの観測)。")
+    nrows = sorted(rows)
+    body = (f'<section class="card"><h2>年末年始の日ごとの料金(普段の土曜の何倍か)</h2>'
+            + '<div class="cbars">' + "".join(
+                f'<div class="cbar"><span class="cl">{esc(day_label(d, holidays))}</span><span class="ct"><i style="width:{max(2, round(100 * m / hi[1]))}%"></i></span>'
+                f'<span class="cv">約{m:.2f}倍 ({s * 100:.0f}%が1.5倍以上)</span></div>' for d, m, s, n in nrows) + "</div>"
+            + col_table(["宿泊日", "倍率(中央値)", "1.5倍以上の宿", "比べた宿"],
+                        [f"<tr><th>{esc(day_label(d, holidays))}</th><td>約{m:.2f}倍</td><td>{s * 100:.0f}%</td><td>{n:,}軒</td></tr>" for d, m, s, n in nrows],
+                        f"同じ宿の「普段の土曜」({esc('・'.join(md(d) for d in base_days))}の、空きがあった日)の最安値と、年末年始の各日の最安値をくらべた倍率です"
+                        f"({esc(cond_text(cfg))})。年末年始にまだ空きがある宿だけで計算しているため、先に埋まった人気の宿は入っていません。")
+            + "</section>")
+    if arows:
+        trs = [f'<tr><th><a href="../../{esc(a)}/nenmatsu/">{esc(place_name(cfg, a))}</a></th><td>約{r:.2f}倍</td><td>{esc(yen_full(b))}</td><td>{esc(yen_full(p))}</td><td>{n}軒</td></tr>'
+               for a, r, b, p, n in arows]
+        body += (f'<section class="card"><h2>温泉地ごとの上がり方({esc(peak_txt)}・倍率が大きい順)</h2>'
+                 + col_table(["温泉地", "倍率", "普段の土曜", "年末年始", "比べた宿"], trs,
+                             f"料金が一番高くなる3日間({esc(peak_txt)})の、同じ宿どうしの倍率の中央値。料金は最安値の中央値です。"
+                             f"比べられた宿が{NENRYO_MIN_AREA}軒未満の温泉地は載せていません。温泉地名を押すと、その温泉地の年末年始の空室へ進めます。")
+                 + "</section>")
+    if ch:
+        brs = [(day_label(d, holidays), ch_n.get(d.isoformat(), 0), "") for d in nights if ch_n.get(d.isoformat())]
+        body += ("<section class='card'><h2>満室から空きに戻った宿(直近72時間・年末年始の宿泊日)</h2>"
+                 + bars_html(brs, unit="件")
+                 + "<p class='legend'>前回の確認で満室だった宿が、次の確認で空きに戻った件数です(キャンセルや部屋の追加など)。同じ宿が何度か戻ることもあります。"
+                 + (f"これまでの観測全体では、満室の確認{full_n:,}回のうち{back_n / full_n * 100:.1f}%で空きに戻りました。" if full_n >= 1000 else "")
+                 + '<a href="../../ugoki/">いま空きに戻った宿の一覧 ›</a></p></section>')
+    body += ("<section class='card'><h2>年末年始を安く泊まるコツ(データから)</h2><ul>"
+             f"<li>{esc(day_label(lo[0], holidays))}は、普段の土曜とあまり変わらない料金です。日程を1日ずらすだけで下がることがあります。</li>"
+             f"<li>{esc(day_label(hi[0], holidays))}がいちばん高くなります。泊まる日を選べるなら、前後の日もくらべてみてください。</li>"
+             + (f"<li>上がり方が小さい温泉地({esc('・'.join(place_name(cfg, a) for a, *_ in arows[-3:]))}など)を選ぶ手もあります。</li>" if len(arows) >= 6 else "")
+             + "<li>満室の宿でも、キャンセルで空きが戻ることがあります。気になる宿はこまめに確認してください。</li>"
+             '<li><a href="../nenmatsu-itsu/">年末年始の温泉宿は、いつ埋まる?(空きの調査)</a>もあわせてどうぞ。</li></ul></section>')
+    faq = [("年末年始の温泉宿は、普段より何倍高いですか?", concl[0] + " " + concl[1]),
+           ("年末年始で一番安く泊まれる日はいつですか?", concl[1] + " " + concl[2]),
+           ("年末年始に満室の宿が空くことはありますか?", concl[-1] if ch else "満室の宿でも、キャンセルで空きが戻ることがあります。")]
+    return {"slug": "nenmatsu-ryokin", "title": "年末年始の温泉宿の料金は、普段の土曜の何倍?", "short": "年末年始の料金は普段の何倍?",
+            "concl": concl, "body": body, "faq": faq, "cta": ("年末年始に空いている温泉宿を見る", "../../nenmatsu/"),
+            "desc": f"年末年始(大晦日・お正月)の温泉宿の料金を、同じ宿の普段の土曜とくらべて調査。日ごとの倍率、温泉地ごとの上がり方、満室から空きに戻った件数。"}
+
+
+COLUMN_MAKERS = (col_nenmatsu, col_nenmatsu_ryokin, col_heijitsu, col_chokuzen)
 
 
 def build_columns(cfg, hotels, state, stats, today):
@@ -5499,7 +5623,7 @@ def render_column_index(cfg, cols, now, demo):
           {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": i + 1, "name": c["title"], "url": f"{canonical}{c['slug']}/"} for i, c in enumerate(cols)]}]
     return shell(cfg, demo, "../", f"空室データでわかること|温泉宿の予約時期・料金・直前予約 | {site['name']}",
-                 "温泉宿の空室データから、年末年始はいつ埋まるか、平日と週末の料金差、直前でも取れるかなどを調べた記事の一覧。",
+                 "温泉宿の空室データから、年末年始はいつ埋まるか、年末年始の料金は普段の何倍か、平日と週末の料金差、直前でも取れるかなどを調べた記事の一覧。",
                  canonical, inner, ld)
 
 
