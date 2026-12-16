@@ -150,8 +150,12 @@ try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(h===
 s=/chatgpt|openai/.test(t)?'chatgpt':/perplexity/.test(t)?'perplexity':/claude\.ai|anthropic/.test(t)?'claude':/gemini/.test(t)?'gemini':/copilot/.test(t)?'copilot':/google\./.test(t)?'google':/bing\./.test(t)?'bing':/yahoo\./.test(t)?'yahoo':(u||h)?'other':'direct';
 try{ss&&ss.setItem(k,s)}catch(e){}dl.push({event:'ym_landing',ym_src:s});}
 w.ymSrc=s;
-w.ymAff=function(){dl.push({event:'aff_click',ym_src:s,ym_page:location.pathname})};
-document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest?e.target.closest('a[href*="hb.afl.rakuten.co.jp"],a[href*="travel.rakuten.co.jp"]'):null;if(a)w.ymAff()},false);}catch(e){}})();"""
+w.ymAff=function(a){var sec='',lk='';try{var c=a&&a.closest&&a.closest('section,details,header,nav,footer');var h=c&&c.querySelector('h2,h3,summary');sec=(h?h.textContent:(c?c.tagName.toLowerCase():'')).replace(/\s+/g,' ').trim().slice(0,60);
+lk=a?((a.className||'')+(a.closest('tr')?' table':'')+(a.querySelector&&a.querySelector('img')?' img':'')).trim()||'text':''}catch(e){}
+dl.push({event:'aff_click',ym_src:s,ym_page:location.pathname,ym_kind:ymKind(),ym_sec:sec,ym_link:lk})};
+function ymKind(){var p=location.pathname.split('/').filter(Boolean);if(!p.length)return'top';if(p[0]==='hotel')return'hotel';if(p[0]==='column')return'column';
+if(/^\d{4}-\d{2}-\d{2}$/.test(p[p.length-1]))return'date';if(p.length>1)return'scene';return p[0].indexOf('-')>0?'area_feat':'area_or_hub'}
+document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest?e.target.closest('a[href*="hb.afl.rakuten.co.jp"],a[href*="travel.rakuten.co.jp"]'):null;if(a)w.ymAff(a)},false);}catch(e){}})();"""
 
 
 # iPhone の ChatGPT アプリの中で開いた人に、Safari で開き直す案内を出す(アプリ内のブラウザでは楽天のログインが引き継がれないため)
@@ -856,7 +860,7 @@ footer{border-top:1px solid var(--line);padding:20px 14px 44px;text-align:center
 .rctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .snum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;margin:12px 0}
 .snum h2{font-size:17px;color:var(--navy);margin-bottom:8px}.snum h2 small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:2px}
-.stiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}@media (min-width:720px){.stiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.reopen{margin:4px 0 8px;padding:8px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3d9a4;font-size:.92rem}.reopen a{white-space:nowrap}.stiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}@media (min-width:720px){.stiles{grid-template-columns:repeat(4,minmax(0,1fr))}.stiles[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .stile{display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#f6f9fd;border:1px solid #dbe5f1;color:var(--navy);text-decoration:none}
 .stile:hover{background:#eaf1fa}.stile .sl{font-size:13px;font-weight:700}.stile .sd{font-size:13px;color:#3b4148;line-height:1.25}.stile .sd b{font-size:26px;color:var(--cta);margin:0 2px;font-weight:800}
 .stile .sp{font-size:11px;color:var(--sub);margin-top:2px}.snum .amore summary{font-size:13px}
@@ -1201,7 +1205,7 @@ D.hotels.forEach(function(h){HM[h.no]=h;});
 if(tbl){tbl.addEventListener('click',function(e){var td=e.target.closest?e.target.closest('td.c'):null;
     if(!td||td.classList.contains('nd'))return;var tr=td.parentNode,h=HM[tr.getAttribute('data-h')];if(!h)return;
     var th=ths[Array.prototype.indexOf.call(tr.children,td)-1];if(!th)return;var iso=th.getAttribute('data-d'),u=lk(h,iso,h.c[iso]);
-    if(u&&u!=='#'){if(window.ymAff)ymAff();window.open(u,'_blank','noopener');}});
+    if(u&&u!=='#'){if(window.ymAff)ymAff(td);window.open(u,'_blank','noopener');}});
   var tm=document.getElementById('tmore');
   if(tm){tm.hidden=false;tm.addEventListener('click',function(){var tbody=tbl.tBodies[0];
     for(var i=D.tm;i<D.hotels.length;i++){var h=D.hotels[i],tr=el('tr');tr.setAttribute('data-h',h.no);
@@ -4269,6 +4273,9 @@ def rk_more_html(cfg, area, full_days=()):
     return f'<p class="rkmore">{esc(lead)}<br>' + " ・ ".join(links) + "</p>"
 
 
+PICK_SLUGS = ("konya", "shumatsu", "nenmatsu", "renkyu2")   # エリアのページで「口コミ評価の高い宿」を出す日程(この順に並べる)
+
+
 def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     site = cfg["site"]
     base = site["url"].rstrip("/")
@@ -4280,6 +4287,7 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     wk_per, wk_ds, wk_lbl = [], [], ""
     newest = None
     konya_n = None
+    pick_src = {}
     for slug, name, ds, note in wl:
         if not ds:
             continue
@@ -4306,16 +4314,29 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
                          f"<td>{esc(yen_full(lw)) + '〜' if lw else '—'}</td><td>{time_html(ft_) or '—'}</td></tr>")
                 if slug == "shumatsu":
                     wk_per.append((d, bool(c_), len(ok_), lw))
-        if slug in ("konya", "shumatsu"):
-            top = sorted([x for x in v["vacant"] if (x[0].get("reviews") or 0) >= PICK_MIN_REVIEWS],
-                         key=lambda x: (-_rv(x[0]), x[1] or 9e9, x[0]["name"]))[:5]
-            if top:
-                lis = "".join(
-                    f"<li class='wimg'>{thumb_html(h)}<div>{name_link(h, d)}<small>★{esc(h.get('review'))}(口コミ{(h.get('reviews') or 0):,}件)"
-                    + (f" ・ 最安{yen_full(p)}〜" if p else "") + (f"({esc(day_label(d, holidays))})" if len(ds) > 1 else "")
-                    + f' ・ {book_a(h, d, "楽天トラベルで空室を見る")}</small></div></li>' for h, p, d in top)
-                picks_html.append(f'<section class="card"><h2>{esc(alabel)}で{esc(lbl)}空いている、口コミ評価の高い宿</h2><ol class="hl picks">{lis}</ol></section>')
-                ld_items += [h for h, p, d in top]
+        if slug in PICK_SLUGS:
+            pick_src[slug] = (lbl, name, v, ds)
+    # 口コミ評価の高い宿: 今夜・今週末と、予約が集まる年末年始・次の連休。
+    # 年末年始・連休の欄は、上の欄に出た宿を除いて別の宿を見せる(同じ宿ばかり並ばないように)
+    shown = set()
+    for slug in PICK_SLUGS:
+        if slug not in pick_src:
+            continue
+        lbl, name, v, ds = pick_src[slug]
+        extra = slug in ("nenmatsu", "renkyu2")
+        top = sorted([x for x in v["vacant"] if (x[0].get("reviews") or 0) >= PICK_MIN_REVIEWS and not (extra and x[0]["no"] in shown)],
+                     key=lambda x: (-_rv(x[0]), x[1] or 9e9, x[0]["name"]))[:5]
+        if not top:
+            continue
+        shown |= {h["no"] for h, p, d in top}
+        lis = "".join(
+            f"<li class='wimg'>{thumb_html(h)}<div>{name_link(h, d)}<small>★{esc(h.get('review'))}(口コミ{(h.get('reviews') or 0):,}件)"
+            + (f" ・ 最安{yen_full(p)}〜" if p else "") + (f"({esc(day_label(d, holidays))})" if len(ds) > 1 else "")
+            + f' ・ {book_a(h, d, "楽天トラベルで空室を見る")}</small></div></li>' for h, p, d in top)
+        more = f'<p class="more"><a href="{esc(slug)}/">{esc(alabel)}の{esc(name.split("(")[0])}の空室をすべて見る ›</a></p>' if extra else ""
+        picks_html.append(f'<section class="card"><h2>{esc(alabel)}で{esc(lbl)}{"に" if extra else ""}空いている、口コミ評価の高い宿</h2>'
+                          f'<ol class="hl picks">{lis}</ol>{more}</section>')
+        ld_items += [h for h, p, d in top]
     pc = price_cells(cfg, hotels, state, area, today)
     n_h = len(areastat.area_nos(hotels, area))
     _wpd = per_day_txt(wk_per, "paren") if wk_per else ""
@@ -4943,7 +4964,37 @@ def data_json(cfg, hotels, state, wl, sums, now):
     }
 
 
-def home_answer(cfg, sums, wl, holidays, wkd=None):
+def reopen_counts(cfg, state, now, peak=frozenset(), hours=24):
+    """この{hours}時間に「満室 → 空き」になった (宿, 宿泊日) の数。/ugoki/ と同じ数え方。
+    返り値: (全体, いまも空いている数, 予約が集まる日程(peak)の数, そのうちいまも空いている数)"""
+    cut = now - timedelta(hours=hours)
+    seen = set()
+    for c in state.get("changes", []):
+        at = parse_dt(c.get("at", ""))
+        if at and at >= cut and c.get("a") in cfg["areas"] and c.get("d") and c.get("no"):
+            seen.add((c["no"], c["d"]))
+    still = {k for k in seen if (state.get("cells", {}).get(k[0], {}).get(k[1]) or {}).get("s") == "v"}
+    pk = {k for k in seen if k[1] in peak}
+    return len(seen), len(still), len(pk), len(pk & still)
+
+
+TILE_MAX = 6
+
+
+def reopen_html(reopen):
+    """トップページのタイルの下に出す「満室から空きが出た件数」(キャンセル待ちの人を /ugoki/ へ案内する)"""
+    if not reopen or not reopen[0]:
+        return ""
+    n_all, n_still, n_pk, n_pk_still, pk_name = reopen
+    extra = f"(うち{pk_name}の日程{n_pk:,}件)" if n_pk else ""
+    return (f'<p class="reopen">🔔 この24時間に、満室だった宿に空きが出たのは<b>{n_all:,}件</b>{esc(extra)}。'
+            f'いまも空いているのは{n_still:,}件です。<a href="ugoki/">空きが出た宿を見る ›</a></p>')
+
+
+TILE_ORDER = {"konya": 0, "ashita": 1, "shumatsu": 2, "nenmatsu": 3, "renkyu": 4, "renkyu2": 5}
+
+
+def home_answer(cfg, sums, wl, holidays, wkd=None, reopen=None):
     """トップページの最初に出す「いま空いている宿の数」。大きな数字のタイル(今夜・明日・今週末・年末年始など)と、
     折りたたんだ文章(検索・AI向けに、HTMLには常に入れておく)。wkd は今週末の [(日付, 空きのある宿の数)]"""
     parts, items, tiles = [], [], []
@@ -4960,18 +5011,24 @@ def home_answer(cfg, sums, wl, holidays, wkd=None):
         num = wk_txt if (slug == "shumatsu" and wk_txt) else f"{sm['vacant']:,}軒"
         parts.append(f"{lbl}は{num}")
         items.append(f'<li><a href="{esc(slug)}/">{esc(lbl)}</a>: {esc(num)}(確認{sm["checked"]:,}軒)</li>')
-        if len(tiles) < 4 and slug not in ("raishumatsu", "christmas") and (slug != "renkyu" or not any(x[0] == "nenmatsu" for x in wl)):
+        if slug not in ("raishumatsu", "christmas"):
             if slug == "shumatsu" and wk_txt:
                 big = "".join(f'<span class="sd">{WD[d.weekday()]}<b>{n:,}</b>軒</span>' for d, n in wkd)
             else:
                 big = f'<span class="sd"><b>{sm["vacant"]:,}</b>軒</span>'
-            tiles.append(f'<a class="stile" href="{esc(slug)}/"><span class="sl">{esc(name)}</span>{big}<span class="sp">{esc(sp)}</span></a>')
+            tiles.append((TILE_ORDER.get(slug, 9), len(tiles),
+                          f'<a class="stile" href="{esc(slug)}/"><span class="sl">{esc(name)}</span>{big}<span class="sp">{esc(sp)}</span></a>'))
+    # 大きな数字のタイルは最大6つ。年末年始・お正月・次の連休など、予約が集まる日程を優先する。2列で並ぶので偶数にそろえる
+    tiles = [t for *_, t in sorted(tiles)[:TILE_MAX]]
+    if len(tiles) > 4 and len(tiles) % 2:
+        tiles = tiles[:-1]
     if not parts:
         return "", ""
     lead = (f"{when_txt(newest)}温泉地{len(cfg['areas'])}エリアで空きがある宿は、" + "、".join(parts)
             + f"です({cond_text(cfg)}、条件を問わない数)。")
     html = (f'<section class="snum" id="answer"><h2>いま空いている宿の数<small>{esc(fmt_dt(newest))}時点・{len(cfg["areas"])}温泉地・1泊大人2名</small></h2>'
-            f'<div class="stiles">{"".join(tiles)}</div>'
+            f'<div class="stiles"{' data-n="6"' if len(tiles) == 6 else ""}>{"".join(tiles)}</div>'
+            + reopen_html(reopen) +
             # 文章と、ほかの日程・データへのリンクは折りたたむ(HTMLには入っているので、検索・AIには読まれる)
             f'<details class="amore"><summary>文章で読む・ほかのデータを見る</summary><p class="lead2">{esc(lead)}</p><ul class="ab">{"".join(items)}'
             '<li><a href="imakara/">今から泊まれる宿(今夜・夜遅くチェックインOK)</a></li><li><a href="ugoki/">きのうから空きが出た宿</a></li>'
@@ -6094,10 +6151,14 @@ def main():
     _hol = set(cfg.get("holidays", []))
     _wk = next((ds for slug, _, ds, _ in wl if slug == "shumatsu"), [])
     _wkd = [(d, sum(len(area_vacancy(hotels, state, a, [d])["vacant"]) for a in cfg["areas"])) for d in _wk]
+    # 予約が集まる日程(年末年始。終わったら次の連休)に、満室から空きが出た件数
+    _pk = next(((n, ds) for k, n, ds, _ in wl if k == "nenmatsu" and ds), None) or next(((n, ds) for k, n, ds, _ in wl if k in ("renkyu", "renkyu2") and ds), None)
+    _rc = reopen_counts(cfg, state, now, frozenset(d.isoformat() for d in _pk[1]) if _pk else frozenset())
+    _reopen = (*_rc, (_pk[0].split("(")[0] if _pk else ""))
     _pd = next((d for d in _wk if d.weekday() == 5), _wk[-1] if _wk else now.date())
     _pk = home_picks(cfg, hotels, state, _pd)
     home_pick_html = picks_html(_pk, _hol, f"{day_label(_pd, _hol)}に空いている、評価の高い宿")
-    (out_dir / "index.html").write_text(render_home(cfg, digests, now, args.demo, page_scenes(cfg, now.date()), home_answer(cfg, when_sums, wl, _hol, _wkd),
+    (out_dir / "index.html").write_text(render_home(cfg, digests, now, args.demo, page_scenes(cfg, now.date()), home_answer(cfg, when_sums, wl, _hol, _wkd, _reopen),
                                                            {a: len(area_vacancy(hotels, state, a, [now.date()])["vacant"]) for a in cfg["areas"]},
                                                            round(len({h["no"] for a in cfg["areas"] for h in hotels.get("areas", {}).get(a, [])}), -2),
                                                            home_area_images(cfg, hotels), home_pick_html, column_cards(_cols, "")), encoding="utf-8")
