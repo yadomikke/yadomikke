@@ -4273,6 +4273,65 @@ def rk_more_html(cfg, area, full_days=()):
     return f'<p class="rkmore">{esc(lead)}<br>' + " ・ ".join(links) + "</p>"
 
 
+SPAN_DAYS = 14   # エリアのページの「この先2週間の空き(日ごと)」の日数
+
+
+def span_html(cfg, hotels, state, area, today, holidays, alabel):
+    """この先2週間の日ごとの空き(表)と、平日が続く期間のすべての日に空いている宿。
+    「12月21日〜25日の平日に空いている宿は?」のような、期間で聞く質問に答えるため。返り値: (HTML, 要約の文章)"""
+    days = []
+    for i in range(SPAN_DAYS):
+        d = today + timedelta(days=i)
+        c, ok, _ = area_day_info(hotels, state, area, d)
+        if c:
+            days.append((d, c, ok))
+    if len(days) < 5:
+        return "", ""
+    rows = "".join(
+        f'<tr><th><a href="{d.isoformat()}/">{esc(day_label(d, holidays))}</a></th><td>{len(ok)}/{c}軒</td>'
+        f'<td>{(esc(yen_full(next(p for p, _ in ok if p))) + "〜") if any(p for p, _ in ok) else "—"}</td></tr>' for d, c, ok in days)
+    wd = [(d, ok) for d, c, ok in days if areastat.day_group(d, holidays) == "wd"]
+    we = [(d, ok) for d, c, ok in days if areastat.day_group(d, holidays) != "wd"]
+    def rng(lst):
+        ns = [len(ok) for _, ok in lst]
+        lows = [p for _, ok in lst for p, _ in ok[:1] if p]
+        return (f"{min(ns)}〜{max(ns)}軒" if min(ns) != max(ns) else f"{ns[0]}軒") + (f"(最安{yen_full(min(lows))}〜)" if lows else "")
+    sp = f"{md(days[0][0])}({WD[days[0][0].weekday()]})〜{md(days[-1][0])}({WD[days[-1][0].weekday()]})"
+    summ = f"{alabel}でこの先2週間({sp})に空いている宿は、" + "、".join(
+        x for x in [f"平日(日〜木)は1日あたり{rng(wd)}" if wd else "", f"金曜・土曜・祝前日は{rng(we)}" if we else ""] if x) + f"です({cond_text(cfg)})。"
+    # 平日が3日以上続く最初の期間で、そのすべての日に空いている宿(口コミの高い順)
+    run, runs = [], []
+    for d, c, ok in days:
+        if areastat.day_group(d, holidays) == "wd" and (not run or (d - run[-1][0]).days == 1):
+            run.append((d, ok))
+        else:
+            if len(run) >= 3:
+                runs.append(run)
+            run = [(d, ok)] if areastat.day_group(d, holidays) == "wd" else []
+    if len(run) >= 3:
+        runs.append(run)
+    pick = ""
+    if runs:
+        r = runs[0]
+        common = set.intersection(*[{h["no"] for _, h in ok} for _, ok in r])
+        first = {h["no"]: (p, h) for p, h in r[0][1]}
+        cand = sorted([first[n] for n in common if n in first and (first[n][1].get("reviews") or 0) >= PICK_MIN_REVIEWS],
+                      key=lambda x: (-_rv(x[1]), x[0] or 9e9, x[1]["name"]))[:5]
+        rs = f"{md(r[0][0])}({WD[r[0][0].weekday()]})〜{md(r[-1][0])}({WD[r[-1][0].weekday()]})"
+        summ += f"{rs}の平日({len(r)}日間)のすべての日に空きがある宿は{len(common)}軒です。"
+        if cand:
+            d0 = r[0][0]
+            lis = "".join(
+                f"<li class='wimg'>{thumb_html(h)}<div>{name_link(h, d0)}<small>★{esc(h.get('review'))}(口コミ{(h.get('reviews') or 0):,}件)"
+                + (f" ・ {md(d0)}の最安{yen_full(p)}〜" if p else "") + f' ・ {book_a(h, d0, "楽天トラベルで空室を見る")}</small></div></li>' for p, h in cand)
+            pick = (f'<h3>{esc(rs)}の平日、すべての日に空いている宿({len(common)}軒から口コミ評価の高い順)</h3>'
+                    f'<ol class="hl picks">{lis}</ol>')
+    html = (f'<section class="card" id="span"><h2>{esc(alabel)}のこの先2週間の空き(日ごと)</h2><p>{esc(summ)}</p>'
+            f'<div class="scroll"><table class="stat"><thead><tr><th>宿泊日</th><th>空き/確認</th><th>最安</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f"<p class='legend'>日付を押すと、その日に空いている宿の一覧へ進めます({esc(cond_text(cfg))}・条件を問わない数)。</p>{pick}</section>")
+    return html, summ
+
+
 PICK_SLUGS = ("konya", "shumatsu", "nenmatsu", "renkyu2")   # エリアのページで「口コミ評価の高い宿」を出す日程(この順に並べる)
 
 
@@ -4364,6 +4423,10 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     inner.append(area_pick_html(cfg, hotels, state, area, today, holidays, feats))
     # 宿の一覧(写真つき)を先に。全体の数字(まとめ・日程ごとの表)はその後(AIはページ全体を読むので位置は下でよい)
     inner += picks_html
+    _span_html, _span_txt = span_html(cfg, hotels, state, area, today, holidays, alabel)
+    inner.append(_span_html)
+    if _span_txt:
+        bullets.append(_span_txt)
     _full = []
     for _fd_ in [today + timedelta(days=i) for i in range(2)] + list(wk_ds):
         _c, _ok, _ = area_day_info(hotels, state, area, _fd_)
