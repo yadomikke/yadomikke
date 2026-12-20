@@ -1,7 +1,7 @@
 {
  "name": "ヤドミッケ 温泉地の空室・料金データ",
  "description": "楽天トラベルの空室検索APIから自動で取得し、ヤドミッケが集計した、温泉地の宿の空き数と料金の最新値です。",
- "generated_at": "2026-12-21T01:09:57+09:00",
+ "generated_at": "2026-12-21T01:59:49+09:00",
  "source": "楽天トラベル 空室検索API(楽天ウェブサービス)",
  "attribution": "ヤドミッケ(楽天トラベルの空室データをもとに集計)",
  "site_url": "https://yadomikke.com/",
@@ -58,7 +58,7 @@
     "2027-01-02"
    ],
    "hotels_checked": 5686,
-   "hotels_with_vacancy": 2741,
+   "hotels_with_vacancy": 2737,
    "min_price_jpy": 5000,
    "page_url": "https://yadomikke.com/raishumatsu/"
   },
@@ -70,7 +70,7 @@
     "2026-12-25"
    ],
    "hotels_checked": 5686,
-   "hotels_with_vacancy": 3644,
+   "hotels_with_vacancy": 3636,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/christmas/"
   },
@@ -82,7 +82,7 @@
     "2027-01-02"
    ],
    "hotels_checked": 5686,
-   "hotels_with_vacancy": 2802,
+   "hotels_with_vacancy": 2790,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/renkyu/"
   },
@@ -112,7 +112,7 @@
     "2027-01-03"
    ],
    "hotels_checked": 5686,
-   "hotels_with_vacancy": 3844,
+   "hotels_with_vacancy": 3841,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/nenmatsu/"
   }
@@ -163,9 +163,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 368,
-     "hotels_with_vacancy": 129,
+     "hotels_with_vacancy": 127,
      "min_price_jpy": 19600,
-     "fetched_at": "2026-12-20T05:34+09:00"
+     "fetched_at": "2026-12-20T12:29+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -175,9 +175,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 368,
-     "hotels_with_vacancy": 252,
+     "hotels_with_vacancy": 249,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T13:21+09:00"
+     "fetched_at": "2026-12-20T21:20+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -187,9 +187,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 368,
-     "hotels_with_vacancy": 137,
+     "hotels_with_vacancy": 134,
      "min_price_jpy": 19600,
-     "fetched_at": "2026-12-20T05:34+09:00"
+     "fetched_at": "2026-12-20T10:14+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -217,9 +217,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 368,
-     "hotels_with_vacancy": 255,
+     "hotels_with_vacancy": 254,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T05:34+09:00"
+     "fetched_at": "2026-12-20T08:12+09:00"
     }
    },
    "price_next_30_days": {
@@ -228,14 +228,14 @@
      "median_jpy": 40700,
      "p25_jpy": 28000,
      "p75_jpy": 66000,
-     "samples": 3735
+     "samples": 3718
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 45150,
+     "median_jpy": 45050,
      "p25_jpy": 30000,
      "p75_jpy": 74800,
-     "samples": 768
+     "samples": 764
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -380,7 +380,7 @@
      "hotels_checked": 278,
      "hotels_with_vacancy": 130,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T05:35+09:00"
+     "fetched_at": "2026-12-20T12:30+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -390,9 +390,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 278,
-     "hotels_with_vacancy": 188,
+     "hotels_with_vacancy": 183,
      "min_price_jpy": 7000,
-     "fetched_at": "2026-12-20T13:23+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -404,7 +404,7 @@
      "hotels_checked": 278,
      "hotels_with_vacancy": 131,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T05:35+09:00"
+     "fetched_at": "2026-12-20T10:14+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -434,23 +434,23 @@
      "hotels_checked": 278,
      "hotels_with_vacancy": 186,
      "min_price_jpy": 7000,
-     "fetched_at": "2026-12-20T05:35+09:00"
+     "fetched_at": "2026-12-20T08:13+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 39710,
-     "p25_jpy": 22396,
+     "median_jpy": 39676,
+     "p25_jpy": 22100,
      "p75_jpy": 68200,
-     "samples": 2944
+     "samples": 2923
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 46064,
-     "p25_jpy": 27660,
-     "p75_jpy": 78413,
-     "samples": 600
+     "median_jpy": 45738,
+     "p25_jpy": 27600,
+     "p75_jpy": 77900,
+     "samples": 599
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -588,9 +588,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 152,
-     "hotels_with_vacancy": 71,
+     "hotels_with_vacancy": 72,
      "min_price_jpy": 10000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:42+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -612,9 +612,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 152,
-     "hotels_with_vacancy": 71,
+     "hotels_with_vacancy": 72,
      "min_price_jpy": 10000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:42+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -642,9 +642,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 152,
-     "hotels_with_vacancy": 104,
-     "min_price_jpy": 6264,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "hotels_with_vacancy": 103,
+     "min_price_jpy": 7500,
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -652,21 +652,21 @@
      "label": "平日(日〜木)",
      "median_jpy": 28900,
      "p25_jpy": 16000,
-     "p75_jpy": 58600,
-     "samples": 947
+     "p75_jpy": 58955,
+     "samples": 941
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 37352,
-     "p25_jpy": 19000,
-     "p75_jpy": 67400,
-     "samples": 243
+     "median_jpy": 37776,
+     "p25_jpy": 19090,
+     "p75_jpy": 68200,
+     "samples": 244
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 46000,
-     "p25_jpy": 25000,
-     "p75_jpy": 74894,
+     "median_jpy": 45975,
+     "p25_jpy": 24925,
+     "p75_jpy": 74800,
      "samples": 428
     }
    },
@@ -793,9 +793,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 97,
-     "hotels_with_vacancy": 62,
+     "hotels_with_vacancy": 63,
      "min_price_jpy": 7656,
-     "fetched_at": "2026-12-20T02:19+09:00"
+     "fetched_at": "2026-12-20T12:42+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -817,9 +817,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 97,
-     "hotels_with_vacancy": 62,
+     "hotels_with_vacancy": 64,
      "min_price_jpy": 7656,
-     "fetched_at": "2026-12-20T02:19+09:00"
+     "fetched_at": "2026-12-20T12:42+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -849,30 +849,30 @@
      "hotels_checked": 97,
      "hotels_with_vacancy": 74,
      "min_price_jpy": 6496,
-     "fetched_at": "2026-12-20T02:19+09:00"
+     "fetched_at": "2026-12-20T09:51+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 26748,
+     "median_jpy": 26700,
      "p25_jpy": 14960,
-     "p75_jpy": 43240,
-     "samples": 656
+     "p75_jpy": 42900,
+     "samples": 655
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 26800,
+     "median_jpy": 27000,
      "p25_jpy": 16250,
-     "p75_jpy": 51940,
+     "p75_jpy": 52600,
      "samples": 169
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 35400,
+     "median_jpy": 35800,
      "p25_jpy": 21000,
      "p75_jpy": 58000,
-     "samples": 336
+     "samples": 335
     }
    },
    "condition_pages": [
@@ -1010,7 +1010,7 @@
      "hotels_checked": 156,
      "hotels_with_vacancy": 65,
      "min_price_jpy": 8800,
-     "fetched_at": "2026-12-20T02:19+09:00"
+     "fetched_at": "2026-12-20T12:43+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -1034,7 +1034,7 @@
      "hotels_checked": 156,
      "hotels_with_vacancy": 66,
      "min_price_jpy": 8800,
-     "fetched_at": "2026-12-20T02:19+09:00"
+     "fetched_at": "2026-12-20T12:43+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -1062,32 +1062,32 @@
       "2027-01-03"
      ],
      "hotels_checked": 156,
-     "hotels_with_vacancy": 100,
+     "hotels_with_vacancy": 101,
      "min_price_jpy": 8800,
-     "fetched_at": "2026-12-20T02:19+09:00"
+     "fetched_at": "2026-12-20T09:51+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 32660,
-     "p25_jpy": 21440,
-     "p75_jpy": 50600,
-     "samples": 808
+     "median_jpy": 32800,
+     "p25_jpy": 21375,
+     "p75_jpy": 50775,
+     "samples": 810
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 34000,
-     "p25_jpy": 22300,
-     "p75_jpy": 55176,
-     "samples": 219
+     "median_jpy": 33940,
+     "p25_jpy": 22475,
+     "p75_jpy": 54875,
+     "samples": 216
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 44148,
-     "p25_jpy": 27445,
-     "p75_jpy": 69540,
-     "samples": 334
+     "median_jpy": 44100,
+     "p25_jpy": 27390,
+     "p75_jpy": 68410,
+     "samples": 333
     }
    },
    "condition_pages": [
@@ -1218,9 +1218,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 283,
-     "hotels_with_vacancy": 142,
+     "hotels_with_vacancy": 141,
      "min_price_jpy": 6600,
-     "fetched_at": "2026-12-20T02:20+09:00"
+     "fetched_at": "2026-12-20T12:46+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -1244,7 +1244,7 @@
      "hotels_checked": 283,
      "hotels_with_vacancy": 144,
      "min_price_jpy": 6600,
-     "fetched_at": "2026-12-20T02:20+09:00"
+     "fetched_at": "2026-12-20T12:46+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -1274,29 +1274,29 @@
      "hotels_checked": 283,
      "hotels_with_vacancy": 179,
      "min_price_jpy": 6600,
-     "fetched_at": "2026-12-20T02:20+09:00"
+     "fetched_at": "2026-12-20T09:52+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 27870,
+     "median_jpy": 27940,
      "p25_jpy": 15800,
-     "p75_jpy": 54000,
-     "samples": 1680
+     "p75_jpy": 54355,
+     "samples": 1682
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 28330,
+     "median_jpy": 28800,
      "p25_jpy": 16500,
-     "p75_jpy": 61681,
+     "p75_jpy": 62104,
      "samples": 414
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 35200,
+     "median_jpy": 35300,
      "p25_jpy": 18400,
-     "p75_jpy": 70200,
+     "p75_jpy": 69300,
      "samples": 799
     }
    },
@@ -1423,9 +1423,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 192,
-     "hotels_with_vacancy": 118,
-     "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T02:22+09:00"
+     "hotels_with_vacancy": 117,
+     "min_price_jpy": 8000,
+     "fetched_at": "2026-12-20T12:48+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -1447,9 +1447,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 192,
-     "hotels_with_vacancy": 121,
-     "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T02:22+09:00"
+     "hotels_with_vacancy": 118,
+     "min_price_jpy": 8000,
+     "fetched_at": "2026-12-20T12:48+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -1479,30 +1479,30 @@
      "hotels_checked": 192,
      "hotels_with_vacancy": 148,
      "min_price_jpy": 5800,
-     "fetched_at": "2026-12-20T02:22+09:00"
+     "fetched_at": "2026-12-20T09:54+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 18000,
-     "p25_jpy": 10893,
+     "p25_jpy": 10924,
      "p75_jpy": 40000,
-     "samples": 1534
+     "samples": 1531
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 25840,
-     "p25_jpy": 14580,
-     "p75_jpy": 52000,
-     "samples": 331
+     "median_jpy": 25720,
+     "p25_jpy": 14473,
+     "p75_jpy": 50950,
+     "samples": 330
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 30455,
-     "p25_jpy": 19800,
-     "p75_jpy": 63910,
-     "samples": 594
+     "median_jpy": 30343,
+     "p25_jpy": 19650,
+     "p75_jpy": 61633,
+     "samples": 592
     }
    },
    "condition_pages": [
@@ -1628,9 +1628,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 326,
-     "hotels_with_vacancy": 141,
+     "hotels_with_vacancy": 138,
      "min_price_jpy": 13200,
-     "fetched_at": "2026-12-20T02:23+09:00"
+     "fetched_at": "2026-12-20T12:50+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -1652,9 +1652,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 326,
-     "hotels_with_vacancy": 146,
+     "hotels_with_vacancy": 144,
      "min_price_jpy": 3800,
-     "fetched_at": "2026-12-20T02:23+09:00"
+     "fetched_at": "2026-12-20T12:50+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -1682,32 +1682,32 @@
       "2027-01-03"
      ],
      "hotels_checked": 326,
-     "hotels_with_vacancy": 224,
+     "hotels_with_vacancy": 222,
      "min_price_jpy": 3800,
-     "fetched_at": "2026-12-20T02:23+09:00"
+     "fetched_at": "2026-12-20T10:11+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 45600,
+     "median_jpy": 45552,
      "p25_jpy": 26400,
-     "p75_jpy": 67525,
-     "samples": 1377
+     "p75_jpy": 67280,
+     "samples": 1371
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 48000,
-     "p25_jpy": 27300,
-     "p75_jpy": 73725,
-     "samples": 374
+     "median_jpy": 46400,
+     "p25_jpy": 27000,
+     "p75_jpy": 73800,
+     "samples": 367
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 53200,
+     "median_jpy": 53360,
      "p25_jpy": 33000,
-     "p75_jpy": 78625,
-     "samples": 800
+     "p75_jpy": 78100,
+     "samples": 801
     }
    },
    "condition_pages": [
@@ -1852,9 +1852,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 352,
-     "hotels_with_vacancy": 167,
+     "hotels_with_vacancy": 164,
      "min_price_jpy": 7598,
-     "fetched_at": "2026-12-20T05:25+09:00"
+     "fetched_at": "2026-12-20T12:34+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -1882,9 +1882,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 352,
-     "hotels_with_vacancy": 205,
+     "hotels_with_vacancy": 203,
      "min_price_jpy": 6998,
-     "fetched_at": "2026-12-20T05:25+09:00"
+     "fetched_at": "2026-12-20T06:46+09:00"
     }
    },
    "price_next_30_days": {
@@ -1893,7 +1893,7 @@
      "median_jpy": 26000,
      "p25_jpy": 16000,
      "p75_jpy": 49880,
-     "samples": 1870
+     "samples": 1868
     },
     "fri": {
      "label": "金曜",
@@ -1904,10 +1904,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 29800,
+     "median_jpy": 29850,
      "p25_jpy": 19200,
      "p75_jpy": 55000,
-     "samples": 911
+     "samples": 906
     }
    },
    "condition_pages": [
@@ -2069,7 +2069,7 @@
      "hotels_checked": 173,
      "hotels_with_vacancy": 93,
      "min_price_jpy": 8200,
-     "fetched_at": "2026-12-20T05:25+09:00"
+     "fetched_at": "2026-12-20T12:34+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -2097,18 +2097,18 @@
       "2027-01-03"
      ],
      "hotels_checked": 173,
-     "hotels_with_vacancy": 117,
+     "hotels_with_vacancy": 118,
      "min_price_jpy": 7600,
-     "fetched_at": "2026-12-20T05:25+09:00"
+     "fetched_at": "2026-12-20T06:46+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 23980,
-     "p25_jpy": 15000,
+     "median_jpy": 24000,
+     "p25_jpy": 15061,
      "p75_jpy": 37000,
-     "samples": 1146
+     "samples": 1148
     },
     "fri": {
      "label": "金曜",
@@ -2121,8 +2121,8 @@
      "label": "土曜・祝前日",
      "median_jpy": 30000,
      "p25_jpy": 19140,
-     "p75_jpy": 49800,
-     "samples": 509
+     "p75_jpy": 49850,
+     "samples": 510
     }
    },
    "condition_pages": [
@@ -2277,9 +2277,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 70,
-     "hotels_with_vacancy": 33,
-     "min_price_jpy": 10600,
-     "fetched_at": "2026-12-20T05:25+09:00"
+     "hotels_with_vacancy": 32,
+     "min_price_jpy": 9800,
+     "fetched_at": "2026-12-20T12:34+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -2307,9 +2307,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 70,
-     "hotels_with_vacancy": 48,
+     "hotels_with_vacancy": 49,
      "min_price_jpy": 7600,
-     "fetched_at": "2026-12-20T05:25+09:00"
+     "fetched_at": "2026-12-20T06:46+09:00"
     }
    },
    "price_next_30_days": {
@@ -2318,7 +2318,7 @@
      "median_jpy": 22000,
      "p25_jpy": 15400,
      "p75_jpy": 37400,
-     "samples": 475
+     "samples": 474
     },
     "fri": {
      "label": "金曜",
@@ -2329,10 +2329,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 36800,
-     "p25_jpy": 22748,
-     "p75_jpy": 48950,
-     "samples": 193
+     "median_jpy": 36000,
+     "p25_jpy": 22924,
+     "p75_jpy": 48675,
+     "samples": 190
     }
    },
    "condition_pages": [
@@ -2484,7 +2484,7 @@
      "hotels_checked": 522,
      "hotels_with_vacancy": 212,
      "min_price_jpy": 9700,
-     "fetched_at": "2026-12-20T05:26+09:00"
+     "fetched_at": "2026-12-20T12:36+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -2514,7 +2514,7 @@
      "hotels_checked": 522,
      "hotels_with_vacancy": 292,
      "min_price_jpy": 7600,
-     "fetched_at": "2026-12-20T05:26+09:00"
+     "fetched_at": "2026-12-20T06:47+09:00"
     }
    },
    "price_next_30_days": {
@@ -2523,7 +2523,7 @@
      "median_jpy": 32000,
      "p25_jpy": 18810,
      "p75_jpy": 52800,
-     "samples": 2499
+     "samples": 2500
     },
     "fri": {
      "label": "金曜",
@@ -2537,7 +2537,7 @@
      "median_jpy": 39600,
      "p25_jpy": 23100,
      "p75_jpy": 67280,
-     "samples": 1092
+     "samples": 1086
     }
    },
    "condition_pages": [
@@ -2693,8 +2693,8 @@
      ],
      "hotels_checked": 126,
      "hotels_with_vacancy": 59,
-     "min_price_jpy": 16680,
-     "fetched_at": "2026-12-20T05:26+09:00"
+     "min_price_jpy": 16500,
+     "fetched_at": "2026-12-20T12:36+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -2724,16 +2724,16 @@
      "hotels_checked": 126,
      "hotels_with_vacancy": 83,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T05:26+09:00"
+     "fetched_at": "2026-12-20T06:47+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 31910,
+     "median_jpy": 31900,
      "p25_jpy": 18810,
-     "p75_jpy": 50955,
-     "samples": 752
+     "p75_jpy": 50820,
+     "samples": 749
     },
     "fri": {
      "label": "金曜",
@@ -2745,9 +2745,9 @@
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 42000,
-     "p25_jpy": 28050,
+     "p25_jpy": 28025,
      "p75_jpy": 66120,
-     "samples": 355
+     "samples": 357
     }
    },
    "condition_pages": [
@@ -2875,7 +2875,7 @@
      "hotels_checked": 66,
      "hotels_with_vacancy": 29,
      "min_price_jpy": 10208,
-     "fetched_at": "2026-12-20T02:15+09:00"
+     "fetched_at": "2026-12-20T12:37+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -2899,7 +2899,7 @@
      "hotels_checked": 66,
      "hotels_with_vacancy": 29,
      "min_price_jpy": 10208,
-     "fetched_at": "2026-12-20T02:15+09:00"
+     "fetched_at": "2026-12-20T12:37+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -2929,30 +2929,30 @@
      "hotels_checked": 66,
      "hotels_with_vacancy": 46,
      "min_price_jpy": 10208,
-     "fetched_at": "2026-12-20T02:15+09:00"
+     "fetched_at": "2026-12-20T07:17+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 23100,
+     "median_jpy": 23350,
      "p25_jpy": 16500,
-     "p75_jpy": 39960,
-     "samples": 420
+     "p75_jpy": 41650,
+     "samples": 422
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 26400,
-     "p25_jpy": 16600,
-     "p75_jpy": 47640,
-     "samples": 107
+     "median_jpy": 25520,
+     "p25_jpy": 16575,
+     "p75_jpy": 47730,
+     "samples": 106
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 38716,
-     "p25_jpy": 24050,
-     "p75_jpy": 52791,
-     "samples": 172
+     "median_jpy": 37966,
+     "p25_jpy": 23950,
+     "p75_jpy": 53050,
+     "samples": 170
     }
    },
    "condition_pages": [
@@ -3078,9 +3078,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 157,
-     "hotels_with_vacancy": 70,
+     "hotels_with_vacancy": 71,
      "min_price_jpy": 7500,
-     "fetched_at": "2026-12-20T02:15+09:00"
+     "fetched_at": "2026-12-20T12:37+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -3102,9 +3102,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 157,
-     "hotels_with_vacancy": 72,
+     "hotels_with_vacancy": 73,
      "min_price_jpy": 7500,
-     "fetched_at": "2026-12-20T02:15+09:00"
+     "fetched_at": "2026-12-20T12:37+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -3134,23 +3134,23 @@
      "hotels_checked": 157,
      "hotels_with_vacancy": 110,
      "min_price_jpy": 6000,
-     "fetched_at": "2026-12-20T02:15+09:00"
+     "fetched_at": "2026-12-20T07:18+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 34100,
-     "p25_jpy": 16120,
+     "p25_jpy": 16090,
      "p75_jpy": 58740,
-     "samples": 765
+     "samples": 764
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 31320,
-     "p25_jpy": 18000,
-     "p75_jpy": 56600,
-     "samples": 201
+     "median_jpy": 31060,
+     "p25_jpy": 17900,
+     "p75_jpy": 55850,
+     "samples": 202
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -3290,7 +3290,7 @@
      "hotels_checked": 226,
      "hotels_with_vacancy": 101,
      "min_price_jpy": 8000,
-     "fetched_at": "2026-12-20T02:16+09:00"
+     "fetched_at": "2026-12-20T12:38+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -3312,9 +3312,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 226,
-     "hotels_with_vacancy": 106,
-     "min_price_jpy": 7600,
-     "fetched_at": "2026-12-20T02:16+09:00"
+     "hotels_with_vacancy": 107,
+     "min_price_jpy": 8000,
+     "fetched_at": "2026-12-20T12:38+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -3342,32 +3342,32 @@
       "2027-01-03"
      ],
      "hotels_checked": 226,
-     "hotels_with_vacancy": 142,
+     "hotels_with_vacancy": 143,
      "min_price_jpy": 5600,
-     "fetched_at": "2026-12-20T02:16+09:00"
+     "fetched_at": "2026-12-20T07:18+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 19800,
-     "p25_jpy": 12540,
+     "median_jpy": 19900,
+     "p25_jpy": 12591,
      "p75_jpy": 34000,
-     "samples": 1467
+     "samples": 1466
     },
     "fri": {
      "label": "金曜",
      "median_jpy": 22000,
      "p25_jpy": 13000,
-     "p75_jpy": 40100,
-     "samples": 345
+     "p75_jpy": 40050,
+     "samples": 346
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 26000,
      "p25_jpy": 15000,
      "p75_jpy": 44000,
-     "samples": 638
+     "samples": 639
     }
    },
    "condition_pages": [
@@ -3505,7 +3505,7 @@
      "hotels_checked": 265,
      "hotels_with_vacancy": 154,
      "min_price_jpy": 6840,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:40+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -3527,9 +3527,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 265,
-     "hotels_with_vacancy": 156,
+     "hotels_with_vacancy": 155,
      "min_price_jpy": 6840,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:40+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -3557,32 +3557,32 @@
       "2027-01-03"
      ],
      "hotels_checked": 265,
-     "hotels_with_vacancy": 201,
+     "hotels_with_vacancy": 202,
      "min_price_jpy": 5282,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T07:19+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 24000,
-     "p25_jpy": 12230,
-     "p75_jpy": 43111,
-     "samples": 1734
+     "p25_jpy": 12240,
+     "p75_jpy": 43180,
+     "samples": 1735
     },
     "fri": {
      "label": "金曜",
      "median_jpy": 28600,
      "p25_jpy": 16000,
-     "p75_jpy": 50510,
-     "samples": 398
+     "p75_jpy": 51785,
+     "samples": 396
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 34992,
+     "median_jpy": 34996,
      "p25_jpy": 23000,
-     "p75_jpy": 56117,
-     "samples": 769
+     "p75_jpy": 56255,
+     "samples": 766
     }
    },
    "condition_pages": [
@@ -3718,9 +3718,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 88,
-     "hotels_with_vacancy": 30,
+     "hotels_with_vacancy": 29,
      "min_price_jpy": 13200,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -3742,9 +3742,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 88,
-     "hotels_with_vacancy": 32,
+     "hotels_with_vacancy": 29,
      "min_price_jpy": 13200,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -3772,9 +3772,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 88,
-     "hotels_with_vacancy": 59,
+     "hotels_with_vacancy": 58,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T07:19+09:00"
     }
    },
    "price_next_30_days": {
@@ -3782,22 +3782,22 @@
      "label": "平日(日〜木)",
      "median_jpy": 44000,
      "p25_jpy": 28000,
-     "p75_jpy": 60657,
-     "samples": 378
+     "p75_jpy": 61000,
+     "samples": 374
     },
     "fri": {
      "label": "金曜",
      "median_jpy": 44000,
-     "p25_jpy": 29100,
-     "p75_jpy": 59950,
-     "samples": 105
+     "p25_jpy": 29000,
+     "p75_jpy": 59400,
+     "samples": 103
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 50600,
-     "p25_jpy": 35050,
-     "p75_jpy": 68650,
-     "samples": 198
+     "p25_jpy": 34600,
+     "p75_jpy": 68200,
+     "samples": 195
     }
    },
    "condition_pages": [
@@ -3930,9 +3930,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 59,
-     "hotels_with_vacancy": 45,
-     "min_price_jpy": 7000,
-     "fetched_at": "2026-12-20T13:24+09:00"
+     "hotels_with_vacancy": 46,
+     "min_price_jpy": 6700,
+     "fetched_at": "2026-12-20T15:51+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -3944,7 +3944,7 @@
      "hotels_checked": 59,
      "hotels_with_vacancy": 40,
      "min_price_jpy": 9024,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T12:06+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -3974,16 +3974,16 @@
      "hotels_checked": 59,
      "hotels_with_vacancy": 49,
      "min_price_jpy": 6400,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T07:19+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 20000,
+     "median_jpy": 19800,
      "p25_jpy": 13500,
      "p75_jpy": 32120,
-     "samples": 477
+     "samples": 478
     },
     "fri": {
      "label": "金曜",
@@ -4149,7 +4149,7 @@
      "hotels_checked": 293,
      "hotels_with_vacancy": 132,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T12:07+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -4179,7 +4179,7 @@
      "hotels_checked": 293,
      "hotels_with_vacancy": 192,
      "min_price_jpy": 8000,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T07:20+09:00"
     }
    },
    "price_next_30_days": {
@@ -4200,9 +4200,9 @@
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 40000,
-     "p25_jpy": 23605,
-     "p75_jpy": 62086,
-     "samples": 796
+     "p25_jpy": 23275,
+     "p75_jpy": 61413,
+     "samples": 793
     }
    },
    "condition_pages": [
@@ -4354,7 +4354,7 @@
      "hotels_checked": 71,
      "hotels_with_vacancy": 29,
      "min_price_jpy": 18096,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T12:08+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -4384,7 +4384,7 @@
      "hotels_checked": 71,
      "hotels_with_vacancy": 50,
      "min_price_jpy": 11600,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T07:20+09:00"
     }
    },
    "price_next_30_days": {
@@ -4404,10 +4404,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 50800,
-     "p25_jpy": 33000,
-     "p75_jpy": 74140,
-     "samples": 175
+     "median_jpy": 50380,
+     "p25_jpy": 33750,
+     "p75_jpy": 73590,
+     "samples": 176
     }
    },
    "condition_pages": [
@@ -4554,7 +4554,7 @@
      "hotels_checked": 42,
      "hotels_with_vacancy": 29,
      "min_price_jpy": 17200,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T12:08+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -4584,7 +4584,7 @@
      "hotels_checked": 42,
      "hotels_with_vacancy": 32,
      "min_price_jpy": 12540,
-     "fetched_at": "2026-12-20T05:23+09:00"
+     "fetched_at": "2026-12-20T07:20+09:00"
     }
    },
    "price_next_30_days": {
@@ -4604,10 +4604,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 45043,
+     "median_jpy": 45086,
      "p25_jpy": 30740,
-     "p75_jpy": 62414,
-     "samples": 154
+     "p75_jpy": 61776,
+     "samples": 153
     }
    },
    "condition_pages": [
@@ -4759,7 +4759,7 @@
      "hotels_checked": 69,
      "hotels_with_vacancy": 30,
      "min_price_jpy": 15200,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:08+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -4789,7 +4789,7 @@
      "hotels_checked": 69,
      "hotels_with_vacancy": 41,
      "min_price_jpy": 11200,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:21+09:00"
     }
    },
    "price_next_30_days": {
@@ -4810,9 +4810,9 @@
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 44080,
-     "p25_jpy": 26400,
-     "p75_jpy": 80400,
-     "samples": 172
+     "p25_jpy": 26000,
+     "p75_jpy": 78600,
+     "samples": 169
     }
    },
    "condition_pages": [
@@ -4959,7 +4959,7 @@
      "hotels_checked": 60,
      "hotels_with_vacancy": 34,
      "min_price_jpy": 6000,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:08+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -4989,16 +4989,16 @@
      "hotels_checked": 60,
      "hotels_with_vacancy": 41,
      "min_price_jpy": 6000,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:21+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 22324,
+     "median_jpy": 22150,
      "p25_jpy": 12800,
-     "p75_jpy": 41800,
-     "samples": 393
+     "p75_jpy": 40375,
+     "samples": 390
     },
     "fri": {
      "label": "金曜",
@@ -5009,10 +5009,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 32400,
+     "median_jpy": 32712,
      "p25_jpy": 19800,
-     "p75_jpy": 55000,
-     "samples": 173
+     "p75_jpy": 56650,
+     "samples": 176
     }
    },
    "condition_pages": [
@@ -5164,7 +5164,7 @@
      "hotels_checked": 44,
      "hotels_with_vacancy": 29,
      "min_price_jpy": 14600,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:08+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -5194,7 +5194,7 @@
      "hotels_checked": 44,
      "hotels_with_vacancy": 35,
      "min_price_jpy": 11800,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:21+09:00"
     }
    },
    "price_next_30_days": {
@@ -5202,8 +5202,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 31900,
      "p25_jpy": 18200,
-     "p75_jpy": 46762,
-     "samples": 361
+     "p75_jpy": 46600,
+     "samples": 359
     },
     "fri": {
      "label": "金曜",
@@ -5214,10 +5214,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 38270,
-     "p25_jpy": 26495,
-     "p75_jpy": 51375,
-     "samples": 164
+     "median_jpy": 38574,
+     "p25_jpy": 26578,
+     "p75_jpy": 52800,
+     "samples": 166
     }
    },
    "condition_pages": [
@@ -5364,7 +5364,7 @@
      "hotels_checked": 16,
      "hotels_with_vacancy": 14,
      "min_price_jpy": 14000,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:08+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -5394,7 +5394,7 @@
      "hotels_checked": 16,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:21+09:00"
     }
    },
    "price_next_30_days": {
@@ -5414,10 +5414,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 33600,
-     "p25_jpy": 24200,
-     "p75_jpy": 58080,
-     "samples": 71
+     "median_jpy": 34600,
+     "p25_jpy": 24299,
+     "p75_jpy": 59526,
+     "samples": 72
     }
    },
    "condition_pages": [
@@ -5554,7 +5554,7 @@
      "hotels_checked": 44,
      "hotels_with_vacancy": 22,
      "min_price_jpy": 9400,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:09+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -5584,7 +5584,7 @@
      "hotels_checked": 44,
      "hotels_with_vacancy": 38,
      "min_price_jpy": 8600,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:21+09:00"
     }
    },
    "price_next_30_days": {
@@ -5592,8 +5592,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 31600,
      "p25_jpy": 19500,
-     "p75_jpy": 52650,
-     "samples": 336
+     "p75_jpy": 52200,
+     "samples": 335
     },
     "fri": {
      "label": "金曜",
@@ -5605,9 +5605,9 @@
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 44800,
-     "p25_jpy": 27527,
-     "p75_jpy": 69250,
-     "samples": 152
+     "p25_jpy": 27429,
+     "p75_jpy": 68550,
+     "samples": 154
     }
    },
    "condition_pages": [
@@ -5759,7 +5759,7 @@
      "hotels_checked": 25,
      "hotels_with_vacancy": 17,
      "min_price_jpy": 19720,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:09+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -5789,7 +5789,7 @@
      "hotels_checked": 25,
      "hotels_with_vacancy": 22,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:21+09:00"
     }
    },
    "price_next_30_days": {
@@ -5810,7 +5810,7 @@
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 42960,
-     "p25_jpy": 28180,
+     "p25_jpy": 29200,
      "p75_jpy": 66000,
      "samples": 105
     }
@@ -5959,7 +5959,7 @@
      "hotels_checked": 44,
      "hotels_with_vacancy": 17,
      "min_price_jpy": 13610,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:09+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -5989,7 +5989,7 @@
      "hotels_checked": 44,
      "hotels_with_vacancy": 26,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:22+09:00"
     }
    },
    "price_next_30_days": {
@@ -6009,10 +6009,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 40000,
-     "p25_jpy": 22600,
+     "median_jpy": 41100,
+     "p25_jpy": 22300,
      "p75_jpy": 57200,
-     "samples": 85
+     "samples": 84
     }
    },
    "condition_pages": [
@@ -6159,7 +6159,7 @@
      "hotels_checked": 22,
      "hotels_with_vacancy": 19,
      "min_price_jpy": 11874,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T12:09+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -6189,13 +6189,13 @@
      "hotels_checked": 22,
      "hotels_with_vacancy": 20,
      "min_price_jpy": 9500,
-     "fetched_at": "2026-12-20T05:24+09:00"
+     "fetched_at": "2026-12-20T07:22+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 22000,
+     "median_jpy": 21780,
      "p25_jpy": 13500,
      "p75_jpy": 30800,
      "samples": 215
@@ -6209,10 +6209,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 29700,
-     "p25_jpy": 20900,
-     "p75_jpy": 52100,
-     "samples": 101
+     "median_jpy": 31460,
+     "p25_jpy": 21120,
+     "p75_jpy": 52450,
+     "samples": 104
     }
    },
    "condition_pages": [
@@ -6325,7 +6325,7 @@
      "hotels_checked": 103,
      "hotels_with_vacancy": 49,
      "min_price_jpy": 5000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -6337,7 +6337,7 @@
      "hotels_checked": 103,
      "hotels_with_vacancy": 58,
      "min_price_jpy": 4000,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -6349,7 +6349,7 @@
      "hotels_checked": 103,
      "hotels_with_vacancy": 50,
      "min_price_jpy": 5000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -6379,7 +6379,7 @@
      "hotels_checked": 103,
      "hotels_with_vacancy": 63,
      "min_price_jpy": 4000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T08:14+09:00"
     }
    },
    "price_next_30_days": {
@@ -6399,10 +6399,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 22110,
+     "median_jpy": 22000,
      "p25_jpy": 13800,
-     "p75_jpy": 34025,
-     "samples": 274
+     "p75_jpy": 33830,
+     "samples": 273
     }
    },
    "condition_pages": [
@@ -6510,7 +6510,7 @@
      "hotels_checked": 45,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 14326,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -6522,7 +6522,7 @@
      "hotels_checked": 45,
      "hotels_with_vacancy": 27,
      "min_price_jpy": 8794,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -6534,7 +6534,7 @@
      "hotels_checked": 45,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 14326,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -6564,7 +6564,7 @@
      "hotels_checked": 45,
      "hotels_with_vacancy": 28,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
@@ -6579,15 +6579,15 @@
      "label": "金曜",
      "median_jpy": 26000,
      "p25_jpy": 17600,
-     "p75_jpy": 49300,
-     "samples": 67
+     "p75_jpy": 48650,
+     "samples": 64
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 37400,
      "p25_jpy": 22396,
-     "p75_jpy": 66580,
-     "samples": 125
+     "p75_jpy": 67200,
+     "samples": 126
     }
    },
    "condition_pages": [
@@ -6690,7 +6690,7 @@
      "hotels_checked": 55,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 14000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -6701,8 +6701,8 @@
      ],
      "hotels_checked": 55,
      "hotels_with_vacancy": 32,
-     "min_price_jpy": 10440,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "min_price_jpy": 10998,
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -6714,7 +6714,7 @@
      "hotels_checked": 55,
      "hotels_with_vacancy": 24,
      "min_price_jpy": 14000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -6744,30 +6744,30 @@
      "hotels_checked": 55,
      "hotels_with_vacancy": 35,
      "min_price_jpy": 14000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T08:14+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 32000,
-     "p25_jpy": 20000,
-     "p75_jpy": 56782,
-     "samples": 319
+     "p25_jpy": 20025,
+     "p75_jpy": 56761,
+     "samples": 320
     },
     "fri": {
      "label": "金曜",
      "median_jpy": 38280,
-     "p25_jpy": 21110,
+     "p25_jpy": 21650,
      "p75_jpy": 63800,
      "samples": 77
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 63800,
-     "p25_jpy": 34075,
-     "p75_jpy": 108800,
-     "samples": 97
+     "median_jpy": 62640,
+     "p25_jpy": 33350,
+     "p75_jpy": 107600,
+     "samples": 95
     }
    },
    "condition_pages": [
@@ -6873,9 +6873,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 32,
-     "hotels_with_vacancy": 18,
+     "hotels_with_vacancy": 17,
      "min_price_jpy": 22000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -6887,7 +6887,7 @@
      "hotels_checked": 32,
      "hotels_with_vacancy": 24,
      "min_price_jpy": 10520,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -6897,9 +6897,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 32,
-     "hotels_with_vacancy": 18,
+     "hotels_with_vacancy": 17,
      "min_price_jpy": 22000,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -6929,7 +6929,7 @@
      "hotels_checked": 32,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 12500,
-     "fetched_at": "2026-12-20T02:17+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
@@ -6942,17 +6942,17 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 30950,
+     "median_jpy": 29520,
      "p25_jpy": 22300,
-     "p75_jpy": 49625,
-     "samples": 58
+     "p75_jpy": 49500,
+     "samples": 55
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 36100,
      "p25_jpy": 25600,
-     "p75_jpy": 56000,
-     "samples": 101
+     "p75_jpy": 55000,
+     "samples": 99
     }
    },
    "condition_pages": [
@@ -7050,7 +7050,7 @@
      "hotels_checked": 32,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 9700,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -7062,7 +7062,7 @@
      "hotels_checked": 32,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 7260,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -7074,7 +7074,7 @@
      "hotels_checked": 32,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 9700,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -7104,7 +7104,7 @@
      "hotels_checked": 32,
      "hotels_with_vacancy": 26,
      "min_price_jpy": 7700,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
@@ -7113,21 +7113,21 @@
      "median_jpy": 16820,
      "p25_jpy": 11000,
      "p75_jpy": 30800,
-     "samples": 233
+     "samples": 235
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 18000,
+     "median_jpy": 18350,
      "p25_jpy": 11000,
-     "p75_jpy": 30500,
-     "samples": 57
+     "p75_jpy": 30650,
+     "samples": 56
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 17600,
+     "median_jpy": 18150,
      "p25_jpy": 12000,
-     "p75_jpy": 36350,
-     "samples": 117
+     "p75_jpy": 36325,
+     "samples": 118
     }
    },
    "condition_pages": [
@@ -7233,9 +7233,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 75,
-     "hotels_with_vacancy": 11,
+     "hotels_with_vacancy": 14,
      "min_price_jpy": 16060,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -7245,9 +7245,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 75,
-     "hotels_with_vacancy": 26,
+     "hotels_with_vacancy": 28,
      "min_price_jpy": 11200,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -7257,9 +7257,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 75,
-     "hotels_with_vacancy": 12,
+     "hotels_with_vacancy": 14,
      "min_price_jpy": 16060,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -7289,30 +7289,30 @@
      "hotels_checked": 75,
      "hotels_with_vacancy": 27,
      "min_price_jpy": 13000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 23980,
+     "median_jpy": 23960,
      "p25_jpy": 18400,
-     "p75_jpy": 33650,
-     "samples": 158
+     "p75_jpy": 33700,
+     "samples": 161
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 22800,
-     "p25_jpy": 18198,
-     "p75_jpy": 33130,
-     "samples": 49
+     "median_jpy": 23580,
+     "p25_jpy": 18400,
+     "p75_jpy": 44695,
+     "samples": 54
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 30480,
+     "median_jpy": 31400,
      "p25_jpy": 24000,
-     "p75_jpy": 60450,
-     "samples": 54
+     "p75_jpy": 66000,
+     "samples": 55
     }
    },
    "condition_pages": [
@@ -7428,9 +7428,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 20,
-     "hotels_with_vacancy": 14,
+     "hotels_with_vacancy": 15,
      "min_price_jpy": 35200,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -7440,9 +7440,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 20,
-     "hotels_with_vacancy": 19,
+     "hotels_with_vacancy": 18,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -7452,9 +7452,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 20,
-     "hotels_with_vacancy": 15,
+     "hotels_with_vacancy": 16,
      "min_price_jpy": 35200,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -7484,30 +7484,30 @@
      "hotels_checked": 20,
      "hotels_with_vacancy": 19,
      "min_price_jpy": 24800,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 36212,
+     "median_jpy": 36400,
      "p25_jpy": 25560,
-     "p75_jpy": 62450,
-     "samples": 178
+     "p75_jpy": 63900,
+     "samples": 177
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 40000,
-     "p25_jpy": 27630,
-     "p75_jpy": 71200,
-     "samples": 41
+     "median_jpy": 41800,
+     "p25_jpy": 28260,
+     "p75_jpy": 72000,
+     "samples": 43
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 52800,
-     "p25_jpy": 39450,
-     "p75_jpy": 75700,
-     "samples": 78
+     "p25_jpy": 39300,
+     "p75_jpy": 75800,
+     "samples": 77
     }
    },
    "condition_pages": [
@@ -7608,9 +7608,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 19,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -7620,9 +7620,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 18,
+     "hotels_with_vacancy": 17,
      "min_price_jpy": 7000,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -7632,9 +7632,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 19,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -7664,30 +7664,30 @@
      "hotels_checked": 31,
      "hotels_with_vacancy": 26,
      "min_price_jpy": 7000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 19960,
+     "median_jpy": 20000,
      "p25_jpy": 13960,
-     "p75_jpy": 32174,
-     "samples": 215
+     "p75_jpy": 32287,
+     "samples": 213
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 25400,
-     "p25_jpy": 15460,
-     "p75_jpy": 47000,
-     "samples": 53
+     "median_jpy": 25300,
+     "p25_jpy": 15210,
+     "p75_jpy": 43040,
+     "samples": 52
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 26880,
      "p25_jpy": 18200,
-     "p75_jpy": 45700,
-     "samples": 109
+     "p75_jpy": 45250,
+     "samples": 110
     }
    },
    "condition_pages": [
@@ -7795,7 +7795,7 @@
      "hotels_checked": 40,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -7807,7 +7807,7 @@
      "hotels_checked": 40,
      "hotels_with_vacancy": 28,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -7819,7 +7819,7 @@
      "hotels_checked": 40,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -7849,30 +7849,30 @@
      "hotels_checked": 40,
      "hotels_with_vacancy": 29,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 32981,
-     "p25_jpy": 18540,
-     "p75_jpy": 53515,
-     "samples": 278
+     "median_jpy": 32200,
+     "p25_jpy": 18620,
+     "p75_jpy": 53240,
+     "samples": 275
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 32000,
-     "p25_jpy": 19365,
+     "median_jpy": 30300,
+     "p25_jpy": 19075,
      "p75_jpy": 54340,
-     "samples": 72
+     "samples": 70
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 39200,
-     "p25_jpy": 25800,
+     "median_jpy": 39400,
+     "p25_jpy": 25850,
      "p75_jpy": 54000,
-     "samples": 135
+     "samples": 136
     }
    },
    "condition_pages": [
@@ -7978,9 +7978,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 23,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 21,
      "min_price_jpy": 8200,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -7992,7 +7992,7 @@
      "hotels_checked": 23,
      "hotels_with_vacancy": 22,
      "min_price_jpy": 9500,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -8002,9 +8002,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 23,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 21,
      "min_price_jpy": 8200,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -8034,30 +8034,30 @@
      "hotels_checked": 23,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 7600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 30800,
-     "p25_jpy": 21945,
-     "p75_jpy": 52800,
-     "samples": 210
+     "p25_jpy": 21890,
+     "p75_jpy": 52400,
+     "samples": 209
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 33800,
+     "median_jpy": 33400,
      "p25_jpy": 22000,
-     "p75_jpy": 58800,
-     "samples": 59
+     "p75_jpy": 57420,
+     "samples": 58
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 39600,
      "p25_jpy": 28600,
-     "p75_jpy": 61600,
-     "samples": 117
+     "p75_jpy": 60325,
+     "samples": 118
     }
    },
    "condition_pages": [
@@ -8158,9 +8158,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 54,
-     "hotels_with_vacancy": 30,
+     "hotels_with_vacancy": 31,
      "min_price_jpy": 23000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -8171,8 +8171,8 @@
      ],
      "hotels_checked": 54,
      "hotels_with_vacancy": 37,
-     "min_price_jpy": 13200,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "min_price_jpy": 13000,
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -8182,9 +8182,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 54,
-     "hotels_with_vacancy": 30,
+     "hotels_with_vacancy": 32,
      "min_price_jpy": 23000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -8214,7 +8214,7 @@
      "hotels_checked": 54,
      "hotels_with_vacancy": 41,
      "min_price_jpy": 19000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
@@ -8227,17 +8227,17 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 38500,
+     "median_jpy": 39250,
      "p25_jpy": 26000,
-     "p75_jpy": 55000,
-     "samples": 87
+     "p75_jpy": 55450,
+     "samples": 90
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 51400,
-     "p25_jpy": 34500,
-     "p75_jpy": 73810,
-     "samples": 97
+     "p25_jpy": 34000,
+     "p75_jpy": 73920,
+     "samples": 99
     }
    },
    "condition_pages": [
@@ -8345,7 +8345,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 13,
      "min_price_jpy": 24200,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -8357,7 +8357,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 16,
      "min_price_jpy": 17600,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -8367,9 +8367,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 19,
-     "hotels_with_vacancy": 14,
+     "hotels_with_vacancy": 13,
      "min_price_jpy": 24200,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -8399,7 +8399,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 17600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:16+09:00"
     }
    },
    "price_next_30_days": {
@@ -8408,7 +8408,7 @@
      "median_jpy": 41300,
      "p25_jpy": 32900,
      "p75_jpy": 57200,
-     "samples": 138
+     "samples": 136
     },
     "fri": {
      "label": "金曜",
@@ -8419,10 +8419,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 48400,
-     "p25_jpy": 36100,
-     "p75_jpy": 63100,
-     "samples": 65
+     "median_jpy": 48950,
+     "p25_jpy": 35750,
+     "p75_jpy": 63150,
+     "samples": 64
     }
    },
    "condition_pages": [
@@ -8520,7 +8520,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 7520,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -8532,7 +8532,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 26,
      "min_price_jpy": 6880,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -8544,7 +8544,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 7520,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -8574,7 +8574,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 27,
      "min_price_jpy": 6880,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:17+09:00"
     }
    },
    "price_next_30_days": {
@@ -8587,16 +8587,16 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 21400,
-     "p25_jpy": 13850,
-     "p75_jpy": 46040,
-     "samples": 64
+     "median_jpy": 22000,
+     "p25_jpy": 13900,
+     "p75_jpy": 44560,
+     "samples": 65
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 24200,
      "p25_jpy": 17200,
-     "p75_jpy": 40120,
+     "p75_jpy": 42750,
      "samples": 133
     }
    },
@@ -8698,9 +8698,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 35,
-     "hotels_with_vacancy": 25,
+     "hotels_with_vacancy": 24,
      "min_price_jpy": 11600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -8712,7 +8712,7 @@
      "hotels_checked": 35,
      "hotels_with_vacancy": 31,
      "min_price_jpy": 9900,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -8722,9 +8722,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 35,
-     "hotels_with_vacancy": 26,
+     "hotels_with_vacancy": 25,
      "min_price_jpy": 11600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -8754,30 +8754,30 @@
      "hotels_checked": 35,
      "hotels_with_vacancy": 32,
      "min_price_jpy": 9600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T08:17+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 25300,
+     "median_jpy": 26000,
      "p25_jpy": 18000,
-     "p75_jpy": 42100,
-     "samples": 318
+     "p75_jpy": 42400,
+     "samples": 319
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 27550,
+     "median_jpy": 27500,
      "p25_jpy": 18800,
      "p75_jpy": 45630,
-     "samples": 76
+     "samples": 75
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 39600,
-     "p25_jpy": 22660,
-     "p75_jpy": 57937,
-     "samples": 146
+     "p25_jpy": 22440,
+     "p75_jpy": 57620,
+     "samples": 145
     }
    },
    "condition_pages": [
@@ -8878,9 +8878,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 19,
+     "hotels_with_vacancy": 18,
      "min_price_jpy": 14684,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -8892,7 +8892,7 @@
      "hotels_checked": 31,
      "hotels_with_vacancy": 27,
      "min_price_jpy": 6600,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -8902,9 +8902,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 19,
      "min_price_jpy": 14300,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -8934,7 +8934,7 @@
      "hotels_checked": 31,
      "hotels_with_vacancy": 24,
      "min_price_jpy": 8000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -8942,22 +8942,22 @@
      "label": "平日(日〜木)",
      "median_jpy": 20000,
      "p25_jpy": 15000,
-     "p75_jpy": 31900,
-     "samples": 236
+     "p75_jpy": 31650,
+     "samples": 233
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 23000,
-     "p25_jpy": 17500,
-     "p75_jpy": 38125,
-     "samples": 62
+     "median_jpy": 22000,
+     "p25_jpy": 17400,
+     "p75_jpy": 36850,
+     "samples": 61
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 28600,
-     "p25_jpy": 18130,
-     "p75_jpy": 43500,
-     "samples": 93
+     "median_jpy": 28800,
+     "p25_jpy": 18195,
+     "p75_jpy": 43250,
+     "samples": 94
     }
    },
    "condition_pages": [
@@ -9065,7 +9065,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 6,
      "min_price_jpy": 14724,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -9077,7 +9077,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 12,
      "min_price_jpy": 7800,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -9089,7 +9089,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 6,
      "min_price_jpy": 14724,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -9119,7 +9119,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 12,
      "min_price_jpy": 7800,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -9235,7 +9235,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 13,
      "min_price_jpy": 9240,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -9247,7 +9247,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 14,
      "min_price_jpy": 4500,
-     "fetched_at": "2026-12-20T13:18+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -9259,7 +9259,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 13,
      "min_price_jpy": 9240,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -9289,7 +9289,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 7220,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -9309,10 +9309,10 @@
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 41690,
-     "p25_jpy": 16322,
-     "p75_jpy": 62840,
-     "samples": 64
+     "median_jpy": 45980,
+     "p25_jpy": 16495,
+     "p75_jpy": 63260,
+     "samples": 65
     }
    },
    "condition_pages": [
@@ -9415,7 +9415,7 @@
      "hotels_checked": 16,
      "hotels_with_vacancy": 8,
      "min_price_jpy": 19000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -9427,7 +9427,7 @@
      "hotels_checked": 16,
      "hotels_with_vacancy": 14,
      "min_price_jpy": 7000,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -9439,7 +9439,7 @@
      "hotels_checked": 16,
      "hotels_with_vacancy": 8,
      "min_price_jpy": 19000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -9469,7 +9469,7 @@
      "hotels_checked": 16,
      "hotels_with_vacancy": 13,
      "min_price_jpy": 15000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -9477,8 +9477,8 @@
      "label": "平日(日〜木)",
      "median_jpy": 29086,
      "p25_jpy": 21780,
-     "p75_jpy": 52400,
-     "samples": 116
+     "p75_jpy": 50600,
+     "samples": 115
     },
     "fri": {
      "label": "金曜",
@@ -9491,8 +9491,8 @@
      "label": "土曜・祝前日",
      "median_jpy": 47280,
      "p25_jpy": 27720,
-     "p75_jpy": 75900,
-     "samples": 56
+     "p75_jpy": 79200,
+     "samples": 54
     }
    },
    "condition_pages": [
@@ -9585,7 +9585,7 @@
      "hotels_checked": 38,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 20880,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -9595,9 +9595,9 @@
       "2026-12-25"
      ],
      "hotels_checked": 38,
-     "hotels_with_vacancy": 29,
+     "hotels_with_vacancy": 28,
      "min_price_jpy": 14634,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -9607,9 +9607,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 38,
-     "hotels_with_vacancy": 18,
+     "hotels_with_vacancy": 17,
      "min_price_jpy": 20880,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -9639,30 +9639,30 @@
      "hotels_checked": 38,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 20880,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 39147,
-     "p25_jpy": 28639,
+     "median_jpy": 38313,
+     "p25_jpy": 28613,
      "p75_jpy": 63800,
-     "samples": 214
+     "samples": 212
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 45140,
-     "p25_jpy": 30746,
-     "p75_jpy": 67160,
-     "samples": 46
+     "median_jpy": 43268,
+     "p25_jpy": 30123,
+     "p75_jpy": 63529,
+     "samples": 44
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 50924,
-     "p25_jpy": 37766,
-     "p75_jpy": 69064,
-     "samples": 69
+     "median_jpy": 49764,
+     "p25_jpy": 37683,
+     "p75_jpy": 66199,
+     "samples": 68
     }
    },
    "condition_pages": [
@@ -9768,9 +9768,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 21,
      "min_price_jpy": 17400,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -9782,7 +9782,7 @@
      "hotels_checked": 31,
      "hotels_with_vacancy": 23,
      "min_price_jpy": 8200,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -9792,9 +9792,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 31,
-     "hotels_with_vacancy": 20,
+     "hotels_with_vacancy": 21,
      "min_price_jpy": 17400,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -9824,7 +9824,7 @@
      "hotels_checked": 31,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -9838,16 +9838,16 @@
     "fri": {
      "label": "金曜",
      "median_jpy": 19700,
-     "p25_jpy": 15000,
+     "p25_jpy": 15150,
      "p75_jpy": 29700,
-     "samples": 54
+     "samples": 56
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 24948,
-     "p25_jpy": 17700,
+     "median_jpy": 24596,
+     "p25_jpy": 17650,
      "p75_jpy": 41000,
-     "samples": 108
+     "samples": 109
     }
    },
    "condition_pages": [
@@ -9960,7 +9960,7 @@
      "hotels_checked": 22,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 30000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -9972,7 +9972,7 @@
      "hotels_checked": 22,
      "hotels_with_vacancy": 16,
      "min_price_jpy": 11664,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -9984,7 +9984,7 @@
      "hotels_checked": 22,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 30000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -10014,7 +10014,7 @@
      "hotels_checked": 22,
      "hotels_with_vacancy": 17,
      "min_price_jpy": 11664,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -10029,15 +10029,15 @@
      "label": "金曜",
      "median_jpy": 30600,
      "p25_jpy": 20900,
-     "p75_jpy": 67800,
+     "p75_jpy": 63600,
      "samples": 41
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 41900,
+     "median_jpy": 42000,
      "p25_jpy": 30000,
-     "p75_jpy": 64500,
-     "samples": 86
+     "p75_jpy": 64000,
+     "samples": 87
     }
    },
    "condition_pages": [
@@ -10145,7 +10145,7 @@
      "hotels_checked": 15,
      "hotels_with_vacancy": 12,
      "min_price_jpy": 22000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -10157,7 +10157,7 @@
      "hotels_checked": 15,
      "hotels_with_vacancy": 14,
      "min_price_jpy": 9900,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -10169,7 +10169,7 @@
      "hotels_checked": 15,
      "hotels_with_vacancy": 12,
      "min_price_jpy": 22000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -10199,30 +10199,30 @@
      "hotels_checked": 15,
      "hotels_with_vacancy": 14,
      "min_price_jpy": 15400,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
      "median_jpy": 26000,
-     "p25_jpy": 17531,
-     "p75_jpy": 45059,
-     "samples": 126
+     "p25_jpy": 17600,
+     "p75_jpy": 45073,
+     "samples": 125
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 29220,
+     "median_jpy": 29400,
      "p25_jpy": 21946,
-     "p75_jpy": 42212,
-     "samples": 34
+     "p75_jpy": 42848,
+     "samples": 35
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 40426,
      "p25_jpy": 27200,
-     "p75_jpy": 56596,
-     "samples": 67
+     "p75_jpy": 57279,
+     "samples": 66
     }
    },
    "condition_pages": [
@@ -10318,9 +10318,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 48,
-     "hotels_with_vacancy": 24,
+     "hotels_with_vacancy": 23,
      "min_price_jpy": 17130,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -10332,7 +10332,7 @@
      "hotels_checked": 48,
      "hotels_with_vacancy": 33,
      "min_price_jpy": 10400,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -10342,9 +10342,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 48,
-     "hotels_with_vacancy": 25,
+     "hotels_with_vacancy": 24,
      "min_price_jpy": 17130,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -10374,30 +10374,30 @@
      "hotels_checked": 48,
      "hotels_with_vacancy": 36,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 23100,
+     "median_jpy": 23050,
      "p25_jpy": 15200,
      "p75_jpy": 59400,
-     "samples": 289
+     "samples": 288
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 21860,
-     "p25_jpy": 15350,
-     "p75_jpy": 57900,
-     "samples": 74
+     "median_jpy": 21940,
+     "p25_jpy": 15300,
+     "p75_jpy": 58600,
+     "samples": 73
     },
     "sat": {
      "label": "土曜・祝前日",
-     "median_jpy": 38120,
-     "p25_jpy": 19950,
+     "median_jpy": 38860,
+     "p25_jpy": 20000,
      "p75_jpy": 70400,
-     "samples": 154
+     "samples": 156
     }
    },
    "condition_pages": [
@@ -10503,9 +10503,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 27,
-     "hotels_with_vacancy": 19,
+     "hotels_with_vacancy": 18,
      "min_price_jpy": 14300,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -10517,7 +10517,7 @@
      "hotels_checked": 27,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 7800,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -10527,9 +10527,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 27,
-     "hotels_with_vacancy": 19,
+     "hotels_with_vacancy": 18,
      "min_price_jpy": 14300,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -10557,9 +10557,9 @@
       "2027-01-03"
      ],
      "hotels_checked": 27,
-     "hotels_with_vacancy": 21,
+     "hotels_with_vacancy": 20,
      "min_price_jpy": 8500,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -10572,17 +10572,17 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 24200,
-     "p25_jpy": 15980,
-     "p75_jpy": 37050,
-     "samples": 57
+     "median_jpy": 24700,
+     "p25_jpy": 16160,
+     "p75_jpy": 37425,
+     "samples": 56
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 32400,
-     "p25_jpy": 19940,
+     "p25_jpy": 20000,
      "p75_jpy": 41400,
-     "samples": 90
+     "samples": 91
     }
    },
    "condition_pages": [
@@ -10695,7 +10695,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 10,
      "min_price_jpy": 13600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -10707,7 +10707,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 11,
      "min_price_jpy": 7700,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -10719,7 +10719,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 10,
      "min_price_jpy": 13600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -10749,7 +10749,7 @@
      "hotels_checked": 14,
      "hotels_with_vacancy": 11,
      "min_price_jpy": 7600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -10770,7 +10770,7 @@
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 33950,
-     "p25_jpy": 23115,
+     "p25_jpy": 23352,
      "p75_jpy": 62750,
      "samples": 50
     }
@@ -10848,9 +10848,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 34,
-     "hotels_with_vacancy": 13,
+     "hotels_with_vacancy": 14,
      "min_price_jpy": 19300,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -10862,7 +10862,7 @@
      "hotels_checked": 34,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -10872,9 +10872,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 34,
-     "hotels_with_vacancy": 14,
+     "hotels_with_vacancy": 15,
      "min_price_jpy": 19300,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -10904,7 +10904,7 @@
      "hotels_checked": 34,
      "hotels_with_vacancy": 21,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -10912,22 +10912,22 @@
      "label": "平日(日〜木)",
      "median_jpy": 25740,
      "p25_jpy": 17600,
-     "p75_jpy": 45100,
-     "samples": 138
+     "p75_jpy": 45650,
+     "samples": 137
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 28820,
-     "p25_jpy": 16200,
-     "p75_jpy": 48675,
-     "samples": 42
+     "median_jpy": 33000,
+     "p25_jpy": 16825,
+     "p75_jpy": 50325,
+     "samples": 44
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 37400,
      "p25_jpy": 20900,
-     "p75_jpy": 55600,
-     "samples": 83
+     "p75_jpy": 54900,
+     "samples": 84
     }
    },
    "condition_pages": [
@@ -11018,9 +11018,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 27,
-     "hotels_with_vacancy": 9,
+     "hotels_with_vacancy": 8,
      "min_price_jpy": 17600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -11032,7 +11032,7 @@
      "hotels_checked": 27,
      "hotels_with_vacancy": 9,
      "min_price_jpy": 15400,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -11042,9 +11042,9 @@
       "2027-01-02"
      ],
      "hotels_checked": 27,
-     "hotels_with_vacancy": 9,
+     "hotels_with_vacancy": 8,
      "min_price_jpy": 17600,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -11074,7 +11074,7 @@
      "hotels_checked": 27,
      "hotels_with_vacancy": 10,
      "min_price_jpy": 15400,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -11087,10 +11087,10 @@
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 35150,
+     "median_jpy": 34075,
      "p25_jpy": 19800,
-     "p75_jpy": 47850,
-     "samples": 29
+     "p75_jpy": 44425,
+     "samples": 28
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -11195,7 +11195,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 18,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -11207,7 +11207,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 9000,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -11219,7 +11219,7 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 18,
      "min_price_jpy": 12000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -11249,23 +11249,23 @@
      "hotels_checked": 33,
      "hotels_with_vacancy": 25,
      "min_price_jpy": 10000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
     "wd": {
      "label": "平日(日〜木)",
-     "median_jpy": 28000,
+     "median_jpy": 26600,
      "p25_jpy": 13600,
      "p75_jpy": 47340,
-     "samples": 275
+     "samples": 274
     },
     "fri": {
      "label": "金曜",
      "median_jpy": 28310,
      "p25_jpy": 14000,
      "p75_jpy": 45090,
-     "samples": 63
+     "samples": 64
     },
     "sat": {
      "label": "土曜・祝前日",
@@ -11385,7 +11385,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 9,
      "min_price_jpy": 25000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -11397,7 +11397,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 15,
      "min_price_jpy": 11000,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -11409,7 +11409,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 9,
      "min_price_jpy": 25000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -11439,7 +11439,7 @@
      "hotels_checked": 17,
      "hotels_with_vacancy": 13,
      "min_price_jpy": 13000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -11447,22 +11447,22 @@
      "label": "平日(日〜木)",
      "median_jpy": 26400,
      "p25_jpy": 18850,
-     "p75_jpy": 35200,
+     "p75_jpy": 34600,
      "samples": 121
     },
     "fri": {
      "label": "金曜",
-     "median_jpy": 25000,
-     "p25_jpy": 16750,
-     "p75_jpy": 40800,
-     "samples": 34
+     "median_jpy": 24500,
+     "p25_jpy": 16250,
+     "p75_jpy": 38500,
+     "samples": 32
     },
     "sat": {
      "label": "土曜・祝前日",
      "median_jpy": 34000,
      "p25_jpy": 27000,
-     "p75_jpy": 45800,
-     "samples": 64
+     "p75_jpy": 46000,
+     "samples": 65
     }
    },
    "condition_pages": [
@@ -11560,7 +11560,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 16,
      "min_price_jpy": 18000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "christmas": {
      "label": "クリスマス(イブ・当日)",
@@ -11572,7 +11572,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 16,
      "min_price_jpy": 13640,
-     "fetched_at": "2026-12-20T13:19+09:00"
+     "fetched_at": "2026-12-20T21:23+09:00"
     },
     "renkyu": {
      "label": "お正月の3連休(1月1日〜1月3日)",
@@ -11584,7 +11584,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 16,
      "min_price_jpy": 18000,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T12:41+09:00"
     },
     "renkyu2": {
      "label": "成人の日の3連休(1月9日〜1月11日)",
@@ -11614,7 +11614,7 @@
      "hotels_checked": 19,
      "hotels_with_vacancy": 16,
      "min_price_jpy": 12920,
-     "fetched_at": "2026-12-20T02:18+09:00"
+     "fetched_at": "2026-12-20T09:50+09:00"
     }
    },
    "price_next_30_days": {
@@ -11718,7 +11718,7 @@
     "label": "クリスマスイブ",
     "checkin_date": "2026-12-24",
     "percent": 51,
-    "hotels_with_vacancy": 2908,
+    "hotels_with_vacancy": 2893,
     "hotels_checked": 5686,
     "percent_7_days_ago": 53
    },
@@ -11733,16 +11733,16 @@
    {
     "label": "大晦日",
     "checkin_date": "2026-12-31",
-    "percent": 19,
-    "hotels_with_vacancy": 1053,
+    "percent": 18,
+    "hotels_with_vacancy": 1041,
     "hotels_checked": 5686,
     "percent_7_days_ago": 16
    },
    {
     "label": "元日",
     "checkin_date": "2027-01-01",
-    "percent": 36,
-    "hotels_with_vacancy": 2019,
+    "percent": 35,
+    "hotels_with_vacancy": 1998,
     "hotels_checked": 5686,
     "percent_7_days_ago": 33
    },
