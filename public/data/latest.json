@@ -1,7 +1,7 @@
 {
  "name": "ヤドミッケ 温泉地の空室・料金データ",
  "description": "楽天トラベルの空室検索APIから自動で取得し、ヤドミッケが集計した、温泉地の宿の空き数と料金の最新値です。",
- "generated_at": "2026-12-22T13:22:25+09:00",
+ "generated_at": "2026-12-22T14:12:23+09:00",
  "source": "楽天トラベル 空室検索API(楽天ウェブサービス)",
  "attribution": "ヤドミッケ(楽天トラベルの空室データをもとに集計)",
  "site_url": "https://yadomikke.com/",
@@ -25,8 +25,8 @@
    "checkin_dates": [
     "2026-12-22"
    ],
-   "hotels_checked": 5684,
-   "hotels_with_vacancy": 1732,
+   "hotels_checked": 5859,
+   "hotels_with_vacancy": 1747,
    "min_price_jpy": 4000,
    "page_url": "https://yadomikke.com/konya/"
   },
@@ -35,8 +35,8 @@
    "checkin_dates": [
     "2026-12-23"
    ],
-   "hotels_checked": 5686,
-   "hotels_with_vacancy": 2498,
+   "hotels_checked": 5861,
+   "hotels_with_vacancy": 2532,
    "min_price_jpy": 4000,
    "page_url": "https://yadomikke.com/ashita/"
   },
@@ -46,8 +46,8 @@
     "2026-12-25",
     "2026-12-26"
    ],
-   "hotels_checked": 5686,
-   "hotels_with_vacancy": 3162,
+   "hotels_checked": 5861,
+   "hotels_with_vacancy": 3220,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/shumatsu/"
   },
@@ -57,8 +57,8 @@
     "2027-01-01",
     "2027-01-02"
    ],
-   "hotels_checked": 5686,
-   "hotels_with_vacancy": 2725,
+   "hotels_checked": 5861,
+   "hotels_with_vacancy": 2761,
    "min_price_jpy": 4640,
    "page_url": "https://yadomikke.com/raishumatsu/"
   },
@@ -69,8 +69,8 @@
     "2026-12-24",
     "2026-12-25"
    ],
-   "hotels_checked": 5686,
-   "hotels_with_vacancy": 3492,
+   "hotels_checked": 5861,
+   "hotels_with_vacancy": 3548,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/christmas/"
   },
@@ -81,8 +81,8 @@
     "2027-01-01",
     "2027-01-02"
    ],
-   "hotels_checked": 5686,
-   "hotels_with_vacancy": 2780,
+   "hotels_checked": 5861,
+   "hotels_with_vacancy": 2820,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/renkyu/"
   },
@@ -93,8 +93,8 @@
     "2027-01-09",
     "2027-01-10"
    ],
-   "hotels_checked": 5684,
-   "hotels_with_vacancy": 3939,
+   "hotels_checked": 5859,
+   "hotels_with_vacancy": 3987,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/renkyu2/"
   },
@@ -111,8 +111,8 @@
     "2027-01-02",
     "2027-01-03"
    ],
-   "hotels_checked": 5686,
-   "hotels_with_vacancy": 3828,
+   "hotels_checked": 5861,
+   "hotels_with_vacancy": 3893,
    "min_price_jpy": 3800,
    "page_url": "https://yadomikke.com/nenmatsu/"
   }
@@ -11692,6 +11692,458 @@
      "url_with_date": "https://yadomikke.com/misasa-barrierfree/?d=YYYY-MM-DD"
     }
    ]
+  },
+  {
+   "key": "nozawa",
+   "label": "野沢",
+   "page_url": "https://yadomikke.com/nozawa/",
+   "page_url_with_date": "https://yadomikke.com/nozawa/?d=YYYY-MM-DD",
+   "hotels_listed": 125,
+   "availability": {
+    "konya": {
+     "label": "今夜",
+     "checkin_dates": [
+      "2026-12-22"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 3,
+     "min_price_jpy": 14200,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "ashita": {
+     "label": "明日",
+     "checkin_dates": [
+      "2026-12-23"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 16,
+     "min_price_jpy": 10300,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "shumatsu": {
+     "label": "今週末・来週末",
+     "checkin_dates": [
+      "2026-12-25",
+      "2026-12-26"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 30,
+     "min_price_jpy": 10300,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "raishumatsu": {
+     "label": "来週末",
+     "checkin_dates": [
+      "2027-01-01",
+      "2027-01-02"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 11,
+     "min_price_jpy": 14800,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "christmas": {
+     "label": "クリスマス(イブ・当日)",
+     "checkin_dates": [
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 29,
+     "min_price_jpy": 10300,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "renkyu": {
+     "label": "お正月の3連休(1月1日〜1月3日)",
+     "checkin_dates": [
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 12,
+     "min_price_jpy": 14800,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "renkyu2": {
+     "label": "成人の日の3連休(1月9日〜1月11日)",
+     "checkin_dates": [
+      "2027-01-08",
+      "2027-01-09",
+      "2027-01-10"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 16,
+     "min_price_jpy": 10800,
+     "fetched_at": "2026-12-22T13:29+09:00"
+    },
+    "nenmatsu": {
+     "label": "年末年始(大晦日・お正月)",
+     "checkin_dates": [
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03"
+     ],
+     "hotels_checked": 125,
+     "hotels_with_vacancy": 32,
+     "min_price_jpy": 13000,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    }
+   },
+   "price_next_30_days": {
+    "wd": {
+     "label": "平日(日〜木)",
+     "median_jpy": 24860,
+     "p25_jpy": 17600,
+     "p75_jpy": 39400,
+     "samples": 154
+    },
+    "fri": {
+     "label": "金曜",
+     "median_jpy": 23200,
+     "p25_jpy": 16000,
+     "p75_jpy": 43670,
+     "samples": 45
+    },
+    "sat": {
+     "label": "土曜・祝前日",
+     "median_jpy": 29920,
+     "p25_jpy": 19600,
+     "p75_jpy": 46400,
+     "samples": 39
+    }
+   },
+   "condition_pages": [
+    {
+     "condition": "大浴場のある宿",
+     "url": "https://yadomikke.com/nozawa-daiyoku/",
+     "url_with_date": "https://yadomikke.com/nozawa-daiyoku/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "貸切風呂・家族風呂のある宿",
+     "url": "https://yadomikke.com/nozawa-kashikiri/",
+     "url_with_date": "https://yadomikke.com/nozawa-kashikiri/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "小さな宿(客室10室以下)",
+     "url": "https://yadomikke.com/nozawa-chiisana/",
+     "url_with_date": "https://yadomikke.com/nozawa-chiisana/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "夜遅くても泊まれる宿(最終チェックイン22時以降)",
+     "url": "https://yadomikke.com/nozawa-osoitsuki/",
+     "url_with_date": "https://yadomikke.com/nozawa-osoitsuki/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "駅から徒歩5分以内の宿",
+     "url": "https://yadomikke.com/nozawa-ekichika/",
+     "url_with_date": "https://yadomikke.com/nozawa-ekichika/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "夕食の口コミ評価が高い宿",
+     "url": "https://yadomikke.com/nozawa-yushoku/",
+     "url_with_date": "https://yadomikke.com/nozawa-yushoku/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "お風呂の口コミ評価が高い宿",
+     "url": "https://yadomikke.com/nozawa-furohyoka/",
+     "url_with_date": "https://yadomikke.com/nozawa-furohyoka/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "清潔さの口コミ評価が高い宿",
+     "url": "https://yadomikke.com/nozawa-seiketsu/",
+     "url_with_date": "https://yadomikke.com/nozawa-seiketsu/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "子連れ向けの宿",
+     "url": "https://yadomikke.com/nozawa-kids/",
+     "url_with_date": "https://yadomikke.com/nozawa-kids/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "サウナのある宿",
+     "url": "https://yadomikke.com/nozawa-sauna/",
+     "url_with_date": "https://yadomikke.com/nozawa-sauna/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "硫黄泉の宿",
+     "url": "https://yadomikke.com/nozawa-iou/",
+     "url_with_date": "https://yadomikke.com/nozawa-iou/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "送迎のある宿",
+     "url": "https://yadomikke.com/nozawa-sougei/",
+     "url_with_date": "https://yadomikke.com/nozawa-sougei/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "バリアフリー対応の宿(車椅子可など)",
+     "url": "https://yadomikke.com/nozawa-barrierfree/",
+     "url_with_date": "https://yadomikke.com/nozawa-barrierfree/?d=YYYY-MM-DD"
+    }
+   ]
+  },
+  {
+   "key": "ibusuki",
+   "label": "指宿",
+   "page_url": "https://yadomikke.com/ibusuki/",
+   "page_url_with_date": "https://yadomikke.com/ibusuki/?d=YYYY-MM-DD",
+   "hotels_listed": 32,
+   "availability": {
+    "konya": {
+     "label": "今夜",
+     "checkin_dates": [
+      "2026-12-22"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 8,
+     "min_price_jpy": 6200,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "ashita": {
+     "label": "明日",
+     "checkin_dates": [
+      "2026-12-23"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 16,
+     "min_price_jpy": 6200,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "shumatsu": {
+     "label": "今週末・来週末",
+     "checkin_dates": [
+      "2026-12-25",
+      "2026-12-26"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 22,
+     "min_price_jpy": 6200,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "raishumatsu": {
+     "label": "来週末",
+     "checkin_dates": [
+      "2027-01-01",
+      "2027-01-02"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 20,
+     "min_price_jpy": 7700,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "christmas": {
+     "label": "クリスマス(イブ・当日)",
+     "checkin_dates": [
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 23,
+     "min_price_jpy": 6200,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "renkyu": {
+     "label": "お正月の3連休(1月1日〜1月3日)",
+     "checkin_dates": [
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 22,
+     "min_price_jpy": 7700,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "renkyu2": {
+     "label": "成人の日の3連休(1月9日〜1月11日)",
+     "checkin_dates": [
+      "2027-01-08",
+      "2027-01-09",
+      "2027-01-10"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 26,
+     "min_price_jpy": 6800,
+     "fetched_at": "2026-12-22T13:29+09:00"
+    },
+    "nenmatsu": {
+     "label": "年末年始(大晦日・お正月)",
+     "checkin_dates": [
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03"
+     ],
+     "hotels_checked": 32,
+     "hotels_with_vacancy": 26,
+     "min_price_jpy": 7000,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    }
+   },
+   "price_next_30_days": {
+    "wd": {
+     "label": "平日(日〜木)",
+     "median_jpy": 14700,
+     "p25_jpy": 10000,
+     "p75_jpy": 23650,
+     "samples": 229
+    },
+    "fri": {
+     "label": "金曜",
+     "median_jpy": 15000,
+     "p25_jpy": 11000,
+     "p75_jpy": 31900,
+     "samples": 65
+    },
+    "sat": {
+     "label": "土曜・祝前日",
+     "median_jpy": 18400,
+     "p25_jpy": 11110,
+     "p75_jpy": 37400,
+     "samples": 72
+    }
+   },
+   "condition_pages": [
+    {
+     "condition": "駅から徒歩5分以内の宿",
+     "url": "https://yadomikke.com/ibusuki-ekichika/",
+     "url_with_date": "https://yadomikke.com/ibusuki-ekichika/?d=YYYY-MM-DD"
+    }
+   ]
+  },
+  {
+   "key": "nyuto",
+   "label": "乳頭",
+   "page_url": "https://yadomikke.com/nyuto/",
+   "page_url_with_date": "https://yadomikke.com/nyuto/?d=YYYY-MM-DD",
+   "hotels_listed": 18,
+   "availability": {
+    "konya": {
+     "label": "今夜",
+     "checkin_dates": [
+      "2026-12-22"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 4,
+     "min_price_jpy": 13062,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "ashita": {
+     "label": "明日",
+     "checkin_dates": [
+      "2026-12-23"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 2,
+     "min_price_jpy": 13062,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "shumatsu": {
+     "label": "今週末・来週末",
+     "checkin_dates": [
+      "2026-12-25",
+      "2026-12-26"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 6,
+     "min_price_jpy": 13692,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "raishumatsu": {
+     "label": "来週末",
+     "checkin_dates": [
+      "2027-01-01",
+      "2027-01-02"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 5,
+     "min_price_jpy": 25000,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "christmas": {
+     "label": "クリスマス(イブ・当日)",
+     "checkin_dates": [
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 4,
+     "min_price_jpy": 13062,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "renkyu": {
+     "label": "お正月の3連休(1月1日〜1月3日)",
+     "checkin_dates": [
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 6,
+     "min_price_jpy": 12672,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    },
+    "renkyu2": {
+     "label": "成人の日の3連休(1月9日〜1月11日)",
+     "checkin_dates": [
+      "2027-01-08",
+      "2027-01-09",
+      "2027-01-10"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 6,
+     "min_price_jpy": 16000,
+     "fetched_at": "2026-12-22T13:29+09:00"
+    },
+    "nenmatsu": {
+     "label": "年末年始(大晦日・お正月)",
+     "checkin_dates": [
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03"
+     ],
+     "hotels_checked": 18,
+     "hotels_with_vacancy": 7,
+     "min_price_jpy": 11416,
+     "fetched_at": "2026-12-22T13:28+09:00"
+    }
+   },
+   "price_next_30_days": {
+    "wd": {
+     "label": "平日(日〜木)",
+     "median_jpy": 23300,
+     "p25_jpy": 16000,
+     "p75_jpy": 29973,
+     "samples": 62
+    },
+    "sat": {
+     "label": "土曜・祝前日",
+     "median_jpy": 34700,
+     "p25_jpy": 24800,
+     "p75_jpy": 51200,
+     "samples": 30
+    }
+   },
+   "condition_pages": []
   }
  ],
  "links": {
@@ -11709,57 +12161,57 @@
    {
     "label": "明日",
     "checkin_date": "2026-12-23",
-    "percent": 44,
-    "hotels_with_vacancy": 2498,
-    "hotels_checked": 5686,
+    "percent": 43,
+    "hotels_with_vacancy": 2532,
+    "hotels_checked": 5861,
     "percent_7_days_ago": 54
    },
    {
     "label": "クリスマスイブ",
     "checkin_date": "2026-12-24",
-    "percent": 48,
-    "hotels_with_vacancy": 2714,
-    "hotels_checked": 5686,
+    "percent": 47,
+    "hotels_with_vacancy": 2756,
+    "hotels_checked": 5861,
     "percent_7_days_ago": 53
    },
    {
     "label": "今週末",
     "checkin_date": "2026-12-26",
     "percent": 40,
-    "hotels_with_vacancy": 2294,
-    "hotels_checked": 5684,
+    "hotels_with_vacancy": 2335,
+    "hotels_checked": 5859,
     "percent_7_days_ago": 40
    },
    {
     "label": "大晦日",
     "checkin_date": "2026-12-31",
     "percent": 19,
-    "hotels_with_vacancy": 1081,
-    "hotels_checked": 5686,
+    "hotels_with_vacancy": 1104,
+    "hotels_checked": 5861,
     "percent_7_days_ago": 17
    },
    {
     "label": "元日",
     "checkin_date": "2027-01-01",
-    "percent": 36,
-    "hotels_with_vacancy": 2022,
-    "hotels_checked": 5686,
+    "percent": 35,
+    "hotels_with_vacancy": 2050,
+    "hotels_checked": 5861,
     "percent_7_days_ago": 34
    },
    {
     "label": "来週末",
     "checkin_date": "2027-01-02",
-    "percent": 44,
-    "hotels_with_vacancy": 2478,
-    "hotels_checked": 5686,
+    "percent": 43,
+    "hotels_with_vacancy": 2511,
+    "hotels_checked": 5861,
     "percent_7_days_ago": 42
    },
    {
     "label": "成人の日の3連休の初日",
     "checkin_date": "2027-01-09",
-    "percent": 52,
-    "hotels_with_vacancy": 2940,
-    "hotels_checked": 5684,
+    "percent": 50,
+    "hotels_with_vacancy": 2946,
+    "hotels_checked": 5859,
     "percent_7_days_ago": 53
    }
   ]
