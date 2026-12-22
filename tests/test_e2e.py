@@ -664,10 +664,10 @@ with tempfile.TemporaryDirectory() as tmp2:
     cfgr = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     rad = [a for a in cfgr["areas"].values() if "lat" in a]
     full = {k: a for k, a in cfgr["areas"].items() if not a.get("light")}
-    check(len(cfgr["areas"]) == 60 and len(full) == 30 and len([a for a in full.values() if "lat" in a]) == 12
+    check(len(cfgr["areas"]) == 63 and len(full) == 30 and len([a for a in full.values() if "lat" in a]) == 12
           and all(0 < a["radius"] <= 3.0 for a in rad)
           and all(any(pg["area"] == k for pg in cfgr["pages"]) for k in full),
-          "エリアは60(部屋まで見る30・うち位置+半径12、宿単位だけの軽い取り方30)。部屋まで見るエリアには条件ページがある")
+          "エリアは63(部屋まで見る30・うち位置+半径12、宿単位だけの軽い取り方33)。部屋まで見るエリアには条件ページがある")
 
 # 宿の条件の判定(サウナ・バリアフリーなど)
 import hotelfeat as hf

@@ -4274,6 +4274,58 @@ def rk_more_html(cfg, area, full_days=()):
     return f'<p class="rkmore">{esc(lead)}<br>' + " ・ ".join(links) + "</p>"
 
 
+# 温泉地の中の地区(宿の住所で分ける)。「箱根湯本で空いている宿」「伊豆長岡の宿」のような、地区の名前で聞かれる質問に答えるため。
+# (地区の名前, 住所に含まれる言葉)。上から順に当てはめ、最初に合った地区に入れる
+DISTRICTS = {
+    "hakone": [("箱根湯本・塔之沢", ("箱根町湯本", "箱根町塔之沢")), ("強羅", ("箱根町強羅",)), ("仙石原", ("箱根町仙石原",)),
+               ("元箱根・芦ノ湖", ("箱根町元箱根", "箱根町箱根")), ("宮ノ下・小涌谷・大平台", ("箱根町宮ノ下", "箱根町小涌谷", "箱根町二ノ平", "箱根町大平台", "箱根町底倉", "箱根町木賀", "箱根町宮城野"))],
+    "shuzenji": [("伊豆長岡(長岡・古奈)", ("伊豆の国市長岡", "伊豆の国市古奈")), ("修善寺温泉", ("伊豆市修善寺",)), ("湯ヶ島・吉奈", ("伊豆市湯ヶ島", "伊豆市吉奈"))],
+    "kinugawa": [("鬼怒川温泉", ("鬼怒川温泉",)), ("川治温泉", ("川治温泉",)), ("湯西川温泉", ("湯西川",))],
+}
+
+
+def district_of(area, h):
+    ad = str(h.get("address") or "")
+    for name, keys in DISTRICTS.get(area, []):
+        if any(k in ad for k in keys):
+            return name
+    return None
+
+
+def district_html(cfg, hotels, state, area, d, holidays, alabel):
+    """その日の、地区ごとの空きの数・最安と、口コミ評価の高い宿。返り値: (HTML, 要約の文章)"""
+    if area not in DISTRICTS:
+        return "", ""
+    n_chk, ok, _ = area_day_info(hotels, state, area, d)
+    if not n_chk:
+        return "", ""
+    chk = {}
+    for h in hotels.get("areas", {}).get(area, []):
+        if state["cells"].get(h["no"], {}).get(d.isoformat()):
+            dn = district_of(area, h)
+            if dn:
+                chk.setdefault(dn, set()).add(h["no"])
+    rows, txt = [], []
+    for name, _ in DISTRICTS[area]:
+        c = len(chk.get(name, ()))
+        if c < 3:
+            continue
+        v = [(p, h) for p, h in ok if district_of(area, h) == name]
+        low = next((p for p, _ in v if p), None)
+        good = sorted([(p, h) for p, h in v if p and (h.get("reviews") or 0) >= PICK_MIN_REVIEWS], key=lambda x: (-_rv(x[1]), x[0]))[:2]
+        links = " ・ ".join(f'{name_link(h, d)}(★{esc(h.get("review"))}・{book_a(h, d, esc(yen_full(p)) + "〜")})' for p, h in good)
+        rows.append(f'<tr><th>{esc(name)}</th><td>{len(v)}/{c}軒</td><td>{esc(yen_full(low)) + "〜" if low else "—"}</td><td>{links or "—"}</td></tr>')
+        txt.append(f"{name}は{len(v)}軒" + (f"(最安{yen_full(low)}〜" + (f"・例: {good[0][1]['name']}" if good else "") + ")" if low else ""))
+    if len(rows) < 2:
+        return "", ""
+    dl = day_label(d, holidays)
+    summ = f"{alabel}の地区ごとに{dl}に空いている宿は、" + "、".join(txt) + f"です({cond_text(cfg)})。"
+    html = (f'<section class="card" id="chiku"><h2>{esc(alabel)}の地区ごとの空き({esc(dl)})</h2><p>{esc(summ)}</p>'
+            f'<div class="scroll"><table class="stat"><thead><tr><th>地区</th><th>空き/確認</th><th>最安</th><th>口コミ評価の高い宿</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div><p class="legend">地区は宿の住所で分けています(楽天トラベルの掲載情報)。</p></section>')
+    return html, summ
+
+
 SPAN_DAYS = 14   # エリアのページの「この先2週間の空き(日ごと)」の日数
 
 
@@ -4477,6 +4529,11 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
     inner.append(_span_html)
     if _span_txt:
         bullets.append(_span_txt)
+    if _qday:
+        _dh, _dt = district_html(cfg, hotels, state, area, _qday, holidays, alabel)
+        inner.append(_dh)
+        if _dt:
+            bullets.append(_dt)
     _rp_html, _rp_txt = renpaku_html(cfg, hotels, state, area, wl, holidays, alabel)
     inner.append(_rp_html)
     bullets += _rp_txt
@@ -4676,6 +4733,8 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     inner.append(daylist_html(f"{alabel}の{sc['name']} 日ごとの空き",
                               [(d, n, list(ok)) for d, n, ok, _ in per], holidays,
                               f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
+    if len(per) == 1:
+        inner.append(district_html(cfg, hotels, state, area, per[0][0], holidays, alabel)[0])
     # 口コミ評価の高い宿(この日程のどこかで空いている宿)
     top = sorted([u for u in union.values() if (u[0].get("reviews") or 0) >= PICK_MIN_REVIEWS and u[1]],
                  key=lambda u: (-_rv(u[0]), u[1]))[:6]
