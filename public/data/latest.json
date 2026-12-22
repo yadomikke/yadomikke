@@ -1,7 +1,7 @@
 {
  "name": "ヤドミッケ 温泉地の空室・料金データ",
  "description": "楽天トラベルの空室検索APIから自動で取得し、ヤドミッケが集計した、温泉地の宿の空き数と料金の最新値です。",
- "generated_at": "2026-12-22T15:01:36+09:00",
+ "generated_at": "2026-12-22T15:50:15+09:00",
  "source": "楽天トラベル 空室検索API(楽天ウェブサービス)",
  "attribution": "ヤドミッケ(楽天トラベルの空室データをもとに集計)",
  "site_url": "https://yadomikke.com/",
@@ -12017,9 +12017,59 @@
    },
    "condition_pages": [
     {
+     "condition": "大浴場のある宿",
+     "url": "https://yadomikke.com/ibusuki-daiyoku/",
+     "url_with_date": "https://yadomikke.com/ibusuki-daiyoku/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "貸切風呂・家族風呂のある宿",
+     "url": "https://yadomikke.com/ibusuki-kashikiri/",
+     "url_with_date": "https://yadomikke.com/ibusuki-kashikiri/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "小さな宿(客室10室以下)",
+     "url": "https://yadomikke.com/ibusuki-chiisana/",
+     "url_with_date": "https://yadomikke.com/ibusuki-chiisana/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "夜遅くても泊まれる宿(最終チェックイン22時以降)",
+     "url": "https://yadomikke.com/ibusuki-osoitsuki/",
+     "url_with_date": "https://yadomikke.com/ibusuki-osoitsuki/?d=YYYY-MM-DD"
+    },
+    {
      "condition": "駅から徒歩5分以内の宿",
      "url": "https://yadomikke.com/ibusuki-ekichika/",
      "url_with_date": "https://yadomikke.com/ibusuki-ekichika/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "夕食の口コミ評価が高い宿",
+     "url": "https://yadomikke.com/ibusuki-yushoku/",
+     "url_with_date": "https://yadomikke.com/ibusuki-yushoku/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "お風呂の口コミ評価が高い宿",
+     "url": "https://yadomikke.com/ibusuki-furohyoka/",
+     "url_with_date": "https://yadomikke.com/ibusuki-furohyoka/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "清潔さの口コミ評価が高い宿",
+     "url": "https://yadomikke.com/ibusuki-seiketsu/",
+     "url_with_date": "https://yadomikke.com/ibusuki-seiketsu/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "サウナのある宿",
+     "url": "https://yadomikke.com/ibusuki-sauna/",
+     "url_with_date": "https://yadomikke.com/ibusuki-sauna/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "送迎のある宿",
+     "url": "https://yadomikke.com/ibusuki-sougei/",
+     "url_with_date": "https://yadomikke.com/ibusuki-sougei/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "バリアフリー対応の宿(車椅子可など)",
+     "url": "https://yadomikke.com/ibusuki-barrierfree/",
+     "url_with_date": "https://yadomikke.com/ibusuki-barrierfree/?d=YYYY-MM-DD"
     }
    ]
   },
@@ -12143,7 +12193,38 @@
      "samples": 30
     }
    },
-   "condition_pages": []
+   "condition_pages": [
+    {
+     "condition": "大浴場のある宿",
+     "url": "https://yadomikke.com/nyuto-daiyoku/",
+     "url_with_date": "https://yadomikke.com/nyuto-daiyoku/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "貸切風呂・家族風呂のある宿",
+     "url": "https://yadomikke.com/nyuto-kashikiri/",
+     "url_with_date": "https://yadomikke.com/nyuto-kashikiri/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "小さな宿(客室10室以下)",
+     "url": "https://yadomikke.com/nyuto-chiisana/",
+     "url_with_date": "https://yadomikke.com/nyuto-chiisana/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "硫黄泉の宿",
+     "url": "https://yadomikke.com/nyuto-iou/",
+     "url_with_date": "https://yadomikke.com/nyuto-iou/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "送迎のある宿",
+     "url": "https://yadomikke.com/nyuto-sougei/",
+     "url_with_date": "https://yadomikke.com/nyuto-sougei/?d=YYYY-MM-DD"
+    },
+    {
+     "condition": "バリアフリー対応の宿(車椅子可など)",
+     "url": "https://yadomikke.com/nyuto-barrierfree/",
+     "url_with_date": "https://yadomikke.com/nyuto-barrierfree/?d=YYYY-MM-DD"
+    }
+   ]
   }
  ],
  "links": {
