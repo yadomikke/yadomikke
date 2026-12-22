@@ -146,7 +146,7 @@ def area_days(cfg, area_key):
     return int(a.get("days_ahead") or cfg.get("search", {}).get("days_ahead", 31))
 
 
-REST_EVE_AHEAD = 42   # 土曜日・祝日の前日(次の日が休みの夜)は、何日先まで空室を取って日付ページにするか
+REST_EVE_AHEAD = 70   # 土曜日・祝日の前日(次の日が休みの夜)は、何日先まで空室を取って日付ページにするか(12/22のChatGPTテストで2月の週末に答えられず負けたため、42日から延長)
 
 
 def is_rest_eve(d, holidays):

@@ -195,8 +195,9 @@ check(set(_p10[:3]) == {_B + "/shisu/", _B + "/column/chokuzen/", _B + "/stats/"
       "Bing: 独自データのページ(空室指数・統計・相場・空きが出た宿・コラム)は、トップと同じく最優先で送り、7日ごとに送り直す")
 import scenes as _sc  # noqa: E402
 _ex = _sc.extra_dates({"search": {"days_ahead": 21}, "holidays": ["2027-01-11", "2027-02-11"], "areas": {}}, date(2026, 12, 14))
-check(date(2027, 1, 23) in _ex and date(2027, 2, 10) not in _ex and date(2027, 1, 22) not in _ex and date(2027, 1, 10) in _ex,
-      "空室の取得: 土曜日・祝日の前日は、6週間先まで取る(平日は取らない)")
+check(date(2027, 1, 23) in _ex and date(2027, 2, 10) in _ex and date(2027, 2, 20) in _ex and date(2027, 2, 27) not in _ex
+      and date(2027, 1, 22) not in _ex and date(2027, 1, 10) in _ex,
+      "空室の取得: 土曜日・祝日の前日は、70日先まで取る(平日は取らない)")
 
 
 def _bad_open(req, timeout=30):
