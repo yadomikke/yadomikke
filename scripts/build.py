@@ -50,6 +50,7 @@ AREA_ONLY_LABEL = {"xmas": "クリスマス(イブ・当日)"}
 # クリスマスは、記念日・客室露天風呂の条件ページにも日付ページを作る(「箱根で記念日に泊まれる宿、クリスマスに空いてる?」のような質問向け)
 XMAS_FEATS = ("kinenbi", "roten")
 NENMATSU_FROM, NENMATSU_TO = 28, 3   # 年末年始として条件×日付のページを毎日作る期間(12/28〜1/3)
+HOTEL_DATE_FEATS = ("kids",)   # 宿の条件のうち、条件×日付のページも作る条件(「伊東 家族 12/31」のような質問に答えるため。12/22のChatGPTテストで日付ページがなく負けた)
 FEAT_DATE_AREAS = 20   # 条件×日付のページ(/箱根-露天/2026-12-24/)を作る温泉地の数(config.json の並びで上から。人気の温泉地)
 FEAT_DATE_PAGES = set()   # 今回作った条件×日付のページ(「hakone-roten/2026-12-24」)。エリアの日付ページからつなぐ
 # 日付ごとのページ(/草津/2026-12-30/)。「12月30日 草津温泉 空いてる宿」のような、日付をはっきり言う質問に答える
@@ -6094,13 +6095,16 @@ def main():
 
         ctx = page_ctx(cfg, hotels, pstate, page, now)
         ctxs[page["slug"]] = ctx
-        if page.get("auto"):
+        _hdate = page.get("auto") and page["feature"] in HOTEL_DATE_FEATS and area in _fda
+        if page.get("auto") and not _hdate:
             print("  (宿の条件ページ: 日付別・テーマ別のページは作りません)")
             continue
         scene_list = page_scenes(cfg, now.date())
         _xs = xmas_scene(cfg, now.date()) if page["feature"] in XMAS_FEATS else None
         _nav = scene_list + ([_xs] if _xs else [])   # 日程のリンク(クリスマスのページがある条件は、クリスマスも)
-        for sc in scene_list:
+        if _hdate:
+            _nav = []   # 宿の条件(子連れ)には「今週末」などのページがないので、日程のリンクは出さない
+        for sc in ([] if _hdate else scene_list):   # 宿の条件(子連れ)は、日付のページだけ作る
             _sh = render_scene(cfg, page, sc, _nav, ctx, pstate, pstats, args.demo)
             write_page(out_dir, f"{page['slug']}/{sc['slug']}", _sh)
             if 'content="noindex' not in _sh:
@@ -6134,12 +6138,15 @@ def main():
             _fl = sorted(_fkeep)
             _nav_d = ('<nav class="chips" aria-label="日付で見る"><b>日付で見る</b>'
                       + "".join(f'<a href="./{x}/">{esc(jp_day(date.fromisoformat(x)) + ("・" + _evs[date.fromisoformat(x)] if date.fromisoformat(x) in _evs else ""))}</a>' for x in _fl) + "</nav>")
+            if _j <= 0:
+                # 「日程から探す」がないページ(宿の条件のページ)は、予約の欄の前に入れる
+                _j = text.find('<section class="bookpanel"')
             if _j > 0:
                 write_page(out_dir, page["slug"], text[:_j] + _nav_d + text[_j:])
         # テーマ別(高評価・3万円以下など)と、作らなくなった日程のページは消す(古いURLは _redirects で親ページへ)
         for sub in [th["slug"] for th in cfg.get("themes", [])] + list(DROPPED_SCENES):
             shutil.rmtree(out_dir / page["slug"] / sub, ignore_errors=True)
-        print(f"  日付別ページ {len(scene_list)} 枚")
+        print(f"  日付別ページ {0 if _hdate else len(scene_list)} 枚・日付のページ {len(_fkeep)} 枚")
 
     # 宿ページ(1軒1ページ)。古い宿ページはまとめて作り直す
     shutil.rmtree(out_dir / "hotel", ignore_errors=True)
