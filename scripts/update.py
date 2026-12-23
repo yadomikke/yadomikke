@@ -262,6 +262,27 @@ def fix_per_person_prices(state, adults):
     return n
 
 
+# 夕食付きのプランかどうか。楽天の withDinnerFlag(1=夕食付き)があればそれを使い、
+# 無いときだけプラン名の言葉で判断する。1回の予約の金額が大きい「夕食付き」の料金も見せるため
+DINNER_WORDS = ("2食", "２食", "二食", "夕朝食", "朝夕食", "夕食付", "夕・朝食", "夕食・朝食", "朝・夕食")
+DINNER_SEEN = {"rooms": 0, "flag": 0, "hit": 0, "cells": 0}
+
+
+def has_dinner(room):
+    b = room.get("basic") or {}
+    DINNER_SEEN["rooms"] += 1
+    f = b.get("withDinnerFlag")
+    if f not in (None, ""):
+        DINNER_SEEN["flag"] += 1
+        ok = str(f) == "1"
+    else:
+        t = str(b.get("planName") or "")
+        ok = ("素泊" not in t and "夕食なし" not in t and any(w in t for w in DINNER_WORDS))
+    if ok:
+        DINNER_SEEN["hit"] += 1
+    return ok
+
+
 def matches(room, feat):
     text = " ".join(str(room["basic"].get(f, "")) for f in feat["fields"])
     return any(k in text for k in feat["keywords"])
@@ -406,6 +427,12 @@ def fetch_date(client, cfg, active, day, light=frozenset(), vacant=None):
         any_ = cheapest(rooms + vacant[no]["rooms"], vacant[no]["basic"], s["adults"])
         if any_:
             cell["any"] = any_
+
+        # 夕食付きのプランの最安(料金だけ。予約リンクは宿・日付の予約ページと同じなので持たない)
+        dn = [room_total(r) for r in rooms if room_total(r) and has_dinner(r)]
+        if dn:
+            cell["d"] = min(dn)
+            DINNER_SEEN["cells"] += 1
 
         feats = {}
         for fname, feat in cfg["features"].items():
@@ -844,6 +871,8 @@ def main():
             prune_stats(stats, today)
             save_json(data_dir / "stats.json", stats)
         log(f"{done} 件(エリア×日付)を更新しました")
+        log(f"夕食付きプランの判定: 部屋・プラン{DINNER_SEEN['rooms']}件中 楽天の夕食フラグあり{DINNER_SEEN['flag']}件・"
+            f"夕食付き{DINNER_SEEN['hit']}件 / 夕食付きの料金を記録した宿×日付 {DINNER_SEEN['cells']}件")
     except rk.AuthError as e:
         raise SystemExit(
             f"APIの認証エラーです: {e}\n"

@@ -2372,6 +2372,13 @@ def render_hotel(cfg, page, h, ctx, state, stats, demo):
                     f"中央値: {yen_full(int(statistics.median(prices)))}〜"]
     else:
         bullets.append(f"取得済みの日程では、{fl_txt}の空きは見つかっていません")
+    # 夕食付きプランの料金(取得できた日だけ)。素泊まりとの差が分かると、食事付きで選びやすい
+    _dn = [(d, c["d"]) for d in dates for c in [state["cells"].get(h["no"], {}).get(d.isoformat()) or {}] if c.get("s") == "v" and c.get("d")]
+    if _dn:
+        _d0 = _dn[0]
+        _dl = min(_dn, key=lambda x: x[1])
+        bullets.append(f"夕食付きプラン: 直近は{day_label(_d0[0], holidays)} {yen_full(_d0[1])}〜、この期間の最安は{day_label(_dl[0], holidays)} {yen_full(_dl[1])}〜"
+                       f"(夕食付きの料金を取得できた{len(_dn)}日分・1泊大人2名1室)")
     bullets.append(f"宿全体で満室の日: {hf['full']}日 / 未取得の日: {hf['none']}日")
     # 独自の観測データ: 満室から空きに戻りやすいか(キャンセル待ちの目安)
     back_inf = back_info(stats, h["no"])
@@ -4120,7 +4127,7 @@ def adults_area_html(hotels, state, area, ds, holidays, alabel):
             nm = (f'<a href="{esc(safe_url(u))}" target="_blank" rel="sponsored nofollow noopener">{esc(h["name"])}</a>' if u else esc(h["name"]))
             lis.append(f"<li>{nm}<small>{esc(rv)}3名1室 {yen_full(p)}〜</small></li>")
         blocks.append(f'<p class="adh"><b>{esc(lab)}</b>: 3人で泊まれる宿 <b>{len(v)}軒</b>・3名1室の最安{yen_full(v[0][0])}〜{esc(tm)}</p>'
-                      f'<details class="amore"><summary>安い順に{len(lis)}軒を見る(3名1室で予約ページへ)</summary><ol class="hl adl">{"".join(lis)}</ol></details>')
+                      f'<details class="amore"{" open" if not any("amore" in b for b in blocks) else ""}><summary>安い順に{len(lis)}軒を見る(3名1室で予約ページへ)</summary><ol class="hl adl">{"".join(lis)}</ol></details>')
         faqs.append((f"{lab}に{alabel}で3人で泊まれる宿はありますか?",
                      f"{lab}に大人3名1室で空きのある宿は{len(v)}軒です{tm}。安い順に "
                      + "、".join(f"{byno[no]['name']}{yen_full(p)}〜" for p, no, _ in v[:3])
@@ -4323,6 +4330,66 @@ def district_html(cfg, hotels, state, area, d, holidays, alabel):
     html = (f'<section class="card" id="chiku"><h2>{esc(alabel)}の地区ごとの空き({esc(dl)})</h2><p>{esc(summ)}</p>'
             f'<div class="scroll"><table class="stat"><thead><tr><th>地区</th><th>空き/確認</th><th>最安</th><th>口コミ評価の高い宿</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div><p class="legend">地区は宿の住所で分けています(楽天トラベルの掲載情報)。</p></section>')
+    return html, summ
+
+
+LUX_PICK_MAX = 150000   # 「ちょっと贅沢」の例に挙げる宿の上限(1泊2名1室の合計)
+LUX_ROWS = (("roten", "客室露天風呂付きの部屋"), ("kinenbi", "記念日・カップル向けプラン"),
+            ("yushoku", "夕食の口コミ評価が高い宿"), ("dinner", "夕食付きのプラン"))
+
+
+def area_has_dinner(hotels, state, area):
+    """このエリアで、夕食付きプランの料金(セルの "d")を1件でも取れているか(部屋まで見ない軽いエリアは取れない)"""
+    for h in hotels.get("areas", {}).get(area, []):
+        if any(c.get("d") for c in state["cells"].get(h["no"], {}).values()):
+            return True
+    return False
+
+
+def luxury_html(cfg, hotels, state, area, d, holidays, alabel, root="../"):
+    """その日の「ちょっと贅沢するなら」: 客室露天・記念日プラン・夕食の評価が高い宿・夕食付きプランの、
+    空きの数・最安と口コミ評価の高い宿。1回の予約の金額が大きくなりやすい選び方の入口。返り値: (HTML, 要約の文章)"""
+    n_chk = area_day_info(hotels, state, area, d)[0]
+    if not n_chk:
+        return "", ""
+    live = {p["feature"]: p["slug"] for p in LIVE if p["area"] == area}
+    dk = d.isoformat()
+    lst = hotels.get("areas", {}).get(area, [])
+    rows, txt = [], []
+    for key, lab in LUX_ROWS:
+        if key == "dinner":
+            if not area_has_dinner(hotels, state, area):
+                continue
+            v = [(c["d"], h) for h in lst for c in [state["cells"].get(h["no"], {}).get(dk) or {}]
+                 if c.get("s") == "v" and c.get("d")]
+            slug = ""
+        else:
+            if key not in live:
+                continue
+            slug = live[key]
+            v = []
+            for h in lst:
+                c = state["cells"].get(h["no"], {}).get(dk)
+                if status(c, key) == "ok":
+                    v.append((c["f"][key][0], h))
+        v.sort(key=lambda x: (x[0], x[1]["name"]))
+        low = v[0][0] if v else None
+        _cand = [(p, h) for p, h in v if (h.get("reviews") or 0) >= PICK_MIN_REVIEWS]
+        _cand = [x for x in _cand if x[0] <= LUX_PICK_MAX] or _cand   # 例は手の届く料金の宿から(超高額の部屋ばかりにならないように)
+        good = sorted(_cand, key=lambda x: (-_rv(x[1]), x[0]))[:2]
+        links = " ・ ".join(f'{name_link(h, d)}(★{esc(h.get("review"))}・{book_a(h, d, esc(yen_full(p)) + "〜")})' for p, h in good)
+        th = f'<a href="{root}{esc(slug)}/">{esc(lab)}</a>' if slug else esc(lab)
+        rows.append(f'<tr><th>{th}</th><td>{len(v)}軒</td><td>{esc(yen_full(low)) + "〜" if low else "—"}</td><td>{links or "—"}</td></tr>')
+        txt.append(f"{lab}は{len(v)}軒" + (f"(最安{yen_full(low)}〜" + (f"・例: {good[0][1]['name']}" if good else "") + ")" if low else ""))
+    if not rows:
+        return "", ""
+    dl = day_label(d, holidays)
+    summ = f"{dl}に{alabel}でちょっと贅沢に泊まれる宿の空きは、" + "、".join(txt) + f"です({cond_text(cfg)})。"
+    html = (f'<section class="card" id="zeitaku"><h2>ちょっと贅沢するなら({esc(dl)})</h2><p>{esc(summ)}</p>'
+            f'<div class="scroll"><table class="stat"><thead><tr><th>選び方</th><th>空き</th><th>最安</th><th>口コミ評価の高い宿</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            '<p class="legend">料金は1泊大人2名1室の合計(取得時点)。「夕食付きのプラン」は、楽天トラベルで夕食付きとされているプランの最安です。'
+            '客室露天風呂・記念日は部屋名・プラン名で判定しています。</p></section>')
     return html, summ
 
 
@@ -4534,6 +4601,16 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
         inner.append(_dh)
         if _dt:
             bullets.append(_dt)
+    if _qday:
+        _lx_html, _lx_txt = luxury_html(cfg, hotels, state, area, _qday, holidays, alabel)
+        inner.append(_lx_html)
+        if _lx_txt:
+            bullets.append(_lx_txt)
+    # 3人で泊まれる宿: 1回の予約の金額が大きいので、上のほうに出す
+    _a3_html, _a3_faq = adults_area_html(hotels, state, area, wk_ds, holidays, alabel)
+    inner.append(_a3_html)
+    if _a3_faq:
+        bullets.append(_a3_faq[0][1])
     _rp_html, _rp_txt = renpaku_html(cfg, hotels, state, area, wl, holidays, alabel)
     inner.append(_rp_html)
     bullets += _rp_txt
@@ -4549,8 +4626,6 @@ def render_area(cfg, hotels, state, area, wl, sums, now, demo):
                          f"{alabel}の空室まとめ", mood=("happy" if parts else "sleepy")))
     if wk_ds:
         inner.append(area_table_html(hotels, state, area, wk_ds, holidays, wk_lbl))
-    _a3_html, _a3_faq = adults_area_html(hotels, state, area, wk_ds, holidays, alabel)
-    inner.append(_a3_html)
     inner.append('<section class="card"><h2>日程ごとの空き</h2><div class="scroll"><table class="stat"><thead><tr><th>日程</th><th>確認できた宿</th>'
                  f"<th>空きのある宿</th><th>最安値</th><th>取得</th></tr></thead><tbody>{rows}</tbody></table></div></section>")
     _adl = []
@@ -4735,6 +4810,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
                               f"{cond_text(cfg)}・条件を問わず、空きを確認できた宿の数と最安(楽天トラベルの掲載額・取得時点)。リアルタイムではありません。"))
     if len(per) == 1:
         inner.append(district_html(cfg, hotels, state, area, per[0][0], holidays, alabel)[0])
+        inner.append(luxury_html(cfg, hotels, state, area, per[0][0], holidays, alabel, root="../../")[0])
     # 口コミ評価の高い宿(この日程のどこかで空いている宿)
     top = sorted([u for u in union.values() if (u[0].get("reviews") or 0) >= PICK_MIN_REVIEWS and u[1]],
                  key=lambda u: (-_rv(u[0]), u[1]))[:6]
@@ -5190,6 +5266,23 @@ def home_now_picks(cfg, hotels, state, wl, holidays, n=3):
         best.sort(key=lambda x: (-_rv(x[2]), x[1], x[2]["name"]))
         if best:
             out.append((lbl, d, best[:n]))
+    # ちょっと贅沢するなら: 客室露天風呂付きの部屋が空いている、口コミ評価の高い宿(連休の初日、なければ今夜)
+    if days:
+        lbl, d = days[-1]
+        lux = []
+        for area in cfg["areas"]:
+            ok = []
+            for h in hotels.get("areas", {}).get(area, []):
+                c = state["cells"].get(h["no"], {}).get(d.isoformat())
+                if status(c, "roten") == "ok" and (h.get("reviews") or 0) >= HOME_NOW_MIN_REVIEWS:
+                    ok.append((c["f"]["roten"][0], h))
+            ok = [x for x in ok if x[0] <= LUX_PICK_MAX]
+            if ok:
+                p, h = min(ok, key=lambda x: (-_rv(x[1]), x[0]))
+                lux.append((cfg["areas"][area]["label"], p, h))
+        lux.sort(key=lambda x: (-_rv(x[2]), x[1], x[2]["name"]))
+        if lux:
+            out.append((lbl, d, lux[:n], "ちょっと贅沢するなら: " + lbl + "({day})に客室露天風呂付きの部屋が空いている宿"))
     return out
 
 
@@ -5198,11 +5291,12 @@ def home_now_html(picks, holidays):
     if not picks:
         return "", ""
     rows, txt = [], []
-    for lbl, d, lst in picks:
+    for lbl, d, lst, *ttl in picks:
         lis = "".join(f'<li><span class="na">{esc(a)}</span>{name_link(h, d)}<small>★{esc(h.get("review"))} ・ {esc(yen_full(p))}〜</small>'
                       f'{book_a(h, d, "楽天で見る")}</li>' for a, p, h in lst)
-        rows.append(f'<div class="nowp"><p><b>{esc(lbl)}({esc(day_label(d, holidays))})に空いている宿</b></p><ul>{lis}</ul></div>')
-        txt.append(f"{lbl}({day_label(d, holidays)})に空いている口コミ評価の高い宿の例: "
+        head = ttl[0].replace("{day}", day_label(d, holidays)) if ttl else f"{lbl}({day_label(d, holidays)})に空いている宿"
+        rows.append(f'<div class="nowp"><p><b>{esc(head)}</b></p><ul>{lis}</ul></div>')
+        txt.append((f"{head}の例(客室露天風呂付きの部屋の最安): " if ttl else f"{lbl}({day_label(d, holidays)})に空いている口コミ評価の高い宿の例: ")
                    + "、".join(f"{h['name']}({a}・★{h.get('review')}・{yen_full(p)}〜)" for a, p, h in lst) + "。")
     return ('<div class="nowpk">' + "".join(rows) + '<p class="legend">1泊大人2名の最安(取得時点)。リアルタイムではありません。</p></div>'), "".join(txt)
 

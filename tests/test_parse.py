@@ -275,4 +275,12 @@ check(bs.stats_line(_st) == "Bing: 2026-12-02 時点の登録ページ 77 件(7�
       "Bing: 最新の登録ページ数と、7日前との差を表示する")
 check(bs.stats_line({}) .startswith("Bing: 登録ページ数はまだ"), "Bing: 記録がないときも止まらない")
 
+# 夕食付きプランの判定(楽天の夕食フラグを優先。無いときだけプラン名で判断)
+_r = lambda **b: {"basic": b}
+check(up.has_dinner(_r(withDinnerFlag=1, planName="素泊まり")) and not up.has_dinner(_r(withDinnerFlag=0, planName="1泊2食付き")),
+      "夕食付き: 楽天の夕食フラグがあればそれを使う")
+check(up.has_dinner(_r(planName="【1泊2食付】会席プラン")) and up.has_dinner(_r(planName="夕朝食付きスタンダード"))
+      and not up.has_dinner(_r(planName="素泊まり(2食なし)")) and not up.has_dinner(_r(planName="朝食付きプラン")),
+      "夕食付き: フラグが無いときはプラン名で判断する(素泊まり・朝食のみは含めない)")
+
 print("\nすべて成功")
