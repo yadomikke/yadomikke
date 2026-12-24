@@ -138,10 +138,10 @@ _u2 = [_B + "/hakone/renkyu2/", _B + "/hakone/2027-01-30/", _B + "/hakone/christ
        _B + "/hakone/2026-12-12/", _B + "/hakone/2026-12-05/", _B + "/hakone-roten/nenmatsu/", _B + "/hakone/"]
 _u2 += [_B + "/hakone/2026-12-24/", _B + "/hakone/raishumatsu/"]
 _p2 = bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-03", _B + "/hakone/": "2026-12-08"}, "2026-12-11", _B, 100)
-check(_p2 == [_B + "/hakone-roten/nenmatsu/", _B + "/hakone/2026-12-19/", _B + "/hakone/raishumatsu/", _B + "/hakone/christmas/",
-              _B + "/hakone/2026-12-24/", _B + "/hakone/2027-01-30/", _B + "/hakone/renkyu2/"],
-      "Bing: 土曜日・祝日の前日などの日付ページ(来週末・クリスマスを含む)は、先の日付でも近い日から最優先で送り、次に連休などの日程ページ。近すぎる日付・過ぎた日付は送らない。見出しを変える前に送った日程のページは1回だけ送り直す")
-check(bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-09"}, "2026-12-11", _B, 100)[0] == _B + "/hakone/2026-12-19/",
+check(_p2 == [_B + "/hakone-roten/nenmatsu/", _B + "/hakone/renkyu2/", _B + "/hakone/2026-12-19/", _B + "/hakone/raishumatsu/", _B + "/hakone/christmas/",
+              _B + "/hakone/2026-12-24/", _B + "/hakone/2027-01-30/"],
+      "Bing: 温泉地の連休のまとめページを先に。土曜日・祝日の前日などの日付ページ(来週末・クリスマスを含む)は、先の日付でも近い日から優先して送る。近すぎる日付・過ぎた日付は送らない。見出しを変える前に送った日程のページは1回だけ送り直す")
+check(_B + "/hakone-roten/nenmatsu/" not in bs.pick_urls(_u2, {_B + "/hakone-roten/nenmatsu/": "2026-12-09"}, "2026-12-11", _B, 100),
       "Bing: 見出しを変えたあとに送ったページは、送り直さない")
 _u3 = [_B + "/hakone/2026-12-23/", _B + "/hakone/2026-12-25/", _B + "/hakone/2026-12-26/", _B + "/hakone/2026-12-24/",
        _B + "/hakone/2027-01-21/", _B + "/hakone/2027-01-16/", _B + "/hakone/2027-01-10/"]
@@ -158,6 +158,11 @@ check(bs.pick_urls(_u5, {}, "2026-12-11", _B, 100, (), _ord)
       == [_B + "/hakone/2026-12-19/", _B + "/atami/2026-12-19/", _B + "/gero/2026-12-19/", _B + "/hakone/2026-12-26/",
           _B + "/hakone-roten/nenmatsu/", _B + "/gero-roten/nenmatsu/"],
       "Bing: 同じ日付・同じ日程なら、人気の温泉地(config.json の並びで先)を先に送る")
+_ord7 = {a: i for i, a in enumerate(["hakone"] + [f"a{i}" for i in range(30)] + ["zao"])}
+_u7 = [_B + "/zao/2026-12-19/", _B + "/hakone/2027-01-30/", _B + "/hakone-sauna/2026-12-19/", _B + "/hakone-roten/2026-12-19/", _B + "/hakone/renkyu2/"]
+check(bs.pick_urls(_u7, {}, "2026-12-11", _B, 100, (), _ord7)
+      == [_B + "/hakone/renkyu2/", _B + "/hakone-roten/2026-12-19/", _B + "/hakone/2027-01-30/", _B + "/zao/2026-12-19/", _B + "/hakone-sauna/2026-12-19/"],
+      "Bing: 人気の温泉地(上位25)の日付ページは、先の日付でもほかの温泉地より先に。条件×日付は露天・記念日・子連れ・ペットだけを優先し、ほかの条件は後回し")
 _u6 = [_B + "/", _B + "/shumatsu/", _B + "/hakone/", _B + "/privacy/"] + [_B + f"/hakone/2027-01-{d:02d}/" for d in range(16, 31)]
 _s6 = {_B + "/": "2026-12-01", _B + "/shumatsu/": "2026-12-02", _B + "/hakone/": "2026-12-01", _B + "/privacy/": "2026-12-01"}
 _p6 = bs.pick_urls(_u6, _s6, "2026-12-11", _B, 5)

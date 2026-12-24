@@ -38,6 +38,12 @@ LOW = {"privacy", "report"}
 # (12/14の確認で、傾向を聞く質問ではこれらのページがほぼ独占的に使われた)
 DATA_PAGES = {"shisu", "stats", "souba", "ugoki", "column"}
 KEEP_SHARE = 5      # 1日の送信枠のうち、トップ・全国の日程ページの7日ごとの送り直しに必ず使う数(新しいページが多くても後回しにしない)
+# 12/24のChatGPTテストを受けた見直し: 送信枠(1日100件)に対して未送信の日付ページが約2,800件あるため、
+# 「人気の温泉地」の日付ページを、先の日付でも、ほかの温泉地の近い日付より先に送る。
+# 条件×日付のページは、よく聞かれる条件(露天・記念日・子連れ・ペット)だけを日付ページと同じ扱いにする
+POP_TOP = 25        # config.json の並びで、この順位より前の温泉地を「人気の温泉地」とする
+MAIN_FEATS = {"roten", "kinenbi", "kids", "pet"}
+AREA_SCENES = {"renkyu", "renkyu2", "nenmatsu", "shumatsu"}   # 温泉地の連休・年末年始のまとめページ(3日分をまとめて聞く質問向け)。日付ページより先に送る
 CHECK_PER_DAY = 30  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
 CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
 
@@ -88,6 +94,13 @@ def rank(url, base, today=None, holidays=(), order=None):
     if head in DATA_PAGES and depth(url, base) <= 2:
         return (0, 0)
     tail = rel.split("/")[-1] if rel else ""
+    tier = 0 if pop < POP_TOP else 1
+    # 温泉地の連休・年末年始のまとめページ(/軽井沢/renkyu2/)は、日付ページより先に(人気の温泉地から)
+    if depth(url, base) == 2 and "-" not in head and tail in AREA_SCENES:
+        return (0, 0.45, tier, SCENE_ORDER.index(tail), pop)
+    # 条件×日付のページは、よく聞かれる条件だけを日付ページの扱いに(ほかの条件は後回し)
+    if depth(url, base) == 2 and "-" in head and page_date(url, base) and head.split("-", 1)[1] not in MAIN_FEATS:
+        return (2, depth(url, base), page_date(url, base), pop)
     # 2週間以内の日付ページは、日程別のページより先に送る(泊まる人が多い日 → 近い日付の順)
     pd = page_date(url, base)
     if pd and today:
@@ -96,16 +109,16 @@ def rank(url, base, today=None, holidays=(), order=None):
         if depth(url, base) == 2 and "-" in head and bz == 0:
             # 温泉地×条件の日付ページ(/箱根-露天/2026-12-24/): 2週間以内は、同じ日の温泉地の日付ページのすぐあと(アイタヨが強い質問のため)。
             # それより先は、温泉地の日付ページ(近い平日を含む)のあと
-            return (0, 0.5, 0, pd, 2, 1, pop) if ahead <= NEAR_DAYS else (0, 0.5, 2, pd, pop)
+            return (0, 0.5, tier, 0, pd, 2, 1, pop) if ahead <= NEAR_DAYS else (0, 0.5, tier, 2, pd, 9, 9, pop)
         if depth(url, base) == 1 and bz == 0:
             return (0, 0.4, pd)   # 全国の日付ページ(泊まる人が多い日)は数が少なく大事なので、温泉地ごとのページより先に
         if bz == 0 or ahead <= NEAR_DAYS:
-            return (0, 0.5, bz, pd, depth(url, base), 0, pop)   # 同じ日なら全国のページを先に
+            return (0, 0.5, tier, bz, pd, depth(url, base), 0, pop)   # 人気の温泉地 → 同じ日なら全国のページを先に
     # クリスマス・来週末のページは、その日付の日付ページと同じ順番で送る(クリスマスは12/23の日付ページの前)
     if depth(url, base) == 2 and today and tail in ("christmas", "raishumatsu"):
         t = date.fromisoformat(today)
         key = (f"{t.year}-12-22" if tail == "christmas" else (t + timedelta(days=(5 - t.weekday()) % 7 + 7)).isoformat())
-        return (0, 0.5, 0, key, 3, "-" in head, pop)   # 温泉地のページ → 温泉地×条件のページ
+        return (0, 0.5, tier, 0, key, 3, int("-" in head), pop)   # 温泉地のページ → 温泉地×条件のページ
     # エリア・条件ごとの日付ページ(年末年始・連休・今週末)は、検索が多い時期なので先に送る
     if depth(url, base) == 2 and tail in SCENE_ORDER:
         return (0, 1 + SCENE_ORDER.index(tail), pop)
