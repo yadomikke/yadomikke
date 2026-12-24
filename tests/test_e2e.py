@@ -269,13 +269,14 @@ with tempfile.TemporaryDirectory() as tmp:
     _nd = sorted(x.name for x in out.iterdir() if x.is_dir() and re.match(r"^\d{4}-\d{2}-\d{2}$", x.name))
     _ndt = (out / _nd[0] / "index.html").read_text(encoding="utf-8") if _nd else ""
     check(bool(_nd) and all(_d0.fromisoformat(x).weekday() == 5 or (_d0.fromisoformat(x).month, _d0.fromisoformat(x).day) in _bc.SPECIAL_DAYS
-                            or (_d0.fromisoformat(x) + timedelta(days=1)).isoformat() in cfg.get("holidays", []) for x in _nd)
+                            or (_d0.fromisoformat(x) + timedelta(days=1)).isoformat() in cfg.get("holidays", [])
+                            or x in cfg.get("holidays", []) for x in _nd)
           and re.search(r"<title>\d+月\d+日\(.\)(・[^に|]+)?に空いている温泉地の宿", _ndt) is not None
           and f"/{_nd[0]}/" in sm and "hb.afl.rakuten.co.jp" in _ndt and 'href="https://hotel.rakuten' not in _ndt
           and (out / "raishumatsu" / "index.html").exists() and "/raishumatsu/" in sm
           and (not any(x["slug"] == "renkyu2" and x["dates"] for x in _bsc.all_scenes(cfg, today))
                or ((out / "renkyu2" / "index.html").exists() and "/renkyu2/" in sm)),
-          "全国の日付ページ: 泊まる人が多い夜(土曜日・祝日の前日・イブ・大晦日・元日)だけ作り、sitemapに載せる。全国の来週末ページも作る")
+          "全国の日付ページ: 泊まる人が多い夜(土曜日・祝日の前日・祝日・イブ・大晦日・元日)だけ作り、sitemapに載せる。全国の来週末ページも作る")
     # 平日の日付ページと、人気の温泉地の条件×日付のページ(/箱根-露天/2026-12-26/)
     _dpd = _bc.date_page_days(cfg, today)
     check(all(today + timedelta(days=i) in _dpd for i in range(0, _bc.DATE_PAGE_AHEAD + 1)) and today - timedelta(days=1) not in _dpd,
