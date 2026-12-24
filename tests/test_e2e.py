@@ -488,8 +488,12 @@ with tempfile.TemporaryDirectory() as tmp:
           "3人で泊まれる宿(今週末): 3名1室の最安・安い順・FAQ。予約リンクは3名1室の条件でアフィリエイト経由。未取得なら出さない")
     import update as _u
     _cfg3 = {"search": {"extra_adults": [3], "extra_adults_hours": 8}, "areas": {"hakone": {}}, "holidays": []}
-    check(len(_u.adults_units(_cfg3, {}, _D(2026, 11, 18))) == 2 and _u.adults_units(dict(_cfg3, search={}), {}, _D(2026, 11, 18)) == [],
-          "3名の取得は、今週末の金・土を8時間ごと(設定がなければ取らない)")
+    _au = [d.isoformat() for _, _, d in _u.adults_units(_cfg3, {}, _D(2026, 11, 18))]
+    _st_au = {"adults": {"3": {"hakone": {"2026-11-27": {"t": (_u.now() - __import__("datetime").timedelta(hours=10)).isoformat()}}}}}
+    _au2 = [d.isoformat() for _, _, d in _u.adults_units(_cfg3, _st_au, _D(2026, 11, 18))]
+    check(_au[:2] == ["2026-11-20", "2026-11-21"] and "2026-11-28" in _au and "2026-12-05" not in _au and "2026-11-27" not in _au2
+          and _u.adults_units(dict(_cfg3, search={}), {}, _D(2026, 11, 18)) == [],
+          "3名の取得: 今週末の金・土を先に8時間ごと、14日先までの連休・土曜などは24時間ごと(設定がなければ取らない)")
     import update as _up
     _rk = {"basic": {"planName": "【記念日プラン】ケーキ付き", "roomName": "和室10畳"}}
     _fk = cfg["features"]["kinenbi"]

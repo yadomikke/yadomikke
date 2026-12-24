@@ -473,18 +473,35 @@ def fetch_adults(client, cfg, active, day, adults, area_key=None, check=None):
     return out
 
 
+ADULTS_AHEAD = 14          # 人数を変えた取得: 今週末のほかに、この日数先までの連休・年末年始・土曜と休日の前日も取る
+ADULTS_EXTRA_HOURS = 24    # 今週末以外の日の取り直しの間隔(負担をおさえるため長め)
+
+
 def adults_units(cfg, state, today):
-    """人数を変えた取得(今週末の金・土)のうち、取り直しが必要な (人数, エリア, 日付)"""
+    """人数を変えた取得のうち、取り直しが必要な (人数, エリア, 日付)。
+    今週末の金・土は8時間ごと。ほかに、14日先までの連休・年末年始・休日の前日は24時間ごと
+    (「家族3人で泊まれる宿は?」を日付ページでも答えられるように)"""
     s = cfg["search"]
     hours = float(s.get("extra_adults_hours", 8))
-    wk = next((sc["dates"] for sc in scenes.all_scenes(cfg, today) if sc["slug"] == "shumatsu"), [])
+    sc = {x["slug"]: x["dates"] for x in scenes.all_scenes(cfg, today)}
+    wk = list(sc.get("shumatsu", []))
+    hol = set(cfg.get("holidays", []))
+    ex = set()
+    for k in ("raishu", "renkyu", "renkyu2", "nenmatsu"):
+        ex |= set(sc.get(k, []))
+    for i in range(ADULTS_AHEAD + 1):
+        d = today + timedelta(days=i)
+        if d.weekday() == 5 or (d + timedelta(days=1)).isoformat() in hol:
+            ex.add(d)
+    ex = sorted(d for d in ex if d not in wk and today <= d <= today + timedelta(days=ADULTS_AHEAD))
     out = []
     for a in s.get("extra_adults", []):
-        for area in cfg["areas"]:
-            for d in wk:
-                got = state.get("adults", {}).get(str(a), {}).get(area, {}).get(d.isoformat(), {}).get("t")
-                if got is None or (now() - datetime.fromisoformat(got)).total_seconds() / 3600 >= hours:
-                    out.append((a, area, d))
+        for dates, h in ((wk, hours), (ex, ADULTS_EXTRA_HOURS)):
+            for d in dates:
+                for area in cfg["areas"]:
+                    got = state.get("adults", {}).get(str(a), {}).get(area, {}).get(d.isoformat(), {}).get("t")
+                    if got is None or (now() - datetime.fromisoformat(got)).total_seconds() / 3600 >= h:
+                        out.append((a, area, d))
     return out
 
 
@@ -784,7 +801,7 @@ def main():
             # 部屋名での判定が済んだ宿に加え、宿そのものの条件(大浴場など)に当てはまる宿・口コミの多い宿も、空き状況を取る
             return is_room_active(no) or ((no in hotel_hit or no in popular) and no not in excluded)
 
-        # 3名など、人数を変えた空き(今週末の金・土だけ。手順Aのみで軽い)。8時間ごと。1回の更新で最大10分まで
+        # 3名など、人数を変えた空き(今週末の金・土は8時間ごと、14日先までの連休・休日の前日は24時間ごと。手順Aのみで軽い)。1回の更新で最大10分まで
         ad_deadline = min(deadline, time.time() + 600)
         for a, area, day in adults_units(cfg, state, today):
             if time.time() > ad_deadline:

@@ -176,5 +176,7 @@ def extra_dates(cfg, today, area_key=None):
             if main_n <= off <= horizon:
                 out.add(d)
     hol = cfg.get("holidays", [])
-    out |= {today + timedelta(days=o) for o in range(main_n, min(REST_EVE_AHEAD, horizon) + 1) if is_rest_eve(today + timedelta(days=o), hol)}
+    out |= {today + timedelta(days=o) for o in range(main_n, min(REST_EVE_AHEAD, horizon) + 1)
+            if is_rest_eve(today + timedelta(days=o), hol) or (today + timedelta(days=o)).isoformat() in set(hol)}
+    # ↑祝日の夜も取る(12/24のChatGPTテストで「2/11(祝) 伊豆高原」に答えるページがなかったため。年に十数日だけ)
     return sorted(out)
