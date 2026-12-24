@@ -27,6 +27,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 公開中のページの一覧(sitemap.xml)を用意する
+        run: |
+          # 公開用のページは site ブランチにある(main に public/ が無くなっても動くように)
+          if [ ! -f public/sitemap.xml ]; then
+            mkdir -p public
+            git fetch -q --depth=1 origin site && git show FETCH_HEAD:public/sitemap.xml > public/sitemap.xml || echo "sitemap.xml を取れませんでした"
+          fi
+
       - name: Bing にURLを送る
         env:
           BING_API_KEY: ${{ secrets.BING_API_KEY }}

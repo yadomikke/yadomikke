@@ -24,6 +24,11 @@ concurrency:
   group: update-vacancy
   cancel-in-progress: false
 
+env:
+  # 作ったページ(public/)の置き場。公開用のページは「site」ブランチに、毎回1つの保存で上書きして送る(履歴を残さない)。
+  # 移行が終わるまでは、これまでどおり main にも保存する(1)。Cloudflare が site ブランチから公開するようになったら 0 にする
+  PUBLIC_IN_MAIN: "1"
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -44,7 +49,12 @@ jobs:
           # GitHubの自動実行は開始が遅れることがあるので、時刻ではなく「前回の公開からの経過時間」で決める。
           # 開始時点で前回の公開から110分以上たっていれば公開(取得の回が続けて動いても、公開は約2時間ごとに保つ)
           # 数えるのは、この自動更新(github-actions)がページを作って公開した回だけ。プログラムの修正の保存は数えない
-          LAST=$(git log -1 --format=%ct --author=github-actions --fixed-strings --invert-grep --grep='[CF-Pages-Skip]' || true)
+          # 前回の公開の時刻: site ブランチ(公開用のページの置き場)の最後の保存。まだ無ければ、これまでどおり main の履歴から
+          LAST=""
+          if git fetch -q --depth=1 origin site 2>/dev/null; then LAST=$(git log -1 --format=%ct FETCH_HEAD || true); fi
+          if [ -z "$LAST" ]; then
+            LAST=$(git log -1 --format=%ct --author=github-actions --fixed-strings --invert-grep --grep='[CF-Pages-Skip]' || true)
+          fi
           MIN=$(( ( $(date +%s) - ${LAST:-0} ) / 60 ))
           echo "前回の公開から ${MIN} 分"
           # 前の回が自動で予約した回(chained)は、予約の回と同じ扱い(公開は約2時間ごと)。人が手で動かした回だけ必ず公開
@@ -73,11 +83,32 @@ jobs:
           RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
         run: python scripts/build.py
 
+      - name: 公開用のページを site ブランチに送る(公開する回だけ。履歴は残さず毎回上書き)
+        if: steps.plan.outputs.deploy == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # public/ フォルダだけを、別の保存場所(このリポジトリの外の一時フォルダ)で1つの保存にまとめ、site ブランチを置き換える。
+          # site ブランチの中も public/ の形のままなので、Cloudflare の「出力フォルダ(public)」の設定は変えなくてよい。
+          # main の履歴には何も足さないので、リポジトリが膨らまない
+          SITE_GIT="$RUNNER_TEMP/site.git"
+          rm -rf "$SITE_GIT"
+          git --git-dir="$SITE_GIT" --work-tree=. init -q -b site
+          git --git-dir="$SITE_GIT" --work-tree=. config user.name "github-actions[bot]"
+          git --git-dir="$SITE_GIT" --work-tree=. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git --git-dir="$SITE_GIT" --work-tree=. add public
+          git --git-dir="$SITE_GIT" --work-tree=. commit -q -m "公開用のページ $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do
+            git --git-dir="$SITE_GIT" push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" site:site && break
+            sleep 20
+          done
+          rm -rf "$SITE_GIT"
+
       - name: 変更があれば保存(公開サイトも自動で更新されます)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data public
+          if [ "$PUBLIC_IN_MAIN" = "1" ]; then git add data public; else git add data; fi
           if git diff --cached --quiet; then
             echo "変更なし"
           else
