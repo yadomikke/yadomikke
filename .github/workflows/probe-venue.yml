@@ -2,7 +2,7 @@ name: ライブ会場・テーマパーク周辺の宿の調査(手動で実行)
 
 # ライブ会場・テーマパークの周りの宿の数・空き・料金と、楽天APIの回数を調べます(scripts/probe_venue.py・約300〜500回)。
 # 手動でしか動きません。サイトのページや空室データは変えず、結果を data/probe_venue.json に保存するだけです(URLは保存しません)。
-# 楽天APIは1秒1回の上限があるため、毎時の空室更新と同じ順番待ちのグループで動かします(同時には動きません)。
+# 毎時の空室更新とは別に動きます(同じ順番待ちにすると、毎時の予約に押し出されて取り消されるため)。楽天APIの上限(1秒1回)をこえないよう、2.5秒に1回のゆっくりした間隔で問い合わせます。
 
 on:
   workflow_dispatch:
@@ -16,13 +16,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-vacancy
+  group: probe-venue
   cancel-in-progress: false
 
 jobs:
   probe-venue:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 

@@ -49,6 +49,7 @@
    - Framework preset: **None**
    - Build command: **空欄**
    - Build output directory: **`public`**
+   - あとで「Settings → Builds & deployments → Branch control」で、**Production branch を `site`** に、**Preview branch を `None`** にします。作ったページ(public/)は main には保存せず、自動更新が毎回 `site` ブランチに上書きで送ります(リポジトリが膨らまないように)。
 4. 完了すると `https://〇〇.pages.dev` というURLが発行されます。**このURLを控えます。**
    - **おすすめ: 独自ドメイン**(年1,000〜2,000円程度)を取り、Cloudflare Pagesの「Custom domains」でつなぎます。`.pages.dev` は他の大量のサイトと共有のため、AIや検索から「個別のサイト」として認識されにくくなります。公開後にドメインを変えると、それまでの評価をほぼ引き継げません。**公開前に決めるのが理想です。**
 5. GitHubの `config.json` を開き(鉛筆マークで編集)、次を書き換えて保存します。

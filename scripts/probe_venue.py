@@ -1,7 +1,7 @@
 """ライブ会場・テーマパークの周りに、楽天トラベルの宿が何軒あり、空きと料金がどうなっているかを調べる調査用のプログラム。
 
 サイトのページや空室データは変えません。結果は data/probe_venue.json に保存します(件数と料金だけ。宿の名前・URLは保存しません)。
-楽天APIの呼び出しは合計 約300〜500回(9か所 × 宿の一覧 + 2日 × 1人・2人)。
+楽天APIの呼び出しは合計 約300〜500回(9か所 × 宿の一覧 + 2日 × 1人・2人)。2.5秒に1回のゆっくりした間隔で、20分ほどかかる。
 
 確かめること:
   - 会場から 1km / 1.5km / 2km / 3km 以内に、宿が何軒あるか(どの半径にするかを決めるため)
@@ -95,7 +95,8 @@ def main():
                      os.environ.get("RAKUTEN_AFFILIATE_ID", ""))
     if not app or not key:
         raise SystemExit("RAKUTEN_APP_ID と RAKUTEN_ACCESS_KEY が設定されていません")
-    client = rk.Client(app, key, aff, referer=cfg["site"]["url"], base=cfg["api"]["base"], versions=cfg["api"]["versions"])
+    client = rk.Client(app, key, aff, referer=cfg["site"]["url"], base=cfg["api"]["base"], versions=cfg["api"]["versions"],
+                       interval=2.5)   # 毎時の空室取得と同時に動くので、間隔を広くして楽天APIの上限(1秒1回)をこえないようにする
     want = [v for v in os.environ.get("PROBE_VENUES", "").split(",") if v] or list(VENUES)
     res = {"checked": datetime.now(JST).isoformat(timespec="minutes"), "venues": {}}
     for vk in want:

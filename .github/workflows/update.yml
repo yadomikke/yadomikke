@@ -24,11 +24,6 @@ concurrency:
   group: update-vacancy
   cancel-in-progress: false
 
-env:
-  # 作ったページ(public/)の置き場。公開用のページは「site」ブランチに、毎回1つの保存で上書きして送る(履歴を残さない)。
-  # 移行が終わるまでは、これまでどおり main にも保存する(1)。Cloudflare が site ブランチから公開するようになったら 0 にする
-  PUBLIC_IN_MAIN: "1"
-
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -78,6 +73,18 @@ jobs:
             python scripts/update.py --budget-minutes 45
           fi
 
+      - name: 前回公開したページを用意する(site ブランチから)
+        run: |
+          # 作ったページ(public/)は main には保存せず、公開用の site ブランチだけに置く(リポジトリが膨らまないように)。
+          # 過ぎた日付の「終了しました」の案内などは前回のページをもとに作るので、ページを作る前に前回の分を取り出しておく
+          if git fetch -q --depth=1 origin site; then
+            rm -rf public
+            git archive FETCH_HEAD public | tar -x
+            echo "前回のページ $(find public -type f | wc -l) ファイルを用意しました"
+          else
+            echo "site ブランチを取れなかったため、ページを一から作ります"
+          fi
+
       - name: ページを作成
         env:
           RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
@@ -104,11 +111,11 @@ jobs:
           done
           rm -rf "$SITE_GIT"
 
-      - name: 変更があれば保存(公開サイトも自動で更新されます)
+      - name: 空室データを保存(ページは上の手順で site ブランチに送ります)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$PUBLIC_IN_MAIN" = "1" ]; then git add data public; else git add data; fi
+          git add data
           if git diff --cached --quiet; then
             echo "変更なし"
           else
