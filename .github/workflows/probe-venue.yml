@@ -1,0 +1,52 @@
+name: ライブ会場・テーマパーク周辺の宿の調査(手動で実行)
+
+# ライブ会場・テーマパークの周りの宿の数・空き・料金と、楽天APIの回数を調べます(scripts/probe_venue.py・約300〜500回)。
+# 手動でしか動きません。サイトのページや空室データは変えず、結果を data/probe_venue.json に保存するだけです(URLは保存しません)。
+# 楽天APIは1秒1回の上限があるため、毎時の空室更新と同じ順番待ちのグループで動かします(同時には動きません)。
+
+on:
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: "調べる会場(カンマ区切り・空なら9か所すべて)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-vacancy
+  cancel-in-progress: false
+
+jobs:
+  probe-venue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 会場の周りの宿を調べる
+        env:
+          RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+          PROBE_VENUES: ${{ inputs.areas }}
+        run: python scripts/probe_venue.py
+
+      - name: 結果を保存(サイトの公開はしません)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/probe_venue.json
+          if ! git diff --cached --quiet; then
+            git commit -m "会場周辺の宿の調査結果 [CF-Pages-Skip]"
+            for i in 1 2 3; do
+              git push && break
+              git pull --rebase -X theirs origin main
+            done
+          fi
