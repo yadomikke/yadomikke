@@ -1142,5 +1142,95 @@
   ],
   "rakuten_links": {
     "coupon": "https://travel.rakuten.co.jp/coupon/"
+  },
+  "venues": {
+    "tokyo-dome": {
+      "label": "東京ドーム",
+      "kind": "live",
+      "pref": "東京",
+      "lat": 35.7056,
+      "lng": 139.7519,
+      "radius": 1.5,
+      "near": "水道橋・後楽園・飯田橋"
+    },
+    "disney": {
+      "label": "東京ディズニーリゾート",
+      "kind": "park",
+      "pref": "千葉",
+      "lat": 35.6329,
+      "lng": 139.8804,
+      "radius": 2.0,
+      "near": "舞浜・浦安"
+    },
+    "usj": {
+      "label": "ユニバーサル・スタジオ・ジャパン(USJ)",
+      "short": "USJ",
+      "kind": "park",
+      "pref": "大阪",
+      "lat": 34.6654,
+      "lng": 135.4323,
+      "radius": 1.5,
+      "near": "ユニバーサルシティ・桜島"
+    },
+    "kyocera-dome": {
+      "label": "京セラドーム大阪",
+      "kind": "live",
+      "pref": "大阪",
+      "lat": 34.6694,
+      "lng": 135.4761,
+      "radius": 1.5,
+      "near": "ドーム前・大正・九条"
+    },
+    "saitama-arena": {
+      "label": "さいたまスーパーアリーナ",
+      "kind": "live",
+      "pref": "埼玉",
+      "lat": 35.8949,
+      "lng": 139.6311,
+      "radius": 2.0,
+      "near": "さいたま新都心・大宮"
+    },
+    "shin-yokohama": {
+      "label": "日産スタジアム・横浜アリーナ(新横浜)",
+      "short": "新横浜(日産スタジアム・横浜アリーナ)",
+      "kind": "live",
+      "pref": "神奈川",
+      "lat": 35.51,
+      "lng": 139.615,
+      "radius": 1.0,
+      "near": "新横浜"
+    },
+    "minatomirai": {
+      "label": "Kアリーナ横浜・ぴあアリーナMM(みなとみらい)",
+      "short": "みなとみらい(Kアリーナ横浜・ぴあアリーナMM)",
+      "kind": "live",
+      "pref": "神奈川",
+      "lat": 35.462,
+      "lng": 139.632,
+      "radius": 1.5,
+      "near": "みなとみらい・横浜駅・桜木町"
+    },
+    "fukuoka-dome": {
+      "label": "みずほPayPayドーム福岡",
+      "kind": "live",
+      "pref": "福岡",
+      "lat": 33.5954,
+      "lng": 130.3622,
+      "radius": 2.0,
+      "near": "唐人町・西新・天神"
+    }
+  },
+  "venue_search": {
+    "adults": [
+      1,
+      2
+    ],
+    "days_ahead": 60,
+    "near_days": 7,
+    "near_hours": 8,
+    "mid_days": 31,
+    "mid_hours": 24,
+    "far_hours": 48,
+    "max_minutes": 8
   }
 }

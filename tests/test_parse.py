@@ -288,4 +288,25 @@ check(up.has_dinner(_r(planName="【1泊2食付】会席プラン")) and up.has_
       and not up.has_dinner(_r(planName="素泊まり(2食なし)")) and not up.has_dinner(_r(planName="朝食付きプラン")),
       "夕食付き: フラグが無いときはプラン名で判断する(素泊まり・朝食のみは含めない)")
 
+# ライブ会場・テーマパークの周りのホテル
+import build as _bv  # noqa: E402
+import venue_pages as _vp  # noqa: E402
+from datetime import date as _vd, timedelta as _vt
+_vcfg = {"venues": {"x": {"label": "Xドーム", "lat": 35.0, "lng": 139.0, "radius": 1.0}}, "venue_search": {"days_ahead": 5}}
+_vtd = up.now().date()
+_vdata = {"v": {"x": {_vtd.isoformat(): {"t": up.now().isoformat(timespec="seconds"), "1": {}, "2": {}},
+                      (_vtd + _vt(days=1)).isoformat(): {"t": (up.now() - _vt(hours=30)).isoformat(timespec="seconds")}}}}
+_vu = up.venue_units(_vcfg, _vdata, _vtd)
+check([d for _, d in _vu] == [_vtd + _vt(days=1), _vtd + _vt(days=2), _vtd + _vt(days=3), _vtd + _vt(days=4)],
+      "会場の取得: とても古くなった日付(30時間前・近い日付は8時間ごと)→まだ取っていない日付の順。取ったばかりの日付は取り直さない")
+_vv = dict(_vcfg["venues"]["x"], key="x")
+_vh = {"1": {"name": "近い宿", "lat": 35.001, "lng": 139.0}, "2": {"name": "遠い宿", "lat": 35.05, "lng": 139.0},
+       "3": {"name": "中くらいの宿", "lat": 35.005, "lng": 139.0, "station": "水道橋"}}
+_vrows = _vp.rows_for(_bv, _vv, {"hotels": _vh, "v": {"x": {"2027-01-09": {"1": {"1": 8000, "2": 5000, "3": 6000}, "2": {"3": 12000}}}}}, "2027-01-09")
+_vs = _vp.sum_sentence(_bv, _vv, _vd(2027, 1, 9), _vrows, set(), {"t": "2027-01-05T10:00:00+09:00"})
+check([r[1] for r in _vrows] == ["1", "3"] and _vp.day_sum(_vrows) == (2, 6000, 1, 12000)
+      and "1人なら2軒(最安¥6,000〜)" in _vs and "2人なら1軒(2人1室の最安¥12,000〜)" in _vs and "近い宿・中くらいの宿" in _vs
+      and _vp.station_txt(_vh["3"]) == "水道橋駅" and _vp.walk_txt(0.4) == "約0.4km(徒歩約5分)",
+      "会場のページ: 範囲(半径)の外の宿は載せない・近い順・答えの1文に1人と2人の軒数と最安・宿名")
+
 print("\nすべて成功")

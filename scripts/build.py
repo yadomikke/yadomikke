@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scenes import all_scenes, holiday_blocks, area_days, is_rest_eve, holiday_name, REST_EVE_AHEAD  # noqa: E402
 import hotelfeat  # noqa: E402
 import areastat  # noqa: E402
+import venue_pages  # noqa: E402
 
 JST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
@@ -1292,7 +1293,7 @@ def campaign_html(cfg, now=None):
 
 def footer_html(cfg, root="../"):
     return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">ヤドミッケとは</a> ・ <a href="{root}guide/">使い方</a> ・ <a href="{root}column/">空室データでわかること</a> ・ <a href="{root}about/#method">データの取得方法と注意点</a> ・ '
-            f'<a href="{root}shisu/">空室指数</a> ・ <a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
+            f'<a href="{root}live/">ライブ会場・テーマパーク周辺のホテル</a> ・ <a href="{root}shisu/">空室指数</a> ・ <a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
             f'© {esc(cfg["site"]["name"])}<br>'
             "<b>【PR】当サイトは広告(アフィリエイト)を含みます。</b><br>"
             "当サイトは楽天トラベルのアフィリエイトプログラムに参加しており、掲載リンクから予約が行われると運営者に報酬が発生する場合があります。<br>"
@@ -6454,6 +6455,10 @@ def main():
     for _sub in out_dir.iterdir():
         if _sub.is_dir() and DATE_RE.match(_sub.name) and _sub.name not in _ndk:
             shutil.rmtree(_sub, ignore_errors=True)
+    # ライブ会場・テーマパークの周りのホテル(/live/)
+    _nv = venue_pages.build(sys.modules[__name__], cfg, data_dir, out_dir, now, args.demo, paths, aff if not args.demo else "")
+    if _nv:
+        print(f"ライブ会場・テーマパーク周辺のページ: {_nv} 枚")
     _shisu_html, _shisu = render_shisu(cfg, hotels, state, stats, now, args.demo)
     write_page(out_dir, SHISU_SLUG, _shisu_html)
     if _shisu:

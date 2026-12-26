@@ -505,6 +505,92 @@ def adults_units(cfg, state, today):
     return out
 
 
+# ---- ライブ会場・テーマパークの周りのホテル(data/venues.json) -------------------
+# 会場の位置から半径 radius km 以内で「空きのある宿」だけを聞く(1人・2人)。部屋の細かい確認はしない(軽い取り方)。
+# 温泉地の state.json とは別のファイルに置く(state.json を大きくしないため)
+#   venues.json = {"hotels": {施設番号: {name, review, reviews, lat, lng, station, url}},
+#                  "v": {会場: {日付: {"t": 取得日時, "1": {施設番号: 1室の最安}, "2": {...}}}}}
+
+def venue_hours(vs, off):
+    if off <= vs.get("near_days", 7):
+        return vs.get("near_hours", 8)
+    if off <= vs.get("mid_days", 31):
+        return vs.get("mid_hours", 24)
+    return vs.get("far_hours", 48)
+
+
+def venue_units(cfg, vdata, today):
+    """取り直しが必要な (会場, 日付) を、古い順(まだ取っていない日付・近い日付が先)に並べる"""
+    vs = cfg.get("venue_search") or {}
+    plan = []
+    for vk in cfg.get("venues", {}):
+        got = vdata.get("v", {}).get(vk, {})
+        for off in range(int(vs.get("days_ahead", 60))):
+            d = today + timedelta(days=off)
+            t = (got.get(d.isoformat()) or {}).get("t")
+            if t is None:
+                score = 3.0 - off / 1000
+            else:
+                score = (now() - datetime.fromisoformat(t)).total_seconds() / 3600 / venue_hours(vs, off)
+            if score >= 1:
+                plan.append((score, vk, d))
+    plan.sort(key=lambda x: -x[0])
+    return [(vk, d) for _, vk, d in plan]
+
+
+def fetch_venue(client, cfg, venue, day, adults):
+    """会場の周りで、その日に空きのある宿と最安(1室の合計)。戻り値: {施設番号: 料金}, {施設番号: 宿の情報}"""
+    base = dict(checkinDate=day.isoformat(), checkoutDate=(day + timedelta(days=cfg["search"]["nights"])).isoformat(),
+                adultNum=adults, roomNum=1, latitude=venue["lat"], longitude=venue["lng"],
+                searchRadius=min(float(venue.get("radius", 1.5)), 3.0), datumType=1)
+    got, _ = _vacant_pages(client, **base)
+    prices, info = {}, {}
+    for no, e in got.items():
+        t = [room_total(r) for r in e["rooms"] if room_total(r)]
+        p = min(t) if t else rk.to_int(e["basic"].get("hotelMinCharge"))
+        if not p:
+            continue
+        prices[no] = p
+        b = e["basic"]
+        info[no] = {"name": b.get("hotelName", ""), "review": b.get("reviewAverage"), "reviews": rk.to_int(b.get("reviewCount")),
+                    "lat": b.get("latitude"), "lng": b.get("longitude"), "station": b.get("nearestStation", ""),
+                    "url": b.get("hotelInformationUrl", "")}
+    return prices, info
+
+
+def update_venues(client, cfg, data_dir, today, deadline):
+    if not cfg.get("venues"):
+        return
+    path = data_dir / "venues.json"
+    vdata = load_json(path, {})
+    vdata.setdefault("hotels", {})
+    vdata.setdefault("v", {})
+    keep = today.isoformat()
+    vdata["v"] = {vk: {d: x for d, x in dd.items() if d >= keep} for vk, dd in vdata["v"].items() if vk in cfg["venues"]}
+    units = venue_units(cfg, vdata, today)
+    adults = (cfg.get("venue_search") or {}).get("adults", [1, 2])
+    done = 0
+    for vk, day in units:
+        if time.time() > deadline:
+            log(f"会場の周りのホテルは、残り{len(units) - done}件を次回に回します")
+            break
+        v = cfg["venues"][vk]
+        rec = {"t": now().isoformat(timespec="seconds")}
+        for a in adults:
+            prices, info = fetch_venue(client, cfg, v, day, a)
+            rec[str(a)] = prices
+            vdata["hotels"].update(info)
+        vdata["v"].setdefault(vk, {})[day.isoformat()] = rec
+        done += 1
+        if done % 10 == 0:
+            save_json(path, vdata)
+        log(f"{v['label']} {day}: " + " / ".join(f"{a}人 空き{len(rec[str(a)])}軒" for a in adults) + f" (累計API {client.requests}回)")
+    used = {no for dd in vdata["v"].values() for x in dd.values() for a in adults for no in x.get(str(a), {})}
+    vdata["hotels"] = {no: h for no, h in vdata["hotels"].items() if no in used}
+    vdata["updated"] = now().isoformat(timespec="seconds")
+    save_json(path, vdata)
+
+
 # ---- 宿の詳細(大浴場・貸切風呂・客室数・口コミ点数など) ----------------------
 DETAIL_REFRESH_DAYS = 30
 
@@ -815,6 +901,10 @@ def main():
                 "t": now().isoformat(timespec="seconds"), "v": got}
             save_json(data_dir / "state.json", state)
             log(f"{cfg['areas'][area]['label']} {day} 大人{a}名: 対象{len(active)}軒中 空きあり{len(got)}軒 (累計API {client.requests}回)")
+
+        # ライブ会場・テーマパークの周りのホテル(1回の更新で最大 max_minutes 分まで)
+        update_venues(client, cfg, data_dir, today,
+                      min(deadline, time.time() + 60 * float((cfg.get("venue_search") or {}).get("max_minutes", 8))))
 
         units = pick_units(cfg, state, today)
         if not units:
