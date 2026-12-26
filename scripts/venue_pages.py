@@ -103,22 +103,105 @@ def book_btn(B, aff, no, d, adults, price, demo):
             f'{lab} {B.esc(B.yen_full(price))}〜</a>')
 
 
+PICK_MIN_REVIEWS = 30   # 「口コミの評価が高い」に選ぶのは、口コミがこの件数以上の宿だけ(件数が少なく点が高いだけの宿を選ばない)
+
+# 日付ページだけで使う見た目(写真つきの並び・並べ替えのボタン・前後の日付)。ページに1回だけ入れる
+VCSS = ("<style>.vl{padding:0;margin:0}.vl li{list-style:none;display:grid;grid-template-columns:88px 1fr;gap:4px 12px;"
+        "padding:12px 0;border-bottom:1px solid var(--line,#eee)}.vl .vi img{width:88px;height:88px;object-fit:cover;border-radius:8px;"
+        "display:block;background:#e9e9e9}.vl .vi.no{background:#f1f1f1;border-radius:8px;width:88px;height:88px}.vl .vb{grid-column:1/-1;"
+        "display:flex;gap:8px;flex-wrap:wrap}.vl .vb>*{flex:1;min-width:130px;justify-content:center}.vl .va{display:block;color:var(--sub,#666);"
+        "font-size:13px;margin-top:2px}.vs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.vs button{border:1px solid var(--navy,#1d3557);"
+        "background:#fff;color:var(--navy,#1d3557);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}"
+        ".vs button.on{background:var(--navy,#1d3557);color:#fff}.vd{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}"
+        ".vd a,.vd b{flex:0 0 auto;text-align:center;border:1px solid var(--line,#ddd);border-radius:10px;padding:6px 10px;font-size:13px;"
+        "text-decoration:none;line-height:1.4}.vd b{background:var(--navy,#1d3557);color:#fff;border-color:var(--navy,#1d3557)}</style>")
+# 並べ替え(近い順・安い順・口コミ順)。JavaScriptが動かないときは、近い順のまま
+VJS = ("<script>(function(){var u=document.getElementById('vl'),b=document.querySelectorAll('.vs button');if(!u)return;"
+       "for(var i=0;i<b.length;i++)b[i].onclick=function(){var k=this.getAttribute('data-k'),a=[].slice.call(u.children);"
+       "a.sort(function(x,y){var p=+x.getAttribute('data-'+k),q=+y.getAttribute('data-'+k);return k=='r'?q-p:p-q;});"
+       "for(var j=0;j<a.length;j++)u.appendChild(a[j]);for(var j=0;j<b.length;j++)b[j].className=(b[j]==this?'on':'');};})();</script>")
+
+
+def access_txt(h):
+    """楽天の「交通アクセス」の文を短く(最初の文・40文字まで)"""
+    t = " ".join(str(h.get("access") or "").split())
+    for sep in ("。", "/", "／", "、、"):
+        t = t.split(sep)[0]
+    return t[:40] + ("…" if len(t) > 40 else "")
+
+
+def picks(rows):
+    """選び方別のおすすめ: (選び方, 行, ひとこと) のリスト"""
+    out = []
+    if rows:
+        out.append(("会場にいちばん近い", rows[0], walk_txt(rows[0][0] if rows[0][0] < 99 else None).replace("(", "・").rstrip(")")))
+    one = [r for r in rows if r[3]]
+    if one:
+        r = min(one, key=lambda x: (x[3], x[0]))
+        out.append(("1人でいちばん安い", r, f"1人 ¥{r[3]:,}〜"))
+    two = [r for r in rows if r[4]]
+    if two:
+        r = min(two, key=lambda x: (x[4], x[0]))
+        out.append(("2人でいちばん安い", r, f"2人1室 ¥{r[4]:,}〜"))
+    rv = [r for r in rows if r[2].get("review") and (r[2].get("reviews") or 0) >= PICK_MIN_REVIEWS]
+    if rv:
+        r = max(rv, key=lambda x: (float(x[2]["review"]), x[2].get("reviews") or 0))
+        out.append(("口コミの評価が高い", r, f'★{r[2]["review"]}({r[2].get("reviews") or 0}件)'))
+    return out
+
+
+def picks_html(B, d, rows, aff, demo):
+    ps = picks(rows)
+    if not ps:
+        return "", ""
+    trs, txt = [], []
+    for lab, r, note in ps:
+        u = B.aff_wrap(aff, r[2].get("url")) if not demo else "#"
+        nm = B.norm_name(r[2]["name"])
+        trs.append(f'<tr><th>{B.esc(lab)}</th><td><a href="{B.esc(B.safe_url(u))}" target="_blank" rel="sponsored nofollow noopener">{B.esc(nm)}</a>'
+                   f'<br><small class="sub">{B.esc(note)}</small></td></tr>')
+        txt.append(f"{lab}のは{nm}({note})")
+    summ = f"{B.jp_day(d)}の選び方別のおすすめ: " + "、".join(txt) + "。"
+    return (f'<section class="card" id="osusume"><h2>選び方別のおすすめ({B.esc(B.jp_day(d))})</h2><p>{B.esc(summ)}</p>'
+            '<div class="scroll"><table class="stat"><tbody>' + "".join(trs) + '</tbody></table></div></section>'), summ
+
+
+def near_dates_html(B, v, vdata, d, dates):
+    """前後3日の空きの数(押すとその日へ)"""
+    i = dates.index(d)
+    cells = []
+    for x in dates[max(0, i - 3): i + 4]:
+        n1, _, n2, _ = day_sum(rows_for(B, v, vdata, x.isoformat()))
+        lab = f"{x.month}/{x.day}({B.WD[x.weekday()]})<br>{max(n1, n2)}軒"
+        cells.append(f"<b>{lab}</b>" if x == d else f'<a href="../{x.isoformat()}/">{lab}</a>')
+    return ('<section class="card"><h2>前後の日の空き</h2><div class="vd">' + "".join(cells)
+            + '</div><p class="legend">空いているホテルの数(1人・2人の多いほう)。日付を押すと、その日の一覧に移ります。</p></section>')
+
+
 def date_table(B, v, d, rows, aff, demo):
-    """スマホでも読みやすいよう、表ではなく1軒ずつの並びにする(宿名 → 距離・駅・口コミ → 1人・2人のボタン)"""
+    """写真つきで1軒ずつ並べる(写真 → 宿名・距離・駅・口コミ・アクセス → 1人・2人のボタン)。並べ替えのボタンつき"""
     lis = []
     for dist, no, h, p1, p2 in rows:
-        u = B.aff_wrap(aff, h.get("url")) if not demo else "#"
+        u = B.safe_url(B.aff_wrap(aff, h.get("url")) if not demo else "#")
+        img = B.safe_url(h.get("img")) if h.get("img") else "#"
+        pic = (f'<a class="vi" href="{B.esc(u)}" target="_blank" rel="sponsored nofollow noopener" tabindex="-1">'
+               f'<img src="{B.esc(img)}" alt="" width="88" height="88" loading="lazy" decoding="async"></a>' if img != "#" else '<span class="vi no"></span>')
         meta = [f"会場から{walk_txt(dist if dist < 99 else None)}"]
         if station_txt(h):
             meta.append(f"最寄り: {station_txt(h)}")
         if h.get("review"):
             meta.append(f'口コミ★{h["review"]}({h.get("reviews") or 0}件)')
-        lis.append(f'<li style="padding:.7em 0;border-bottom:1px solid #eee;list-style:none">'
-                   f'<a href="{B.esc(B.safe_url(u))}" target="_blank" rel="sponsored nofollow noopener"><b>{B.esc(B.norm_name(h["name"]))}</b></a>'
-                   f'<br><small class="sub">{B.esc(" ・ ".join(meta))}</small>'
-                   f'<div style="display:flex;gap:.5em;margin-top:.4em;flex-wrap:wrap">{book_btn(B, aff, no, d, 1, p1, demo)}{book_btn(B, aff, no, d, 2, p2, demo)}</div></li>')
-    return ('<ul style="padding:0;margin:0">' + "".join(lis) + '</ul><p class="legend">料金は1泊1部屋の合計の最安(取得時点の楽天トラベルの掲載額)。'
-            'ボタンを押すと、その日・その人数を選んだ楽天トラベルのプラン一覧が開きます。会場からの距離は直線距離で、徒歩の分数は1分80mで計算した目安です。</p>')
+        acc = access_txt(h)
+        price = p1 or p2 or 10 ** 7
+        lis.append(f'<li data-d="{dist:.3f}" data-p="{price}" data-r="{float(h.get("review") or 0):.2f}">{pic}<div>'
+                   f'<a href="{B.esc(u)}" target="_blank" rel="sponsored nofollow noopener"><b>{B.esc(B.norm_name(h["name"]))}</b></a>'
+                   f'<small class="va">{B.esc(" ・ ".join(meta))}</small>'
+                   + (f'<small class="va">{B.esc(acc)}</small>' if acc else "")
+                   + f'</div><div class="vb">{book_btn(B, aff, no, d, 1, p1, demo)}{book_btn(B, aff, no, d, 2, p2, demo)}</div></li>')
+    return (VCSS + '<div class="vs"><button class="on" data-k="d">近い順</button><button data-k="p">安い順</button><button data-k="r">口コミ順</button></div>'
+            '<ul class="vl" id="vl">' + "".join(lis) + '</ul><p class="legend">料金は1泊1部屋の合計の最安(取得時点の楽天トラベルの掲載額)。'
+            'ボタンを押すと、その日・その人数を選んだ楽天トラベルのプラン一覧が開きます。「安い順」は1人の料金(1人で空きがない宿は2人の料金)で並べます。'
+            '会場からの距離は直線距離で、徒歩の分数は1分80mで計算した目安です。アクセスは楽天トラベルの施設情報より。</p>' + VJS)
 
 
 def render_date(B, cfg, vk, v, d, vdata, aff, demo, holidays, dates):
@@ -137,16 +220,20 @@ def render_date(B, cfg, vk, v, d, vdata, aff, demo, holidays, dates):
     nav.append(f'<a href="../">{B.esc(short(v))}の日付の一覧</a>')
     if i + 1 < len(dates):
         nav.append(f'<a href="../{dates[i + 1].isoformat()}/">{B.esc(B.jp_day(dates[i + 1]))} ›</a>')
+    pk_html, pk_txt = picks_html(B, d, rows, aff, demo)
     faq = [(f"{B.jp_day(d)}に{short(v)}の近くで泊まれるホテルはありますか?", qans),
            (f"{short(v)}の近くのホテルの料金はいくらですか?",
             (f"{B.jp_day(d)}は、1人なら最安{B.yen_full(l1)}〜、" if l1 else f"{B.jp_day(d)}は、1人では空きがなく、")
-            + (f"2人1室なら最安{B.yen_full(l2)}〜です(1泊・取得時点)。" if l2 else "2人1室では空きがありません(取得時点)。")),
-           ("空きの情報はどのくらい新しいですか?",
-            f"{asof_txt(B, rec)[0]}に楽天トラベルから取得した空室です。近い日付ほど頻繁に取り直しています。予約の前に、楽天トラベルの画面で最新の空きをご確認ください。")]
+            + (f"2人1室なら最安{B.yen_full(l2)}〜です(1泊・取得時点)。" if l2 else "2人1室では空きがありません(取得時点)。"))]
+    if pk_txt:
+        faq.append((f"{B.jp_day(d)}に{short(v)}の近くで泊まるなら、どのホテルがおすすめですか?", pk_txt))
+    faq.append(("空きの情報はどのくらい新しいですか?",
+                f"{asof_txt(B, rec)[0]}に楽天トラベルから取得した空室です。近い日付ほど頻繁に取り直しています。予約の前に、楽天トラベルの画面で最新の空きをご確認ください。"))
     inner = (f'<div class="hero"><div class="crumb"><a href="../../../">{B.esc(site["name"])}</a> › <a href="../../">ライブ会場・テーマパーク周辺</a> › '
              f'<a href="../">{B.esc(short(v))}</a> › {B.esc(B.jp_day(d))}</div><h1>{B.esc(title)}</h1>'
              f'<p class="qans" id="qans">{B.esc(qans)}</p></div>'
-             f'<section class="card"><h2>{B.esc(B.jp_day(d))}に空いているホテル({len(rows)}軒・会場に近い順)</h2>'
+             + pk_html + near_dates_html(B, v, vdata, d, dates)
+             + f'<section class="card"><h2>{B.esc(B.jp_day(d))}に空いているホテル({len(rows)}軒)</h2>'
              + (date_table(B, v, d, rows, aff, demo) if rows else "<p>この日は、範囲内で空いているホテルが見つかりませんでした。</p>")
              + f'<p class="sub">{" ・ ".join(nav)}</p></section>' + B.faq_html(faq))
     ld = [B.breadcrumb_ld([(site["name"], site["url"].rstrip("/") + "/"), ("ライブ会場・テーマパーク周辺", f"{site['url'].rstrip('/')}/live/"),

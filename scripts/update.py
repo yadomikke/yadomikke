@@ -554,7 +554,8 @@ def fetch_venue(client, cfg, venue, day, adults):
         b = e["basic"]
         info[no] = {"name": b.get("hotelName", ""), "review": b.get("reviewAverage"), "reviews": rk.to_int(b.get("reviewCount")),
                     "lat": b.get("latitude"), "lng": b.get("longitude"), "station": b.get("nearestStation", ""),
-                    "url": b.get("hotelInformationUrl", "")}
+                    "url": b.get("hotelInformationUrl", ""), "img": b.get("hotelThumbnailUrl", ""),
+                    "access": str(b.get("access") or "")[:120]}
     return prices, info
 
 
