@@ -103,7 +103,7 @@ jobs:
           git --git-dir="$SITE_GIT" --work-tree=. init -q -b site
           git --git-dir="$SITE_GIT" --work-tree=. config user.name "github-actions[bot]"
           git --git-dir="$SITE_GIT" --work-tree=. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git --git-dir="$SITE_GIT" --work-tree=. add public
+          git --git-dir="$SITE_GIT" --work-tree=. add -f public   # public/ は main では .gitignore で除外しているため -f で加える
           git --git-dir="$SITE_GIT" --work-tree=. commit -q -m "公開用のページ $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3; do
             git --git-dir="$SITE_GIT" push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" site:site && break
@@ -112,6 +112,7 @@ jobs:
           rm -rf "$SITE_GIT"
 
       - name: 空室データを保存(ページは上の手順で site ブランチに送ります)
+        if: ${{ !cancelled() }}   # ページの送信に失敗しても、取得した空室データは保存する
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
