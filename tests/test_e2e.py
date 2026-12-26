@@ -303,7 +303,8 @@ with tempfile.TemporaryDirectory() as tmp:
     _xr = out / "hakone-roten" / "christmas" / "index.html"
     _xrt = _xr.read_text(encoding="utf-8") if _xr.exists() else ""
     check(_xm.exists() and "クリスマス(イブ・当日)" in _xm.read_text(encoding="utf-8")
-          and "クリスマス(イブ・当日)に空いている客室露天風呂付きの宿" in _xrt.split("</title>")[0]
+          and ("クリスマス(イブ・当日)に空いている客室露天風呂付きの宿" in _xrt.split("</title>")[0]
+               or 'content="noindex' in _xrt)   # クリスマスが過ぎたあとは「終了」の案内(検索に出さない)になる
           and 'href="../../hakone-roten/christmas/"' in _xm.read_text(encoding="utf-8")
           and 'href="./christmas/"' in (out / "hakone-roten" / "index.html").read_text(encoding="utf-8")
           and ("/hakone-roten/christmas/" in sm) == ('content="noindex' not in _xrt),
