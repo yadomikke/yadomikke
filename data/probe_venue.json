@@ -1,0 +1,591 @@
+{
+ "checked": "2026-12-26T11:13+09:00",
+ "venues": {
+  "tokyo-dome": {
+   "label": "東京ドーム",
+   "hotels": {
+    "1.0km": 33,
+    "1.5km": 51,
+    "2.0km": 114,
+    "3.0km": 325
+   },
+   "hotels_calls": 12,
+   "hotels_complete": false,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 25,
+      "1.5km": 38,
+      "2.0km": 78,
+      "3.0km": 218
+     },
+     "calls": 11,
+     "complete": true,
+     "price_2km_min": 3200,
+     "price_2km_median": 10950,
+     "price_2km_under10000": 35
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 23,
+      "1.5km": 36,
+      "2.0km": 70,
+      "3.0km": 196
+     },
+     "calls": 10,
+     "complete": true,
+     "price_2km_min": 7800,
+     "price_2km_median": 15295,
+     "price_2km_under10000": 14
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 23,
+      "1.5km": 34,
+      "2.0km": 72,
+      "3.0km": 201
+     },
+     "calls": 10,
+     "complete": true,
+     "price_2km_min": 4800,
+     "price_2km_median": 17407,
+     "price_2km_under10000": 8
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 22,
+      "1.5km": 33,
+      "2.0km": 65,
+      "3.0km": 181
+     },
+     "calls": 9,
+     "complete": true,
+     "price_2km_min": 12600,
+     "price_2km_median": 21582,
+     "price_2km_under10000": 0
+    }
+   }
+  },
+  "disney": {
+   "label": "東京ディズニーリゾート",
+   "hotels": {
+    "1.0km": 15,
+    "1.5km": 21,
+    "2.0km": 26,
+    "3.0km": 41
+   },
+   "hotels_calls": 2,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 9,
+      "1.5km": 14,
+      "2.0km": 18,
+      "3.0km": 24
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 19440,
+     "price_2km_median": 39380,
+     "price_2km_under10000": 0
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 10,
+      "1.5km": 15,
+      "2.0km": 19,
+      "3.0km": 26
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 19440,
+     "price_2km_median": 38760,
+     "price_2km_under10000": 0
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 8,
+      "1.5km": 12,
+      "2.0km": 15,
+      "3.0km": 21
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 37370,
+     "price_2km_median": 57760,
+     "price_2km_under10000": 0
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 9,
+      "1.5km": 13,
+      "2.0km": 17,
+      "3.0km": 23
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 37370,
+     "price_2km_median": 54400,
+     "price_2km_under10000": 0
+    }
+   }
+  },
+  "usj": {
+   "label": "ユニバーサル・スタジオ・ジャパン",
+   "hotels": {
+    "1.0km": 14,
+    "1.5km": 45,
+    "2.0km": 60,
+    "3.0km": 100
+   },
+   "hotels_calls": 5,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 12,
+      "1.5km": 21,
+      "2.0km": 23,
+      "3.0km": 30
+     },
+     "calls": 2,
+     "complete": true,
+     "price_2km_min": 4300,
+     "price_2km_median": 22000,
+     "price_2km_under10000": 5
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 12,
+      "1.5km": 24,
+      "2.0km": 26,
+      "3.0km": 33
+     },
+     "calls": 2,
+     "complete": true,
+     "price_2km_min": 7800,
+     "price_2km_median": 23400,
+     "price_2km_under10000": 3
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 11,
+      "1.5km": 21,
+      "2.0km": 21,
+      "3.0km": 28
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 4500,
+     "price_2km_median": 31100,
+     "price_2km_under10000": 3
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 11,
+      "1.5km": 23,
+      "2.0km": 23,
+      "3.0km": 30
+     },
+     "calls": 2,
+     "complete": true,
+     "price_2km_min": 7740,
+     "price_2km_median": 32400,
+     "price_2km_under10000": 2
+    }
+   }
+  },
+  "kyocera-dome": {
+   "label": "京セラドーム大阪",
+   "hotels": {
+    "1.0km": 59,
+    "1.5km": 106,
+    "2.0km": 246,
+    "3.0km": 360
+   },
+   "hotels_calls": 12,
+   "hotels_complete": false,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 9,
+      "1.5km": 22,
+      "2.0km": 55,
+      "3.0km": 256
+     },
+     "calls": 12,
+     "complete": false,
+     "price_2km_min": 3180,
+     "price_2km_median": 12000,
+     "price_2km_under10000": 21
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 9,
+      "1.5km": 22,
+      "2.0km": 53,
+      "3.0km": 255
+     },
+     "calls": 12,
+     "complete": true,
+     "price_2km_min": 5260,
+     "price_2km_median": 14300,
+     "price_2km_under10000": 10
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 8,
+      "1.5km": 20,
+      "2.0km": 51,
+      "3.0km": 233
+     },
+     "calls": 12,
+     "complete": true,
+     "price_2km_min": 4500,
+     "price_2km_median": 12330,
+     "price_2km_under10000": 18
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 7,
+      "1.5km": 19,
+      "2.0km": 47,
+      "3.0km": 224
+     },
+     "calls": 11,
+     "complete": true,
+     "price_2km_min": 7700,
+     "price_2km_median": 14760,
+     "price_2km_under10000": 5
+    }
+   }
+  },
+  "saitama-arena": {
+   "label": "さいたまスーパーアリーナ",
+   "hotels": {
+    "1.0km": 6,
+    "1.5km": 19,
+    "2.0km": 28,
+    "3.0km": 30
+   },
+   "hotels_calls": 1,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 5,
+      "1.5km": 15,
+      "2.0km": 23,
+      "3.0km": 23
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 4900,
+     "price_2km_median": 11368,
+     "price_2km_under10000": 8
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 5,
+      "1.5km": 15,
+      "2.0km": 22,
+      "3.0km": 22
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 8700,
+     "price_2km_median": 14600,
+     "price_2km_under10000": 3
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 4,
+      "1.5km": 14,
+      "2.0km": 20,
+      "3.0km": 21
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 7600,
+     "price_2km_median": 11175,
+     "price_2km_under10000": 7
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 4,
+      "1.5km": 14,
+      "2.0km": 19,
+      "3.0km": 20
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 9200,
+     "price_2km_median": 17900,
+     "price_2km_under10000": 1
+    }
+   }
+  },
+  "shin-yokohama": {
+   "label": "日産スタジアム・横浜アリーナ(新横浜)",
+   "hotels": {
+    "1.0km": 19,
+    "1.5km": 19,
+    "2.0km": 21,
+    "3.0km": 21
+   },
+   "hotels_calls": 1,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 15,
+      "1.5km": 15,
+      "2.0km": 15,
+      "3.0km": 15
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 7000,
+     "price_2km_median": 11700,
+     "price_2km_under10000": 5
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 15,
+      "1.5km": 15,
+      "2.0km": 15,
+      "3.0km": 15
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 9000,
+     "price_2km_median": 13000,
+     "price_2km_under10000": 1
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 13,
+      "1.5km": 13,
+      "2.0km": 13,
+      "3.0km": 13
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 9600,
+     "price_2km_median": 17100,
+     "price_2km_under10000": 1
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 12,
+      "1.5km": 12,
+      "2.0km": 12,
+      "3.0km": 12
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 12800,
+     "price_2km_median": 19000,
+     "price_2km_under10000": 0
+    }
+   }
+  },
+  "minatomirai": {
+   "label": "Kアリーナ横浜・ぴあアリーナMM(みなとみらい)",
+   "hotels": {
+    "1.0km": 15,
+    "1.5km": 47,
+    "2.0km": 70,
+    "3.0km": 138
+   },
+   "hotels_calls": 5,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 14,
+      "1.5km": 36,
+      "2.0km": 54,
+      "3.0km": 100
+     },
+     "calls": 4,
+     "complete": true,
+     "price_2km_min": 3143,
+     "price_2km_median": 13216,
+     "price_2km_under10000": 16
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 13,
+      "1.5km": 34,
+      "2.0km": 51,
+      "3.0km": 89
+     },
+     "calls": 3,
+     "complete": true,
+     "price_2km_min": 5900,
+     "price_2km_median": 15200,
+     "price_2km_under10000": 8
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 14,
+      "1.5km": 34,
+      "2.0km": 51,
+      "3.0km": 88
+     },
+     "calls": 3,
+     "complete": true,
+     "price_2km_min": 3800,
+     "price_2km_median": 16150,
+     "price_2km_under10000": 6
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 12,
+      "1.5km": 32,
+      "2.0km": 48,
+      "3.0km": 81
+     },
+     "calls": 3,
+     "complete": true,
+     "price_2km_min": 7858,
+     "price_2km_median": 18730,
+     "price_2km_under10000": 1
+    }
+   }
+  },
+  "nagoya-dome": {
+   "label": "バンテリンドーム ナゴヤ",
+   "hotels": {
+    "1.0km": 2,
+    "1.5km": 9,
+    "2.0km": 15,
+    "3.0km": 39
+   },
+   "hotels_calls": 2,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 0,
+      "1.5km": 5,
+      "2.0km": 5,
+      "3.0km": 14
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 9000,
+     "price_2km_median": 40682,
+     "price_2km_under10000": 1
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 0,
+      "1.5km": 5,
+      "2.0km": 5,
+      "3.0km": 12
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 12000,
+     "price_2km_median": 40682,
+     "price_2km_under10000": 0
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 0,
+      "1.5km": 1,
+      "2.0km": 1,
+      "3.0km": 6
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 22000,
+     "price_2km_median": 22000,
+     "price_2km_under10000": 0
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 0,
+      "1.5km": 1,
+      "2.0km": 1,
+      "3.0km": 7
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 27000,
+     "price_2km_median": 27000,
+     "price_2km_under10000": 0
+    }
+   }
+  },
+  "fukuoka-dome": {
+   "label": "みずほPayPayドーム福岡",
+   "hotels": {
+    "1.0km": 21,
+    "1.5km": 37,
+    "2.0km": 43,
+    "3.0km": 82
+   },
+   "hotels_calls": 4,
+   "hotels_complete": true,
+   "days": {
+    "2027-01-02_1人": {
+     "vacant": {
+      "1.0km": 11,
+      "1.5km": 14,
+      "2.0km": 18,
+      "3.0km": 27
+     },
+     "calls": 2,
+     "complete": true,
+     "price_2km_min": 5082,
+     "price_2km_median": 16617,
+     "price_2km_under10000": 4
+    },
+    "2027-01-02_2人": {
+     "vacant": {
+      "1.0km": 11,
+      "1.5km": 14,
+      "2.0km": 18,
+      "3.0km": 27
+     },
+     "calls": 2,
+     "complete": true,
+     "price_2km_min": 7600,
+     "price_2km_median": 20299,
+     "price_2km_under10000": 2
+    },
+    "2026-12-30_1人": {
+     "vacant": {
+      "1.0km": 9,
+      "1.5km": 12,
+      "2.0km": 16,
+      "3.0km": 23
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 3973,
+     "price_2km_median": 18944,
+     "price_2km_under10000": 2
+    },
+    "2026-12-30_2人": {
+     "vacant": {
+      "1.0km": 8,
+      "1.5km": 11,
+      "2.0km": 14,
+      "3.0km": 21
+     },
+     "calls": 1,
+     "complete": true,
+     "price_2km_min": 9642,
+     "price_2km_median": 23700,
+     "price_2km_under10000": 1
+    }
+   }
+  }
+ },
+ "api_calls": 177
+}
