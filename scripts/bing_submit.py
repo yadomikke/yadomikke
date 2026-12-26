@@ -2,6 +2,7 @@
 
  - APIキーは GitHub Secrets の BING_API_KEY だけに置く(画面やログには出さない)
  - 送る順番: まだ送っていないページ(浅いページ → エリア×条件 → 宿のページ) → 7日以上送っていない大事なページ
+ - 泊まる日が3〜21日先に近づいた人気の温泉地の日付ページは、7日ごとに送り直す(1日25件まで。新しい空室を読み直してもらうため)
  - 1日に送れる数(クォータ)は Bing に聞いて、その数まで送る
  - 送った記録は data/bing_submit.json。失敗してもサイトの更新には影響しません
  - あわせて、Bing の登録ページ数・巡回数・エラー・表示回数を毎日 data/bing_stats.json に記録する(進み具合の確認用)
@@ -44,6 +45,10 @@ KEEP_SHARE = 5      # 1日の送信枠のうち、トップ・全国の日程ペ
 POP_TOP = 25        # config.json の並びで、この順位より前の温泉地を「人気の温泉地」とする
 MAIN_FEATS = {"roten", "kinenbi", "kids", "pet"}
 AREA_SCENES = {"renkyu", "renkyu2", "nenmatsu", "shumatsu"}   # 温泉地の連休・年末年始のまとめページ(3日分をまとめて聞く質問向け)。日付ページより先に送る
+# 12/26のChatGPTテストを受けた見直し: ページは新しいのに、ChatGPT(Bing)が古いコピー(半月前の空室)を読んでいた。
+# 泊まる日が近づいた人気の温泉地の日付ページは、前回の送信から7日たったら送り直し、新しい空室を読み直してもらう
+NEAR_RESEND_AHEAD = 21   # 泊まる日がこの日数以内(かつ NEAR_MIN 日より先)の日付ページが対象
+NEAR_RESEND_SHARE = 25   # 1日の送信枠のうち、この送り直しに使う数の上限
 CHECK_PER_DAY = 30  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
 CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
 
@@ -160,8 +165,35 @@ def pick_urls(urls, sent, today, base, limit, holidays=(), order=None):
                 old.append(u)
     # トップ・全国の日程ページの送り直しは、毎日 KEEP_SHARE 件まで新しいページより先に(大事な順・送ってから長い順)
     keep = sorted([u for u in old if is_core(u, base)], key=lambda u: (rk(u), sent[u]))[:KEEP_SHARE]
-    rest = [u for u in old if u not in keep]
-    return (redo + keep + new + rest)[:limit]
+    near = near_resend(urls, sent, today, base, holidays, order)[:min(NEAR_RESEND_SHARE, limit // 4)]
+    rest = [u for u in old if u not in keep and u not in near]
+    return (redo + keep + near + new + rest)[:limit]
+
+
+def near_resend(urls, sent, today, base, holidays=(), order=None):
+    """泊まる日が近づいた(NEAR_MIN〜NEAR_RESEND_AHEAD 日先)人気の温泉地の日付ページ(温泉地 /箱根/2027-01-09/ と、
+    よく聞かれる条件 /箱根-露天/2027-01-09/)のうち、前回の送信から RESEND_DAYS 日以上たったもの。
+    泊まる人が多い日(土曜日・祝日の前日など) → 近い日付 → 人気の順"""
+    out = []
+    t = date.fromisoformat(today)
+    for u in urls:
+        pd = page_date(u, base)
+        if not pd or u not in sent or depth(u, base) != 2:
+            continue
+        head = u[len(base):].strip("/").split("/")[0]
+        if "-" in head and head.split("-", 1)[1] not in MAIN_FEATS:
+            continue
+        pop = area_pop(u, base, order)
+        if order and pop >= POP_TOP:
+            continue
+        ahead = (date.fromisoformat(pd) - t).days
+        try:
+            age = (t - date.fromisoformat(sent[u])).days
+        except ValueError:
+            age = RESEND_DAYS
+        if NEAR_MIN <= ahead <= NEAR_RESEND_AHEAD and age >= RESEND_DAYS:
+            out.append(((busy(pd, holidays), pd, int("-" in head), pop), u))
+    return [u for _, u in sorted(out)]
 
 
 def url_kind(url, base):

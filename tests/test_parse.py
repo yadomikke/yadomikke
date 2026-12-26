@@ -309,4 +309,18 @@ check([r[1] for r in _vrows] == ["1", "3"] and _vp.day_sum(_vrows) == (2, 6000, 
       and _vp.station_txt(_vh["3"]) == "水道橋駅" and _vp.walk_txt(0.4) == "約0.4km(徒歩約5分)",
       "会場のページ: 範囲(半径)の外の宿は載せない・近い順・答えの1文に1人と2人の軒数と最安・宿名")
 
+# 泊まる日が近づいた日付ページの送り直し(12/26のChatGPTテストを受けて)
+_ord = {"hakone": 0, "atami": 1, "far": 40}
+_nu = [_B + x for x in ["/hakone/2027-01-09/", "/hakone/2027-01-05/", "/hakone-roten/2027-01-09/", "/hakone-bekkan/2027-01-09/",
+                        "/far/2027-01-09/", "/hakone/2027-02-20/", "/atami/2026-12-28/", "/atami/2027-01-09/", "/new/"]]
+_ns = {u: "2026-12-10" for u in _nu[:-1]}
+_ns[_B + "/atami/2027-01-09/"] = "2026-12-24"
+_np = bs.pick_urls(_nu, _ns, "2026-12-26", _B, 100, holidays=(), order=_ord)
+check(_np[:3] == [_B + "/hakone/2027-01-09/", _B + "/hakone-roten/2027-01-09/", _B + "/hakone/2027-01-05/"]
+      and _B + "/far/2027-01-09/" not in _np and _B + "/hakone-bekkan/2027-01-09/" not in _np
+      and _B + "/hakone/2027-02-20/" not in _np and _B + "/atami/2026-12-28/" not in _np and _B + "/atami/2027-01-09/" not in _np
+      and _B + "/new/" in _np
+      and bs.pick_urls(_nu, _ns, "2026-12-26", _B, 4, order=_ord) == [_B + "/hakone/2027-01-09/", _B + "/new/"],   # 送り直しは送信枠の4分の1まで
+      "Bingの送り直し: 3〜21日先の人気の温泉地の日付ページ(よく聞かれる条件を含む)を、7日たったら送り直す(土曜日など→近い日付の順)")
+
 print("\nすべて成功")
