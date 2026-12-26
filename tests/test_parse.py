@@ -332,4 +332,17 @@ check(_vpk == {"会場にいちばん近い": ("1", "約0.2km・徒歩約3分"),
       and _vp.access_txt(_vrows2[2][2]) == "JR水道橋駅西口より徒歩3分",
       "会場の日付ページ: 選び方別のおすすめ(近い・1人で安い・2人で安い・口コミは30件以上の宿から)と、アクセスの短い文")
 
+# 公演の日(data/events.json): 半年先まで、公演の日と前の日を取る
+_ecfg = {"venues": {"x": {"label": "Xドーム", "lat": 35.0, "lng": 139.0}}, "venue_search": {"days_ahead": 5}}
+_ev = {"events": [{"venue": "x", "date": (_vtd + _vt(days=100)).isoformat(), "name": "冬の公演"},
+                  {"venue": "x", "date": (_vtd + _vt(days=300)).isoformat(), "name": "遠すぎる公演"},
+                  {"venue": "zz", "date": (_vtd + _vt(days=20)).isoformat(), "name": "知らない会場"}]}
+_eu = [d for _, d in up.venue_units(_ecfg, {"v": {}}, _vtd, _ev)]
+check(_eu[:5] == [_vtd + _vt(days=i) for i in range(5)] and _eu[5:] == [_vtd + _vt(days=99), _vtd + _vt(days=100)]
+      and up.event_dates(_ecfg, _ev, _vtd) == {"x": {_vtd + _vt(days=99), _vtd + _vt(days=100)}},
+      "公演の日: ふだんの範囲より先でも、公演の日と前の日(前泊)を取る(半年より先・知らない会場は取らない。ふだんの日付が先)")
+check(_vp.ev_label(["とても長い公演の名前がここに入りますとても長い公演の名前"], 10) == "とても長い公演の名前…"
+      and _vp.ev_label(["A", "B"]) == "Aほか" and _vp.ev_label([]) == "",
+      "公演の日のページ: 見出しに添える公演名は短く(複数なら「ほか」)")
+
 print("\nすべて成功")

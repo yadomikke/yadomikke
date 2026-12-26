@@ -10,6 +10,8 @@ import math
 import shutil
 from datetime import date, datetime
 
+EVENTS = {}           # (会場, 日付) -> [公演名, …]。build() が data/events.json から作る
+EVENT_NOTE = "公演の日程は変更・中止になることがあります。最新の情報は会場・主催者の公式サイトでご確認ください。"
 WALK_M_PER_MIN = 80   # 徒歩の分数の目安(不動産の表示と同じ、1分=80m)。直線距離からの目安
 
 
@@ -33,6 +35,18 @@ def walk_txt(d):
         return "—"
     m = max(1, math.ceil(d * 1000 / WALK_M_PER_MIN))
     return f"約{d:.1f}km(徒歩約{m}分)" if m <= 30 else f"約{d:.1f}km"
+
+
+def ev_names(vk, d):
+    return EVENTS.get((vk, d.isoformat()), [])
+
+
+def ev_label(names, n=28):
+    """見出しに添える公演名(長いときは短く。複数あるときは「ほか」)"""
+    if not names:
+        return ""
+    t = names[0] if len(names[0]) <= n else names[0][:n] + "…"
+    return t + ("ほか" if len(names) > 1 else "")
 
 
 def short(v):
@@ -172,10 +186,10 @@ def near_dates_html(B, v, vdata, d, dates):
     cells = []
     for x in dates[max(0, i - 3): i + 4]:
         n1, _, n2, _ = day_sum(rows_for(B, v, vdata, x.isoformat()))
-        lab = f"{x.month}/{x.day}({B.WD[x.weekday()]})<br>{max(n1, n2)}軒"
+        lab = f"{x.month}/{x.day}({B.WD[x.weekday()]})<br>{max(n1, n2)}軒" + ("<br>★公演" if ev_names(v["key"], x) else "")
         cells.append(f"<b>{lab}</b>" if x == d else f'<a href="../{x.isoformat()}/">{lab}</a>')
     return ('<section class="card"><h2>前後の日の空き</h2><div class="vd">' + "".join(cells)
-            + '</div><p class="legend">空いているホテルの数(1人・2人の多いほう)。日付を押すと、その日の一覧に移ります。</p></section>')
+            + '</div><p class="legend">空いているホテルの数(1人・2人の多いほう)。日付を押すと、その日の一覧に移ります。★公演は、会場で公演が予定されている日です。</p></section>')
 
 
 def date_table(B, v, d, rows, aff, demo):
@@ -211,7 +225,13 @@ def render_date(B, cfg, vk, v, d, vdata, aff, demo, holidays, dates):
     rows = rows_for(B, v, vdata, dk)
     n1, l1, n2, l2 = day_sum(rows)
     qans = sum_sentence(B, v, d, rows, holidays, rec)
-    title = f"{B.jp_day(d)}に{short(v)}周辺で空いているホテル(1人・2人)"
+    evs = ev_names(vk, d)
+    nxt = ev_names(vk, d + B.timedelta(days=1))
+    if evs:
+        qans = f"{B.jp_day(d)}は、{short(v)}で「{'」「'.join(evs)}」が予定されています。" + qans
+    elif nxt:
+        qans = f"翌日の{B.jp_day(d + B.timedelta(days=1))}は、{short(v)}で「{'」「'.join(nxt)}」が予定されています(前泊の目安)。" + qans
+    title = f"{B.jp_day(d)}に{short(v)}周辺で空いているホテル(" + (f"{ev_label(evs)}の日・" if evs else "") + "1人・2人)"
     canonical = f"{site['url'].rstrip('/')}/live/{vk}/{dk}/"
     i = dates.index(d)
     nav = []
@@ -225,13 +245,16 @@ def render_date(B, cfg, vk, v, d, vdata, aff, demo, holidays, dates):
            (f"{short(v)}の近くのホテルの料金はいくらですか?",
             (f"{B.jp_day(d)}は、1人なら最安{B.yen_full(l1)}〜、" if l1 else f"{B.jp_day(d)}は、1人では空きがなく、")
             + (f"2人1室なら最安{B.yen_full(l2)}〜です(1泊・取得時点)。" if l2 else "2人1室では空きがありません(取得時点)。"))]
+    if evs:
+        faq.insert(0, (f"{B.jp_day(d)}の{short(v)}の公演に行きます。近くで泊まれるホテルはありますか?", qans))
     if pk_txt:
         faq.append((f"{B.jp_day(d)}に{short(v)}の近くで泊まるなら、どのホテルがおすすめですか?", pk_txt))
     faq.append(("空きの情報はどのくらい新しいですか?",
                 f"{asof_txt(B, rec)[0]}に楽天トラベルから取得した空室です。近い日付ほど頻繁に取り直しています。予約の前に、楽天トラベルの画面で最新の空きをご確認ください。"))
     inner = (f'<div class="hero"><div class="crumb"><a href="../../../">{B.esc(site["name"])}</a> › <a href="../../">ライブ会場・テーマパーク周辺</a> › '
              f'<a href="../">{B.esc(short(v))}</a> › {B.esc(B.jp_day(d))}</div><h1>{B.esc(title)}</h1>'
-             f'<p class="qans" id="qans">{B.esc(qans)}</p></div>'
+             f'<p class="qans" id="qans">{B.esc(qans)}</p>'
+             + (f'<p class="legend">{B.esc(EVENT_NOTE)}</p>' if evs or nxt else "") + '</div>'
              + pk_html + near_dates_html(B, v, vdata, d, dates)
              + f'<section class="card"><h2>{B.esc(B.jp_day(d))}に空いているホテル({len(rows)}軒)</h2>'
              + (date_table(B, v, d, rows, aff, demo) if rows else "<p>この日は、範囲内で空いているホテルが見つかりませんでした。</p>")
@@ -255,20 +278,37 @@ def render_venue(B, cfg, vk, v, vdata, aff, demo, holidays, dates, now):
     trs = []
     for d, rows, (n1, l1, n2, l2) in sums:
         we = d.weekday() >= 5 or d.isoformat() in holidays
-        trs.append(f'<tr><td><a href="./{d.isoformat()}/">{"<b>" if we else ""}{B.esc(B.jp_day(d))}{"</b>" if we else ""}</a></td>'
+        evn = ev_names(vk, d)
+        trs.append(f'<tr><td><a href="./{d.isoformat()}/">{"<b>" if we else ""}{B.esc(B.jp_day(d))}{"</b>" if we else ""}</a>'
+                   + (f'<br><small class="sub">★{B.esc(ev_label(evn, 20))}</small>' if evn else "") + '</td>'
                    f'<td>{f"{n1}軒・{B.yen_full(l1)}〜" if n1 else "空きなし"}</td><td>{f"{n2}軒・{B.yen_full(l2)}〜" if n2 else "空きなし"}</td></tr>')
     title = f"{short(v)}周辺で空いているホテル(日付ごと・1人・2人)"
+    # これからの公演(公演の日のページがあれば、そこへ)
+    have = {d.isoformat() for d in dates}
+    ups = sorted((dk, n) for (k, dk), ns in EVENTS.items() if k == vk and dk >= now.date().isoformat() for n in ns)
+    ev_html, ev_txt = "", ""
+    if ups:
+        lis = []
+        for dk, n in ups[:40]:
+            d = B.date.fromisoformat(dk)
+            lab = f"{B.jp_day(d)} {n}"
+            lis.append(f'<li><a href="./{dk}/">{B.esc(lab)}</a></li>' if dk in have else f"<li>{B.esc(lab)}(空室は準備中)</li>")
+        ev_html = (f'<section class="card" id="kouen"><h2>{B.esc(short(v))}のこれからの公演と、近くのホテル</h2><ul>{"".join(lis)}</ul>'
+                   f'<p class="legend">公演の日を押すと、その日に空いているホテルが開きます(前の日の空きも並べています)。{B.esc(EVENT_NOTE)}</p></section>')
+        ev_txt = f"{short(v)}では、" + "、".join(f"{B.jp_day(B.date.fromisoformat(dk))}に「{n}」" for dk, n in ups[:3]) + "などが予定されています。"
     faq = [(f"{short(v)}の近くで、ライブや遊びに行く日に空いているホテルはどこですか?",
             "日付の一覧から、泊まる日を選ぶと、その日に空いているホテルを会場に近い順に確認できます。" + qans),
            (f"{short(v)}の近くのホテルは、どのあたりにありますか?",
             f"{v.get('near', '')}などにあります。このページでは、会場から{v.get('radius', 1.5)}km以内(直線距離)の楽天トラベルの宿をまとめています。"),
            ("1人でも泊まれますか?", "はい。1人で泊まる場合と、2人で1部屋に泊まる場合の、それぞれの空きと最安を載せています。")]
+    if ev_txt:
+        faq.insert(1, (f"{short(v)}では、これからどんな公演がありますか?", ev_txt + "公演の日のページで、近くのホテルの空きを確認できます。" + EVENT_NOTE))
     inner = (f'<div class="hero"><div class="crumb"><a href="../../">{B.esc(site["name"])}</a> › <a href="../">ライブ会場・テーマパーク周辺</a> › {B.esc(short(v))}</div>'
              f'<h1>{B.esc(title)}</h1><p class="qans" id="qans">{B.esc(qans)}</p>'
              f'<p class="legend">{B.esc(kind_word(v))}で{B.esc(short(v))}に行く日に、近くで泊まれるホテルを探せます。'
              f'会場から{B.esc(v.get("radius", 1.5))}km以内({B.esc(v.get("near", ""))}など)の楽天トラベルの空室を、毎日取得しています。</p></div>'
-             '<section class="card"><h2>日付ごとの空き(1泊1部屋)</h2><div class="scroll"><table class="stat"><thead><tr><th>泊まる日</th><th>1人</th><th>2人(1室)</th></tr></thead><tbody>'
-             + "".join(trs) + '</tbody></table></div><p class="legend">空いているホテルの数と、1泊1部屋の合計の最安(取得時点)。日付を押すと、その日に空いているホテルの一覧が開きます。土日・祝日は太字です。</p></section>'
+             + ev_html + '<section class="card"><h2>日付ごとの空き(1泊1部屋)</h2><div class="scroll"><table class="stat"><thead><tr><th>泊まる日</th><th>1人</th><th>2人(1室)</th></tr></thead><tbody>'
+             + "".join(trs) + '</tbody></table></div><p class="legend">空いているホテルの数と、1泊1部屋の合計の最安(取得時点)。日付を押すと、その日に空いているホテルの一覧が開きます。土日・祝日は太字、★は公演が予定されている日です。</p></section>'
              + B.faq_html(faq))
     ld = [B.breadcrumb_ld([(site["name"], site["url"].rstrip("/") + "/"), ("ライブ会場・テーマパーク周辺", f"{site['url'].rstrip('/')}/live/"),
                            (short(v), canonical)]), B.faq_ld(faq)]
@@ -305,6 +345,10 @@ def build(B, cfg, data_dir, out_dir, now, demo, paths, aff):
     vdata.setdefault("hotels", {})
     holidays = set(cfg.get("holidays", []))
     today = now.date()
+    EVENTS.clear()
+    for e in (B.load_json(data_dir / "events.json", {}) or {}).get("events", []):
+        if e.get("venue") in venues and str(e.get("date", "")) >= today.isoformat() and str(e.get("name", "")).strip():
+            EVENTS.setdefault((e["venue"], str(e["date"])), []).append(" ".join(str(e["name"]).split())[:60])
     n = 0
     firsts, ok = {}, {}
     for vk, v in venues.items():

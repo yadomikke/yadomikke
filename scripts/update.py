@@ -519,19 +519,46 @@ def venue_hours(vs, off):
     return vs.get("far_hours", 48)
 
 
-def venue_units(cfg, vdata, today):
-    """取り直しが必要な (会場, 日付) を、古い順(まだ取っていない日付・近い日付が先)に並べる"""
+EVENT_AHEAD = 183        # 公演の日(data/events.json)は、この日数先まで取る(チケットの当選が分かった時点で宿を探し始める人のため)
+EVENT_HOURS = 72         # ふだんの範囲(days_ahead)より先の公演の日の、取り直しの間隔
+
+
+def event_dates(cfg, events, today):
+    """{会場: {日付, …}}: 公演の日と、その前の日(遠くから来る人の前泊)。今日から EVENT_AHEAD 日先まで"""
+    out = {}
+    for e in (events or {}).get("events", []):
+        vk = e.get("venue")
+        if vk not in cfg.get("venues", {}):
+            continue
+        try:
+            d = date.fromisoformat(str(e.get("date", "")))
+        except ValueError:
+            continue
+        for x in (d - timedelta(days=1), d):
+            if today <= x <= today + timedelta(days=EVENT_AHEAD):
+                out.setdefault(vk, set()).add(x)
+    return out
+
+
+def venue_units(cfg, vdata, today, events=None):
+    """取り直しが必要な (会場, 日付) を、古い順(まだ取っていない日付・近い日付が先)に並べる。
+    ふだんは days_ahead 日先まで。公演の日とその前の日は、半年先まで(間隔は長め)"""
     vs = cfg.get("venue_search") or {}
+    ahead = int(vs.get("days_ahead", 60))
+    evd = event_dates(cfg, events, today)
     plan = []
     for vk in cfg.get("venues", {}):
         got = vdata.get("v", {}).get(vk, {})
-        for off in range(int(vs.get("days_ahead", 60))):
-            d = today + timedelta(days=off)
+        cand = [today + timedelta(days=off) for off in range(ahead)]
+        cand += sorted(d for d in evd.get(vk, ()) if (d - today).days >= ahead)
+        for d in cand:
+            off = (d - today).days
             t = (got.get(d.isoformat()) or {}).get("t")
+            far = off >= ahead
             if t is None:
-                score = 3.0 - off / 1000
+                score = (2.0 if far else 3.0) - off / 1000
             else:
-                score = (now() - datetime.fromisoformat(t)).total_seconds() / 3600 / venue_hours(vs, off)
+                score = (now() - datetime.fromisoformat(t)).total_seconds() / 3600 / (EVENT_HOURS if far else venue_hours(vs, off))
             if score >= 1:
                 plan.append((score, vk, d))
     plan.sort(key=lambda x: -x[0])
@@ -568,7 +595,7 @@ def update_venues(client, cfg, data_dir, today, deadline):
     vdata.setdefault("v", {})
     keep = today.isoformat()
     vdata["v"] = {vk: {d: x for d, x in dd.items() if d >= keep} for vk, dd in vdata["v"].items() if vk in cfg["venues"]}
-    units = venue_units(cfg, vdata, today)
+    units = venue_units(cfg, vdata, today, load_json(data_dir / "events.json", {}))
     adults = (cfg.get("venue_search") or {}).get("adults", [1, 2])
     done = 0
     for vk, day in units:
