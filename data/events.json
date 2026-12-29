@@ -1,5 +1,5 @@
 {
- "about": "ライブ会場の公演の予定(会場・日付・公演名・出典)。会場は config.json の venues のキー。公演の日とその前の日は、半年先まで空室を取得し、ページに公演名を添えます",
+ "about": "公演・イベントの予定。venue の行はライブ会場(config.json の venues のキー)、area の行は温泉地(config.json の areas のキー。date〜to の期間、1日だけなら to は省略)。その日の空室を先の日付まで取得し、ページに名前を添えます",
  "updated": "",
  "events": []
 }

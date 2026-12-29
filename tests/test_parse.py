@@ -345,4 +345,33 @@ check(_vp.ev_label(["とても長い公演の名前がここに入りますと�
       and _vp.ev_label(["A", "B"]) == "Aほか" and _vp.ev_label([]) == "",
       "公演の日のページ: 見出しに添える公演名は短く(複数なら「ほか」)")
 
+# 温泉地のイベント(花火大会・祭り・桜まつり): data/events.json の area のある行
+import scenes as _sc
+import tempfile as _tf
+import json as _js
+from datetime import date as _dt
+_etd = _tf.mkdtemp()
+_t0 = _dt(2027, 1, 4)   # 月曜日
+open(_etd + "/events.json", "w").write(_js.dumps({"events": [
+    {"area": "atami", "date": "2027-01-09", "name": "花火大会"},
+    {"area": "atami", "date": "2027-04-10", "name": "花火大会"},
+    {"area": "atami", "date": "2027-02-01", "to": "2027-02-28", "name": "桜まつり"},
+    {"area": "nowhere", "date": "2027-01-09", "name": "知らない温泉地"},
+    {"area": "atami", "date": "2027-13-01", "name": "日付の誤り"},
+    {"venue": "tokyo-dome", "date": "2027-01-09", "name": "ライブ"}]}, ensure_ascii=False))
+_ecf = {"areas": {"atami": {"label": "熱海"}}, "search": {"days_ahead": 21, "scene_days_ahead": 150}, "holidays": ["2027-02-11"]}
+_evl = _sc.load_area_events(_ecf, _etd)
+_efd = _sc.event_fetch_days(_ecf, "atami", _t0)
+check(len(_evl) == 3 and _evl[0]["slug"] == _evl[1]["slug"]
+      and _dt(2027, 4, 10) in _sc.extra_dates(_ecf, _t0, "atami")
+      and {_dt(2027, 1, 9), _dt(2027, 4, 10), _dt(2027, 2, 1), _dt(2027, 2, 6), _dt(2027, 2, 10)} <= _efd
+      and _dt(2027, 2, 2) not in _efd and _dt(2027, 2, 3) not in _efd,
+      "温泉地のイベント: 読み込み(知らない温泉地・日付の誤り・ライブ会場の行は除く)と、先の日付の取得(長い期間は初日と休みの前の夜だけ)")
+import event_pages as _ep
+_eg = _ep.groups(_ecf, _t0)
+check([g["name"] for g in _eg] == ["花火大会", "桜まつり"] and _eg[0]["days"] == [_dt(2027, 1, 9), _dt(2027, 4, 10)]
+      and _ep.day_label(_evl[2], _dt(2027, 2, 5)) == "桜まつりの期間中" and _ep.day_label(_evl[0], _dt(2027, 1, 9)) == "花火大会の日"
+      and _ep.note_for(_evl[:1]).startswith("花火大会は、雨や風で"),
+      "イベントのページ: 同じ温泉地・同じ名前の催しを1つにまとめる・見出しの言い方・花火は荒天の注意")
+
 print("\nすべて成功")

@@ -838,6 +838,7 @@ def main():
     if cfg is None:
         raise SystemExit("config.json が見つかりません")
     data_dir = Path(args.data_dir)
+    scenes.load_area_events(cfg, data_dir)   # 温泉地のイベントの日(花火大会など)も、先の日付まで空室を取る
 
     app_id = os.environ.get("RAKUTEN_APP_ID", "").strip()
     access_key = os.environ.get("RAKUTEN_ACCESS_KEY", "").strip()

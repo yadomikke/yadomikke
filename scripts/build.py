@@ -28,6 +28,8 @@ from scenes import all_scenes, holiday_blocks, area_days, is_rest_eve, holiday_n
 import hotelfeat  # noqa: E402
 import areastat  # noqa: E402
 import venue_pages  # noqa: E402
+import event_pages  # noqa: E402
+import scenes  # noqa: E402
 
 JST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
@@ -1293,7 +1295,7 @@ def campaign_html(cfg, now=None):
 
 def footer_html(cfg, root="../"):
     return (f'<nav class="fnav"><a href="{root}">トップ</a> ・ <a href="{root}about/">ヤドミッケとは</a> ・ <a href="{root}guide/">使い方</a> ・ <a href="{root}column/">空室データでわかること</a> ・ <a href="{root}about/#method">データの取得方法と注意点</a> ・ '
-            f'<a href="{root}live/">ライブ会場・テーマパーク周辺のホテル</a> ・ <a href="{root}shisu/">空室指数</a> ・ <a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
+            f'<a href="{root}live/">ライブ会場・テーマパーク周辺のホテル</a> ・ <a href="{root}event/">イベントの日に泊まれる宿</a> ・ <a href="{root}shisu/">空室指数</a> ・ <a href="{root}stats/">空室データ統計</a> ・ <a href="{root}souba/">料金の相場</a> ・ <a href="{root}report/">空室レポート</a> ・ <a href="{root}privacy/">プライバシーポリシー</a></nav>'
             f'© {esc(cfg["site"]["name"])}<br>'
             "<b>【PR】当サイトは広告(アフィリエイト)を含みます。</b><br>"
             "当サイトは楽天トラベルのアフィリエイトプログラムに参加しており、掲載リンクから予約が行われると運営者に報酬が発生する場合があります。<br>"
@@ -3424,8 +3426,10 @@ def feat_date_days(cfg, today):
 
 
 def area_date_pages(cfg, hotels, state, area, today):
-    """そのエリアで、空室を確認できている日付ページの日(確認できていない日はページを作らない)"""
-    return [d for d in date_page_days(cfg, today) if area_day_info(hotels, state, area, d)[0]]
+    """そのエリアで、空室を確認できている日付ページの日(確認できていない日はページを作らない)。
+    花火大会・祭りなどのイベントの日は、先の日付でもページにする"""
+    ds = set(date_page_days(cfg, today)) | set(scenes.area_event_map(cfg, area, today))
+    return [d for d in sorted(ds) if area_day_info(hotels, state, area, d)[0]]
 
 
 def jp_day(d):
@@ -4827,6 +4831,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
                 + (f"(最安{yen_full(low)}〜)" if low else "") + f"です({cond_text(cfg)}・条件を問わない数)。")
     else:
         lead = f"{alabel}の{scn}({span})の空室は、いま取得を進めています。取得できしだい、ここに表示します。"
+    lead = sc.get("ev_lead", "") + lead   # 花火大会・祭りなどの日は、イベント名を最初に書く
     # いつ埋まりそうか(当サイトの観測から): 今空いている宿のうち、その夜まで空いたまま残る見込み
     _kd = scene_key_day(sc, holidays) if per else None
     _kp = keep_pct(fill_hazard(stats or {}, area), (_kd - today).days) if _kd and (_kd - today).days >= 2 else None
@@ -4851,6 +4856,7 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
              f'<p class="qans" id="qans">{esc(lead)}</p>'
              + (f'<p class="lead qpicks">{esc(_vp + _bt)}</p>' if _vp or _bt else "")
              + (f'<p class="rkeep">{esc(_keep_txt)}</p>' if _keep_txt else "")
+             + sc.get("ev_html", "")
              + (f'<p class="lead">泊まる日 {esc(span)}。{esc(sc["note"])}</p>' if span else "") + "</div>"]
     inner.append(daylist_html(f"{alabel}の{sc['name']} 日ごとの空き",
                               [(d, n, list(ok)) for d, n, ok, _ in per], holidays,
@@ -4881,6 +4887,8 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
     faq = [(f"{scn}に{alabel}で泊まれる宿はありますか?", lead + _vp)]
+    for _en in sc.get("ev_names", [])[:2]:
+        faq.insert(0, (f"{_en}の日に、{alabel}で泊まれる宿はありますか?", lead + _vp))
     if _keep_txt:
         faq.append((f"{alabel}の{special_label(_kd, holidays)}は、いつ埋まりそうですか?", _keep_txt.replace("📊 ", "")))
     for d, n_chk, ok, ft in per:
@@ -6167,6 +6175,7 @@ def main():
     cfg.setdefault("themes", DEFAULT_THEMES)
     cfg.setdefault("theme_min_hotels", 3)
     data_dir, out_dir = Path(args.data_dir), Path(args.out_dir)
+    scenes.load_area_events(cfg, data_dir)   # 温泉地のイベント(花火大会・祭りなど)の日
     hotels = load_json(data_dir / "hotels.json", {"areas": {}})
     # 宿名の全角英数字・全角スペースを読みやすい形にそろえる(例: 「ｈｏｔｅｌ」→「hotel」)。検索された言葉とも合いやすくなる
     for _lst in hotels.get("areas", {}).values():
@@ -6416,7 +6425,11 @@ def main():
         # 日付ごとのページ(空室を確認できている日だけ)。過ぎた日付は「終了しました」の案内を少し残し、そのあと消す
         _keep = set()
         for _d in area_date_pages(cfg, hotels, state, area, now.date()):
-            _html, _ok = render_area_scene(cfg, hotels, state, area, date_scene(_d, _evs.get(_d, "")), _asl, now, args.demo, stats)
+            _elab, _elead, _ehtml, _enames = event_pages.scene_extra(sys.modules[__name__], cfg, area, _d, now.date())
+            _dsc = date_scene(_d, "・".join(x for x in (_elab, _evs.get(_d, "")) if x))
+            if _elead:
+                _dsc.update(ev_lead=_elead, ev_html=_ehtml, ev_names=_enames)
+            _html, _ok = render_area_scene(cfg, hotels, state, area, _dsc, _asl, now, args.demo, stats)
             if _ok:
                 write_page(out_dir, f"{area}/{_d.isoformat()}", _html)
                 paths.append(f"{area}/{_d.isoformat()}/")
@@ -6456,6 +6469,9 @@ def main():
         if _sub.is_dir() and DATE_RE.match(_sub.name) and _sub.name not in _ndk:
             shutil.rmtree(_sub, ignore_errors=True)
     # ライブ会場・テーマパークの周りのホテル(/live/)
+    _ne = event_pages.build(sys.modules[__name__], cfg, hotels, state, out_dir, now, args.demo, paths)
+    if _ne:
+        print(f"イベントの日のページ: {_ne} 枚")
     _nv = venue_pages.build(sys.modules[__name__], cfg, data_dir, out_dir, now, args.demo, paths, aff if not args.demo else "")
     if _nv:
         print(f"ライブ会場・テーマパーク周辺のページ: {_nv} 枚")

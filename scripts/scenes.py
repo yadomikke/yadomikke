@@ -179,4 +179,65 @@ def extra_dates(cfg, today, area_key=None):
     out |= {today + timedelta(days=o) for o in range(main_n, min(REST_EVE_AHEAD, horizon) + 1)
             if is_rest_eve(today + timedelta(days=o), hol) or (today + timedelta(days=o)).isoformat() in set(hol)}
     # ↑祝日の夜も取る(12/24のChatGPTテストで「2/11(祝) 伊豆高原」に答えるページがなかったため。年に十数日だけ)
+    if area_key:
+        out |= {d for d in event_fetch_days(cfg, area_key, today) if main_n <= (d - today).days <= horizon}   # 花火大会・祭りなどの日
     return sorted(out)
+
+
+# ---- 温泉地のイベント(花火大会・祭り・桜まつりなど。data/events.json の area のある行) ----------
+# 1行 = {"area": 温泉地のキー, "date": 開始日, "to": 終了日(1日だけなら省略), "name": イベント名, "source": 出典のURL, "slug": 省略可}
+# update.py と build.py が起動時に load_area_events() を呼び、cfg["_area_events"] に入れる(config.json には書き戻さない)
+EVENT_PERIOD_ALL = 4   # この日数以下の催し(2日間の祭りなど)は、全部の日を取る。長い期間(桜まつりなど)は、初日と、休みの前の夜だけ取る
+
+
+def load_area_events(cfg, data_dir):
+    import hashlib
+    import json
+    from pathlib import Path
+    try:
+        raw = json.loads((Path(data_dir) / "events.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raw = {}
+    out = []
+    for e in (raw or {}).get("events", []):
+        area, name = e.get("area"), " ".join(str(e.get("name") or "").split())[:60]
+        if area not in cfg.get("areas", {}) or not name:
+            continue
+        try:
+            d1 = date.fromisoformat(str(e.get("date", "")))
+            d2 = date.fromisoformat(str(e.get("to") or e.get("date")))
+        except ValueError:
+            continue
+        if d2 < d1 or (d2 - d1).days > 92:
+            continue
+        slug = str(e.get("slug") or "") or f"{area}-" + hashlib.md5(name.encode("utf-8")).hexdigest()[:6]
+        out.append({"area": area, "name": name, "from": d1, "to": d2, "slug": slug, "source": str(e.get("source") or "")})
+    cfg["_area_events"] = out
+    return out
+
+
+def event_days(ev):
+    return [ev["from"] + timedelta(days=i) for i in range((ev["to"] - ev["from"]).days + 1)]
+
+
+def area_event_map(cfg, area, today, horizon=None):
+    """{日付: [イベント, …]}: その温泉地で、今日から horizon 日先までにイベントがある日"""
+    horizon = int(horizon or cfg.get("search", {}).get("scene_days_ahead", 150))
+    out = {}
+    for ev in cfg.get("_area_events", []):
+        if ev["area"] != area:
+            continue
+        for d in event_days(ev):
+            if 0 <= (d - today).days <= horizon:
+                out.setdefault(d, []).append(ev)
+    return out
+
+
+def event_fetch_days(cfg, area, today):
+    """空室を取るイベントの日: 短い催しは全部の日、長い期間の催しは初日と休みの前の夜"""
+    hol = cfg.get("holidays", [])
+    out = set()
+    for d, evs in area_event_map(cfg, area, today).items():
+        if any((ev["to"] - ev["from"]).days + 1 <= EVENT_PERIOD_ALL or d == ev["from"] for ev in evs) or is_rest_eve(d, hol):
+            out.add(d)
+    return out
