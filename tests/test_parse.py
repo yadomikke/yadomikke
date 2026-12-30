@@ -374,4 +374,23 @@ check([g["name"] for g in _eg] == ["花火大会", "桜まつり"] and _eg[0]["d
       and _ep.note_for(_evl[:1]).startswith("花火大会は、雨や風で"),
       "イベントのページ: 同じ温泉地・同じ名前の催しを1つにまとめる・見出しの言い方・花火は荒天の注意")
 
+# 「温泉宿」で聞かれたときの答え(温泉のある宿の数)と、Bing の見張るURL
+import build as _bd
+_bd.DETAIL = {"1": {"bt": "温泉 大浴場 露天風呂"}, "2": {"bt": "大浴場"}, "3": {"bt": "天然温泉"}}
+_ok = [(10000, {"no": "1", "name": "A館", "review": "4.5", "reviews": 100}), (8000, {"no": "2", "name": "Bホテル", "review": "4.9", "reviews": 100}),
+       (12000, {"no": "3", "name": "C荘", "review": "4.7", "reviews": 100})]
+_ot = _bd.onsen_txt(_ok, "日光", "大晦日")
+check(_ot.startswith("このうち温泉(大浴場・露天風呂など)のある宿は2軒(最安¥10,000〜)") and "C荘" in _ot and "Bホテル" not in _ot
+      and _bd.onsen_txt([_ok[1]], "日光", "大晦日").startswith("このうち、温泉") and _bd.onsen_txt([], "日光", "大晦日") == "",
+      "温泉地の日付ページ: 空いている宿のうち、温泉のある宿の数・最安・口コミの高い温泉宿")
+_bd.DETAIL = {}
+import bing_submit as _bs
+_B = "https://yadomikke.com"
+_w = [_B + "/kusatsu/2027-01-09/", _B + "/dogo/", _B + "/zao/2026-12-01/"]
+_rec = {"sent": {_B + "/dogo/": "2026-12-29"}, "watch": {_B + "/kusatsu/2027-01-09/": {"checked": "2026-12-29", "crawled": None}}}
+check(_bs.pick_watch_checks(_w, _rec, "2026-12-30", _B) == [_B + "/dogo/"]
+      and _bs.watch_sends(_w, _rec, "2026-12-30", _B, _w) == [_B + "/kusatsu/2027-01-09/"]
+      and _bs.pick_urls(_w + [_B + "/x/"], {}, "2026-12-30", _B, 2, first=[_B + "/dogo/"])[0] == _B + "/dogo/",
+      "Bing の見張るURL: 過ぎた日付は外す・3日以内に調べた/送ったものは後回し・まだ巡回されていないものを最優先で送る")
+
 print("\nすべて成功")

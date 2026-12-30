@@ -1450,21 +1450,25 @@ def day_split(rows, state, feat, d):
     return ok, part, full, none
 
 
+QA_NOUN = {"roten": "露天風呂付き客室", "pet": "犬・ペットと泊まれる客室(ペット可の客室)"}   # 即答の1文での言い方(AIへの質問の言葉に合わせる)
+
+
 def quick_answer(cfg, feat, flabel, alabel, rows, state, d, holidays, dates, info):
     """ページ冒頭の「即答の1文」。指定日・人数・確認できた軒数・部屋名・料金・取得時刻・未確認/満室の数を、データから作る"""
     ok, part, full, none = day_split(rows, state, feat, d)
+    _rn = QA_NOUN.get(feat) or room_noun(flabel)
     ft = parse_dt(state.get("fetched", {}).get(d.isoformat(), ""))
     hotel_feat = is_hotel_feat(cfg, feat)
     head = f"{day_label(d, holidays)}・1泊大人2名1室" + (f"({ft.month}/{ft.day} {ft:%H:%M}取得)" if ft else "") + ": "
     if ok:
-        what = f"{alabel}で{flabel}に空きを確認できたのは{len(ok)}軒" if hotel_feat else f"{alabel}で{room_noun(flabel)}に空きを確認できた宿は{len(ok)}軒"
+        what = f"{alabel}で{flabel}に空きを確認できたのは{len(ok)}軒" if hotel_feat else f"{alabel}で{_rn}に空きを確認できた宿は{len(ok)}軒"
         ex = []
         for pr, h, rn in ok[:2]:
             r = "" if hotel_feat else short_room(rn, 18)
             ex.append(f"{h['name']}" + (f"「{r}」" if r else "") + f"{yen_full(pr)}〜")
         txt = head + what + "(安い順に " + "、".join(ex) + (" など" if len(ok) > 2 else "") + ")。"
     else:
-        txt = head + (f"{alabel}で{flabel}の空きは確認できませんでした。" if hotel_feat else f"{alabel}で{room_noun(flabel)}の空きは確認できませんでした。")
+        txt = head + (f"{alabel}で{flabel}の空きは確認できませんでした。" if hotel_feat else f"{alabel}で{_rn}の空きは確認できませんでした。")
         near = [x for x in dates if x != d and info[x.isoformat()][0] > 0]
         near.sort(key=lambda x: abs((x - d).days))
         if near:
@@ -3438,7 +3442,7 @@ def jp_day(d):
 
 
 # 見出しで使う「〇〇の宿」の言い方(AIへの質問の言葉に合わせる。例:「ペットと泊まれる宿」「犬と泊まれる宿」)
-TITLE_NOUN = {"roten": "客室露天風呂付きの宿", "pet": "ペット・犬と泊まれる宿", "kinenbi": "記念日・カップル向けプランのある宿"}
+TITLE_NOUN = {"roten": "露天風呂付き客室のある宿", "pet": "犬・ペットと泊まれる宿", "kinenbi": "記念日・カップル向けプランのある宿"}
 
 
 def title_noun(cfg, feat):
@@ -4780,6 +4784,25 @@ def scene_key_day(sc, holidays=()):
     return next((d for d in ds if is_rest_eve(d, holidays)), ds[0])
 
 
+def is_onsen_hotel(h):
+    """楽天トラベルの施設情報(風呂の説明)に「温泉」がある宿。天然温泉・温泉の大浴場や露天風呂のある宿"""
+    return "温泉" in ((DETAIL.get(h["no"]) or {}).get("bt") or "")
+
+
+def onsen_txt(ok, alabel, scn):
+    """その日に空いている宿のうち、温泉のある宿の数・最安・口コミの高い例(「温泉宿」で聞かれたときの答え)"""
+    on = [(p, h) for p, h in ok if is_onsen_hotel(h)]
+    if not ok or not DETAIL:
+        return ""
+    if not on:
+        return f"このうち、温泉(大浴場・露天風呂など)のある宿の空きは見つかりませんでした。"
+    low = min((p for p, _ in on if p), default=None)
+    top = sorted([x for x in on if x[0] and (x[1].get("reviews") or 0) >= PICK_MIN_REVIEWS], key=lambda x: (-_rv(x[1]), x[0]))[:3]
+    return (f"このうち温泉(大浴場・露天風呂など)のある宿は{len(on)}軒" + (f"(最安{yen_full(low)}〜)" if low else "")
+            + ("で、口コミの高い温泉宿は" + "、".join(f"{h['name']}(★{h.get('review')}・{yen_full(p)}〜)" for p, h in top) if top else "")
+            + "です。")
+
+
 def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats=None):
     """エリア全体(条件を問わない)の日付ページ(/エリア/年末年始など/)。「熱海で年末年始に泊まれる宿は?」のような質問に答える。
     戻り値: (HTML, 検索に出してよいか)"""
@@ -4842,9 +4865,12 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     _vp = vacant_picks_txt([(u[0], u[1], u[2]) for u in union.values()], holidays, multi) if per else ""
     _bt = budget_txt([(u[1], u[0]) for u in union.values()]) if len(per) == 1 else ""
     _bt = f"予算別({cond_text(cfg)}の最安を2名で割った1人あたり): {_bt}。" if _bt else ""
+    _onsen_txt = ""
     if per and not multi:
         lead += _vp
         _vp = ""
+        _onsen_txt = onsen_txt(per[0][2], alabel, scn)
+        lead += _onsen_txt
         if _a3:
             _byno = {h["no"] for h in hotels.get("areas", {}).get(area, [])}
             _a3 = [x for x in _a3 if x[1] in _byno]
@@ -4887,6 +4913,8 @@ def render_area_scene(cfg, hotels, state, area, sc, scene_list, now, demo, stats
     inner.append('<nav class="chips" aria-label="ほかの日程"><b>ほかの日程</b><a href="../">今夜・明日・今週末</a>'
                  + "".join(f'<a href="../{esc(x["slug"])}/">{esc(x["name"])}</a>' for x in scene_list if x["slug"] != sc["slug"]) + "</nav>")
     faq = [(f"{scn}に{alabel}で泊まれる宿はありますか?", lead + _vp)]
+    if _onsen_txt:
+        faq.append((f"{scn}に{alabel}で泊まれる温泉宿(温泉のある宿)はありますか?", _onsen_txt.strip()))
     for _en in sc.get("ev_names", [])[:2]:
         faq.insert(0, (f"{_en}の日に、{alabel}で泊まれる宿はありますか?", lead + _vp))
     if _keep_txt:

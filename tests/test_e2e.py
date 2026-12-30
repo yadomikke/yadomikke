@@ -244,11 +244,11 @@ with tempfile.TemporaryDirectory() as tmp:
           "来週末のページ(エリア全体)を作り、見出しに「12月19日(土)」の形の日付を入れ、sitemapとエリアページから案内する")
     # ChatGPTの確認(12/9)を受けて: 条件×日程のページも「〇〇で〜に空いている〜の宿|〇軒に空き」の文の形にする
     _ft = re.search(r"<title>(.*?)</title>", (out / "hakone-roten" / "shumatsu" / "index.html").read_text(encoding="utf-8")).group(1)
-    check(re.match(r"箱根温泉?で今週末(・来週末)?(\(\d+月\d+日\(土\)\))?に空いている客室露天風呂付きの宿\|", _ft) is not None or "の空室【" in _ft,
+    check(re.match(r"箱根温泉?で今週末(・来週末)?(\(\d+月\d+日\(土\)\))?に空いている露天風呂付き客室のある宿\|", _ft) is not None or "の空室【" in _ft,
           "条件×日程のページの見出しは、質問と同じ「〇〇で今週末(12月12日(土))に空いている〇〇の宿」の形")
     _d0 = __import__("datetime").date
     _nsc = {"slug": "nenmatsu", "name": "年末年始", "dates": [_d0(2026, 12, 30), _d0(2026, 12, 31)]}
-    check(_bc.title_noun(cfg, "pet") == "ペット・犬と泊まれる宿" and _bc.title_noun(cfg, "roten") == "客室露天風呂付きの宿"
+    check(_bc.title_noun(cfg, "pet") == "犬・ペットと泊まれる宿" and _bc.title_noun(cfg, "roten") == "露天風呂付き客室のある宿"
           and _bc.omisoka_day(_nsc) == _d0(2026, 12, 31) and _bc.omisoka_day(dict(_nsc, slug="shumatsu")) is None
           and _bc.scene_title_label({"slug": "raishumatsu", "name": "来週末", "dates": [_d0(2026, 12, 18), _d0(2026, 12, 19)]}) == "来週末(12月19日(土))",
           "見出しの言葉: ペットは「犬と泊まれる」も入れる。年末年始は大晦日の日付を見つけ、週末は土曜の日付を添える")
@@ -291,7 +291,7 @@ with tempfile.TemporaryDirectory() as tmp:
     _fa = _fd[0].parent.name.split("-")[0] if _fd else ""
     check(bool(_fd) and all(x.parent.name.split("-")[0] in list(cfg["areas"])[:_bc.FEAT_DATE_AREAS] for x in _fd)
           and all(_d0.fromisoformat(x.name) in _bc.feat_date_days(cfg, today) for x in _fd)
-          and re.search(r"<title>[^<]*で\d+月\d+日\(.\)(・[^に|]+)?に空いている[^<|]*の宿\|", _fdt) is not None
+          and re.search(r"<title>[^<]*で\d+月\d+日\(.\)(・[^に|]+)?に空いている[^<|]*宿\|", _fdt) is not None
           and f"/{_fd[0].parent.name}/{_fd[0].name}/" in sm and "hb.afl.rakuten.co.jp" in _fdt
           and f'href="../../{_fd[0].parent.name}/{_fd[0].name}/"' in (out / _fa / _fd[0].name / "index.html").read_text(encoding="utf-8"),
           "条件×日付のページ: 人気の温泉地・泊まる人が多い夜だけ作り、見出しは質問の形。sitemapと温泉地の日付ページからつなぐ")
@@ -303,7 +303,7 @@ with tempfile.TemporaryDirectory() as tmp:
     _xr = out / "hakone-roten" / "christmas" / "index.html"
     _xrt = _xr.read_text(encoding="utf-8") if _xr.exists() else ""
     check(_xm.exists() and "クリスマス(イブ・当日)" in _xm.read_text(encoding="utf-8")
-          and ("クリスマス(イブ・当日)に空いている客室露天風呂付きの宿" in _xrt.split("</title>")[0]
+          and ("クリスマス(イブ・当日)に空いている露天風呂付き客室のある宿" in _xrt.split("</title>")[0]
                or 'content="noindex' in _xrt)   # クリスマスが過ぎたあとは「終了」の案内(検索に出さない)になる
           and 'href="../../hakone-roten/christmas/"' in _xm.read_text(encoding="utf-8")
           and 'href="./christmas/"' in (out / "hakone-roten" / "index.html").read_text(encoding="utf-8")

@@ -51,6 +51,9 @@ NEAR_RESEND_AHEAD = 21   # 泊まる日がこの日数以内(かつ NEAR_MIN 日
 NEAR_RESEND_SHARE = 25   # 1日の送信枠のうち、この送り直しに使う数の上限
 CHECK_PER_DAY = 30  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
 CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
+WATCH_PER_DAY = 15  # 見張るURL(data/bing_watch.json: ChatGPTのテストで引用されなかったページなど)を、毎日調べる数(巡回の確認の枠から)
+WATCH_SEND = 15     # 見張るURLのうち、Bing がまだ巡回していないものを、毎日優先して送る数
+WATCH_RESEND = 3    # 見張るURLを送り直す間隔(日)
 
 
 def depth(url, base):
@@ -140,8 +143,68 @@ def is_core(url, base):
     return (depth(url, base) <= 1 and (head in DATE_HUBS or page_date(url, base) is not None)) or (head in DATA_PAGES and depth(url, base) <= 2)
 
 
-def pick_urls(urls, sent, today, base, limit, holidays=(), order=None):
-    """送るURLを選ぶ。sent は {URL: 最後に送った日(YYYY-MM-DD)}"""
+def load_watch(base):
+    """見張るURL(data/bing_watch.json の urls。「/kusatsu/2027-01-09/」の形)"""
+    try:
+        w = json.loads((ROOT / "data" / "bing_watch.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [base + "/" + str(u).strip("/") + "/" for u in w.get("urls", []) if str(u).strip("/")]
+
+
+def watch_alive(u, base, today):
+    """日付ページなら、泊まる日が過ぎていないこと"""
+    pd = page_date(u, base)
+    return not pd or pd >= today
+
+
+def pick_watch_checks(watch, rec, today, base, n=WATCH_PER_DAY):
+    """見張るURLのうち、まだ巡回が確認できていないもの(CHECK_AGAIN 日以内に調べたものは除く)"""
+    w = rec.get("watch", {})
+    t = date.fromisoformat(today)
+    out = []
+    for u in watch:
+        c = w.get(u, {})
+        if not watch_alive(u, base, today) or (c.get("crawled") and c["crawled"] >= (rec.get("sent", {}).get(u) or "")):
+            continue
+        if c.get("checked") and (t - date.fromisoformat(c["checked"])).days < CHECK_AGAIN:
+            continue
+        out.append(u)
+    return out[:n]
+
+
+def watch_sends(watch, rec, today, base, urls):
+    """見張るURLのうち、Bing がまだ巡回していない(または送った後に巡回していない)ものを優先して送る(WATCH_RESEND 日ごと)"""
+    w, sent = rec.get("watch", {}), rec.get("sent", {})
+    have = set(urls)
+    t = date.fromisoformat(today)
+    out = []
+    for u in watch:
+        if u not in have or not watch_alive(u, base, today):
+            continue
+        c = w.get(u, {})
+        if c.get("crawled") and c["crawled"] >= (sent.get(u) or ""):
+            continue
+        if sent.get(u) and (t - date.fromisoformat(sent[u])).days < WATCH_RESEND:
+            continue
+        out.append(u)
+    return out[:WATCH_SEND]
+
+
+def watch_line(watch, rec, base, today):
+    w = rec.get("watch", {})
+    live = [u for u in watch if watch_alive(u, base, today)]
+    if not live:
+        return ""
+    chk = [u for u in live if u in w]
+    cr = [u for u in chk if w[u].get("crawled")]
+    no = [u[len(base):] for u in chk if not w[u].get("crawled")]
+    return (f"Bing: 見張るURL {len(live)}件のうち、調べた{len(chk)}件・巡回済み{len(cr)}件"
+            + (f"(まだ巡回されていない: {', '.join(no[:8])}" + (" など" if len(no) > 8 else "") + ")" if no else ""))
+
+
+def pick_urls(urls, sent, today, base, limit, holidays=(), order=None, first=()):
+    """送るURLを選ぶ。sent は {URL: 最後に送った日(YYYY-MM-DD)}。first は最優先で送るURL(見張るURLなど)"""
     if limit <= 0:
         return []
     rk = lambda u: rank(u, base, today, holidays, order)  # noqa: E731
@@ -167,7 +230,13 @@ def pick_urls(urls, sent, today, base, limit, holidays=(), order=None):
     keep = sorted([u for u in old if is_core(u, base)], key=lambda u: (rk(u), sent[u]))[:KEEP_SHARE]
     near = near_resend(urls, sent, today, base, holidays, order)[:min(NEAR_RESEND_SHARE, limit // 4)]
     rest = [u for u in old if u not in keep and u not in near]
-    return (redo + keep + near + new + rest)[:limit]
+    first = [u for u in first if u in set(urls)]
+    out, seen = [], set()
+    for u in list(first) + redo + keep + near + new + rest:
+        if u not in seen:
+            seen.add(u)
+            out.append(u)
+    return out[:limit]
 
 
 def near_resend(urls, sent, today, base, holidays=(), order=None):
@@ -252,10 +321,25 @@ def check_line(rec, base):
     return "Bing: 送ったURLの巡回 " + "、".join(parts)
 
 
-def check_urls(key, base, rec, today):
-    """送ったURLを毎日 CHECK_PER_DAY 件、Bing が巡回したか調べて rec["check"] に残す(送信の枠は使わない)"""
+def check_urls(key, base, rec, today, watch=()):
+    """送ったURLを毎日 CHECK_PER_DAY 件、Bing が巡回したか調べて rec["check"] に残す(送信の枠は使わない)。
+    見張るURL(watch)は、そのうち WATCH_PER_DAY 件まで先に調べて rec["watch"] に残す"""
+    wl = rec.setdefault("watch", {})
+    wq = pick_watch_checks(list(watch), rec, today, base)
+    for u in wq:
+        try:
+            d = call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
+        except Exception as e:
+            print(f"Bing: 見張るURLの確認ができませんでした({e})")
+            break
+        wl[u] = {"sent": rec.get("sent", {}).get(u), "checked": today, "crawled": safe_date(d.get("LastCrawledDate")),
+                 "found": safe_date(d.get("DiscoveryDate")), "status": d.get("HttpStatus")}
+    rec["watch"] = {u: c for u, c in wl.items() if u in set(watch) and watch_alive(u, base, today)}
+    line = watch_line(list(watch), rec, base, today)
+    if line:
+        print(line)
     chk = rec.setdefault("check", {})
-    for u in pick_checks(rec, today, base):
+    for u in pick_checks(rec, today, base, CHECK_PER_DAY - len(wq)):
         try:
             d = call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
         except Exception as e:
@@ -375,7 +459,8 @@ def main():
     rec_path = ROOT / "data" / "bing_submit.json"
     rec = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else {"sent": {}}
     today = datetime.now(JST).date().isoformat()
-    check_urls(key, base, rec, today)   # 先に、前に送ったURLが巡回されたかを調べて残す(送信が失敗しても記録は残す)
+    watch = load_watch(base)
+    check_urls(key, base, rec, today, watch)   # 先に、前に送ったURLが巡回されたかを調べて残す(送信が失敗しても記録は残す)
     rec_path.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
     try:
         q = call("GetUrlSubmissionQuota", key, query={"siteUrl": base}).get("d") or {}
@@ -384,7 +469,8 @@ def main():
     except Exception as e:
         print(f"Bing: 送れる数を確認できませんでした({e})。今回は送りません")
         return 0
-    todo = pick_urls(urls, rec["sent"], today, base, limit, cfg.get("holidays", []), {a: i for i, a in enumerate(cfg["areas"])})
+    todo = pick_urls(urls, rec["sent"], today, base, limit, cfg.get("holidays", []), {a: i for i, a in enumerate(cfg["areas"])},
+                     first=watch_sends(watch, rec, today, base, urls))
     if not todo:
         print("Bing: 送るURLはありません")
         return 0
