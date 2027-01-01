@@ -393,4 +393,18 @@ check(_bs.pick_watch_checks(_w, _rec, "2026-12-30", _B) == [_B + "/dogo/"]
       and _bs.pick_urls(_w + [_B + "/x/"], {}, "2026-12-30", _B, 2, first=[_B + "/dogo/"])[0] == _B + "/dogo/",
       "Bing の見張るURL: 過ぎた日付は外す・3日以内に調べた/送ったものは後回し・まだ巡回されていないものを最優先で送る")
 
+# Bing の巡回の確認: 間隔をあけ、「速すぎる」と断られたら待って1回だけやり直す
+_calls, _slept = [], []
+def _fake_call(m, k, body=None, query=None):
+    _calls.append(query["url"])
+    if len(_calls) == 1:
+        raise RuntimeError("HTTP 400 ERROR!!! ThrottleHost")
+    return {"d": {"HttpStatus": 200}}
+_orig_call = _bs.call
+_bs.call = _fake_call
+_r = _bs.url_info("k", _B, _B + "/a/", sleep=_slept.append)
+_bs.call = _orig_call
+check(_r == {"HttpStatus": 200} and len(_calls) == 2 and _slept == [_bs.INFO_GAP, _bs.INFO_WAIT],
+      "Bing の巡回の確認: 問い合わせの前に間隔をあけ、速すぎると断られたら待って1回だけやり直す")
+
 print("\nすべて成功")

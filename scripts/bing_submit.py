@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -51,6 +52,8 @@ NEAR_RESEND_AHEAD = 21   # 泊まる日がこの日数以内(かつ NEAR_MIN 日
 NEAR_RESEND_SHARE = 25   # 1日の送信枠のうち、この送り直しに使う数の上限
 CHECK_PER_DAY = 30  # 送ったURLのうち、Bing が巡回したかを毎日調べる数
 CHECK_AGAIN = 3     # まだ巡回されていなかったURLを、何日ごとに調べ直すか
+INFO_GAP = 2.0      # 巡回の確認(GetUrlInfo)を続けて問い合わせるときの間隔(秒)。速すぎると Bing に断られる(ThrottleHost)
+INFO_WAIT = 30      # 断られたときに待つ秒数(1回だけやり直す)
 WATCH_PER_DAY = 15  # 見張るURL(data/bing_watch.json: ChatGPTのテストで引用されなかったページなど)を、毎日調べる数(巡回の確認の枠から)
 WATCH_SEND = 15     # 見張るURLのうち、Bing がまだ巡回していないものを、毎日優先して送る数
 WATCH_RESEND = 3    # 見張るURLを送り直す間隔(日)
@@ -321,6 +324,19 @@ def check_line(rec, base):
     return "Bing: 送ったURLの巡回 " + "、".join(parts)
 
 
+def url_info(key, base, u, sleep=time.sleep):
+    """1つのURLの巡回の記録を Bing に聞く。間隔をあけ、「速すぎる」と断られたら少し待って1回だけやり直す"""
+    sleep(INFO_GAP)
+    try:
+        return call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
+    except RuntimeError as e:
+        if "Throttle" not in str(e):
+            raise
+        print(f"Bing: 問い合わせが速すぎると言われたので、{INFO_WAIT}秒待ってやり直します")
+        sleep(INFO_WAIT)
+        return call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
+
+
 def check_urls(key, base, rec, today, watch=()):
     """送ったURLを毎日 CHECK_PER_DAY 件、Bing が巡回したか調べて rec["check"] に残す(送信の枠は使わない)。
     見張るURL(watch)は、そのうち WATCH_PER_DAY 件まで先に調べて rec["watch"] に残す"""
@@ -328,7 +344,7 @@ def check_urls(key, base, rec, today, watch=()):
     wq = pick_watch_checks(list(watch), rec, today, base)
     for u in wq:
         try:
-            d = call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
+            d = url_info(key, base, u)
         except Exception as e:
             print(f"Bing: 見張るURLの確認ができませんでした({e})")
             break
@@ -341,7 +357,7 @@ def check_urls(key, base, rec, today, watch=()):
     chk = rec.setdefault("check", {})
     for u in pick_checks(rec, today, base, CHECK_PER_DAY - len(wq)):
         try:
-            d = call("GetUrlInfo", key, query={"siteUrl": base, "url": u}).get("d") or {}
+            d = url_info(key, base, u)
         except Exception as e:
             print(f"Bing: 巡回の確認ができませんでした({e})")
             break
